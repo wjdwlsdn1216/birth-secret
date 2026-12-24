@@ -1,0 +1,1790 @@
+{
+ "about": "손으로 적는 파일. 제품, 상표, 등록 업소, 번호 앞 11자리, 출처, 확인한 날과 수준. level: direct=식품안전나라 공개 조회 화면에서 확인, retail=판매 페이지의 상품고시에서 읽음, label=2026-12-24 마트에서 직접 찍은 실물 포장에서 읽음. 2차 자료뿐인 쌍은 pending에만 적고 세지 않는다.",
+ "fields": [
+  {
+   "id": "coin",
+   "slug": "코인육수",
+   "name": "코인육수",
+   "unit": "알",
+   "rule": "number",
+   "shape": "coin",
+   "questions": [
+    "food-condiments-transactional-seasoning-dashi"
+   ],
+   "label": "품목보고번호",
+   "where": "봉지 뒷면 표에서 ‘품목보고번호’ 또는 ‘품목제조보고번호’ 줄",
+   "since": "2026-10-25",
+   "by_product": false,
+   "pack": "봉지"
+  },
+  {
+   "id": "collagen",
+   "slug": "콜라겐",
+   "name": "먹는 콜라겐",
+   "unit": "정",
+   "rule": "number",
+   "shape": "stick",
+   "questions": [
+    "beauty-inner-best-general"
+   ],
+   "label": "품목제조신고번호",
+   "where": "통이나 상자 뒷면 표에서 ‘품목제조신고번호’ 줄",
+   "since": "2026-11-29",
+   "by_product": true,
+   "pack": "통이나 상자"
+  },
+  {
+   "id": "probiotics",
+   "slug": "유산균",
+   "name": "유산균",
+   "unit": "캡슐",
+   "rule": "number",
+   "shape": "capsule",
+   "questions": [
+    "health-vitamins-best-probiotics"
+   ],
+   "label": "품목제조신고번호",
+   "where": "통이나 상자 뒷면 표에서 ‘품목제조신고번호’ 줄",
+   "since": "2026-11-29",
+   "by_product": true,
+   "pack": "통이나 상자"
+  },
+  {
+   "id": "sunscreen",
+   "slug": "선크림",
+   "name": "선크림",
+   "unit": "ml",
+   "rule": "company",
+   "shape": "tube",
+   "questions": [
+    "sunscreens-ko",
+    "sunscreens-offer-value-money-ko",
+    "sunscreens-sensitive-skin-ko",
+    "beauty-suncare-best-tone-up"
+   ],
+   "label": "화장품제조업자",
+   "where": "상자 뒷면의 ‘화장품제조업자’ 옆 회사 이름. 번호는 없습니다",
+   "since": "2026-11-29",
+   "by_product": false,
+   "pack": "상자"
+  },
+  {
+   "id": "water",
+   "slug": "생수",
+   "name": "생수",
+   "unit": "L",
+   "rule": "none",
+   "shape": "bottle",
+   "questions": [
+    "food-water-best-general",
+    "food-water-best-general-2",
+    "food-water-best-general-3",
+    "food-water-transactional-general"
+   ],
+   "label": "수원지와 제조원",
+   "where": "병 라벨의 ‘수원지’와 ‘제조원’ 줄. 무라벨은 뚜껑이나 QR",
+   "since": "2026-11-29",
+   "by_product": false,
+   "pack": "병"
+  }
+ ],
+ "members": [
+  {
+   "id": "haetong",
+   "field": "coin",
+   "name": "해통령",
+   "brand": "해통령",
+   "entity": "해통령|육수 ?명장",
+   "exclude": "",
+   "seller": "빅마마씨푸드(주)",
+   "seller_note": "회사 소개와 가격 비교 사이트에 그렇게 나오지만 검색 요약으로만 봤습니다",
+   "regs": [
+    {
+     "label": "해통령 더 간편한 육수명장",
+     "reg_name": "더 간편한 육수명장",
+     "no": "20180596498",
+     "tail": "1",
+     "maker": "빅마마씨푸드(주)F1",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "해통령 육수한알 진한맛",
+     "reg_name": "육수한알 진한맛",
+     "no": "20180596498",
+     "tail": "6",
+     "maker": "빅마마씨푸드(주)F1",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "해통령 육수한알 진한맛 플러스+",
+     "reg_name": "육수한알 진한맛 플러스+",
+     "no": "20180596498",
+     "tail": "36",
+     "maker": "빅마마씨푸드(주)F1",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "해통령 육수한알 진한맛",
+     "reg_name": "육수한알 진한맛",
+     "no": "20220857364",
+     "tail": "6",
+     "maker": "빅마마씨푸드(주)F2",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24",
+     "note": "같은 이름이 F1에도 올라 있음"
+    },
+    {
+     "label": "해통령 육수한알 진한맛 플러스+",
+     "reg_name": "육수한알 진한맛 플러스+",
+     "no": "20260930104",
+     "tail": "27",
+     "maker": "빅마마씨푸드(주)F3",
+     "level": "direct",
+     "checked": "2026-12-24",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "count": false
+    }
+   ]
+  },
+  {
+   "id": "yondu",
+   "field": "coin",
+   "name": "샘표 연두",
+   "brand": "샘표 연두",
+   "entity": "연두 ?비법|연두 ?링|연두 육수링",
+   "exclude": "",
+   "seller": "샘표식품주식회사",
+   "seller_note": "연두링 봉지 뒷면의 유통전문판매업소",
+   "regs": [
+    {
+     "label": "샘표 연두 비법육수링 구운멸치디포리",
+     "reg_name": "연두 비법육수링 구운멸치디포리",
+     "no": "20180596498",
+     "tail": "39",
+     "maker": "빅마마씨푸드(주)F1",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "샘표 연두링 멸치디포리",
+     "reg_name": "연두링 멸치디포리",
+     "no": "20180596498",
+     "tail": "37",
+     "maker": "빅마마씨푸드(주)F1",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "샘표 연두링 한우와 야채",
+     "reg_name": "샘표 연두링 한우와 야채",
+     "no": "20180596498",
+     "tail": "48",
+     "maker": "빅마마씨푸드(주)F1",
+     "level": "label",
+     "source": "",
+     "checked": "2026-12-24",
+     "note": "한 봉지에 F1과 F2 번호가 함께 찍혀 있음"
+    },
+    {
+     "label": "샘표 연두링 사골과 한우",
+     "reg_name": "샘표 연두링 사골과 한우",
+     "no": "20180596498",
+     "tail": "58",
+     "maker": "빅마마씨푸드(주)F1",
+     "level": "label",
+     "source": "",
+     "checked": "2026-12-24",
+     "note": "한 봉지에 F1과 F2 번호가 함께 찍혀 있음"
+    },
+    {
+     "label": "샘표 연두링 한우와 야채",
+     "reg_name": "샘표 연두링 한우와 야채",
+     "no": "20220857364",
+     "tail": "17",
+     "maker": "빅마마씨푸드(주)F2",
+     "level": "label",
+     "source": "",
+     "checked": "2026-12-24",
+     "note": "찍은 봉지는 소비기한 옆에 F2가 찍혀 있음"
+    },
+    {
+     "label": "샘표 연두링 사골과 한우",
+     "reg_name": "샘표 연두링 사골과 한우",
+     "no": "20220857364",
+     "tail": "19",
+     "maker": "빅마마씨푸드(주)F2",
+     "level": "label",
+     "source": "",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "샘표 연두 비법육수링 구운표고 다시마야채",
+     "reg_name": "연두 비법육수링 구운표고 다시마야채",
+     "no": "20180596498",
+     "tail": "40",
+     "maker": "빅마마씨푸드(주)F1",
+     "level": "direct",
+     "checked": "2026-12-24",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815"
+    },
+    {
+     "label": "샘표 연두링 멸치디포리",
+     "reg_name": "연두링 멸치디포리",
+     "no": "20220857364",
+     "tail": "9",
+     "maker": "빅마마씨푸드(주)F2",
+     "level": "direct",
+     "checked": "2026-12-24",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815"
+    },
+    {
+     "label": "샘표 연두링 구운멸치디포리",
+     "reg_name": "연두링 구운멸치디포리",
+     "no": "20220857364",
+     "tail": "11",
+     "maker": "빅마마씨푸드(주)F2",
+     "level": "direct",
+     "checked": "2026-12-24",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815"
+    },
+    {
+     "label": "샘표 연두링 구운표고다시마야채",
+     "reg_name": "연두링 구운표고다시마야채",
+     "no": "20220857364",
+     "tail": "12",
+     "maker": "빅마마씨푸드(주)F2",
+     "level": "direct",
+     "checked": "2026-12-24",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815"
+    },
+    {
+     "label": "샘표 연두링 다시마표고야채",
+     "reg_name": "연두링 다시마표고야채",
+     "no": "20220857364",
+     "tail": "10",
+     "maker": "빅마마씨푸드(주)F2",
+     "level": "direct",
+     "checked": "2026-12-24",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815"
+    },
+    {
+     "label": "샘표 연두링 다시마표고야채",
+     "reg_name": "연두링 다시마표고야채",
+     "no": "20180596498",
+     "tail": "38",
+     "maker": "빅마마씨푸드(주)F1",
+     "level": "direct",
+     "checked": "2026-12-24",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815"
+    },
+    {
+     "label": "샘표 연두링 바지락해물",
+     "reg_name": "연두링 바지락해물",
+     "no": "20180596498",
+     "tail": "66",
+     "maker": "빅마마씨푸드(주)F1",
+     "level": "direct",
+     "checked": "2026-12-24",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815"
+    },
+    {
+     "label": "샘표 연두링 바지락해물",
+     "reg_name": "연두링 바지락해물",
+     "no": "20220857364",
+     "tail": "23",
+     "maker": "빅마마씨푸드(주)F2",
+     "level": "direct",
+     "checked": "2026-12-24",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815"
+    }
+   ],
+   "photo": {
+    "file": "yondu-hanu.webp",
+    "what": "샘표 연두링 한우와 야채",
+    "tail": "48"
+   },
+   "lines": "연두 ?비법육수링|연두링"
+  },
+  {
+   "id": "secret",
+   "field": "coin",
+   "name": "시크릿코인",
+   "brand": "시크릿코인",
+   "entity": "시크릿 ?코인",
+   "exclude": "",
+   "seller": "키친스토리",
+   "seller_note": "SSG·G마켓 판매 페이지의 브랜드 표기(검색 요약으로 봄). 같은 페이지에 생산자는 빅마마씨푸드 F1",
+   "regs": [
+    {
+     "label": "아주 편안한 시크릿코인",
+     "reg_name": "아주 편안한 시크릿코인",
+     "no": "20180596498",
+     "tail": "2",
+     "maker": "빅마마씨푸드(주)F1",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "아주 편안한 시크릿코인",
+     "reg_name": "아주 편안한 시크릿 코인",
+     "no": "20210352084",
+     "tail": "91",
+     "maker": "(주)놀이터컴퍼니",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "아주 편안한 시크릿코인",
+     "reg_name": "아주 편안한 시크릿 코인",
+     "no": "20220857364",
+     "tail": "1",
+     "maker": "빅마마씨푸드(주)F2",
+     "level": "direct",
+     "checked": "2026-12-24",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "count": false
+    },
+    {
+     "label": "아주 편안한 시크릿코인",
+     "reg_name": "아주 편안한 시크릿 코인",
+     "no": "20070391155",
+     "tail": "1402",
+     "maker": "(주)해마",
+     "level": "direct",
+     "checked": "2026-12-24",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "count": false
+    }
+   ]
+  },
+  {
+   "id": "gukmul",
+   "field": "coin",
+   "name": "동원 국물의신",
+   "brand": "동원 국물의신",
+   "entity": "국물의 ?신",
+   "exclude": "",
+   "seller": "동원",
+   "seller_note": "제품 이름의 상표",
+   "regs": [
+    {
+     "label": "동원 국물의신 멸치링",
+     "reg_name": "국물의신 멸치링",
+     "no": "20210352084",
+     "tail": "40",
+     "maker": "(주)놀이터컴퍼니",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24",
+     "note": "등록 이름에는 동원이 없음. 제품 이름이 같다는 근거로 이음"
+    }
+   ]
+  },
+  {
+   "id": "yuksusigan",
+   "field": "coin",
+   "name": "육수시간",
+   "brand": "육수시간",
+   "entity": "육수시간",
+   "exclude": "",
+   "seller": "",
+   "seller_note": "",
+   "regs": [
+    {
+     "label": "육수시간",
+     "reg_name": "육수시간",
+     "no": "20250565377",
+     "tail": "3",
+     "maker": "(주)놀이터컴퍼니",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "sambun",
+   "field": "coin",
+   "name": "밀라이트 삼분육수",
+   "brand": "밀라이트 삼분육수",
+   "entity": "삼분육수",
+   "exclude": "",
+   "seller": "밀라이트",
+   "seller_note": "제품 이름의 상표",
+   "regs": [
+    {
+     "label": "밀라이트 삼분육수 오리지널 멸치",
+     "reg_name": "삼분육수 오리지널 멸치",
+     "no": "20250565377",
+     "tail": "13",
+     "maker": "(주)놀이터컴퍼니",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24",
+     "note": "등록 이름에는 밀라이트가 없음. 제품 이름이 같다는 근거로 이음"
+    }
+   ]
+  },
+  {
+   "id": "hanal",
+   "field": "coin",
+   "name": "해표 한알레시피",
+   "brand": "해표 한알레시피",
+   "entity": "한알 ?레시피",
+   "exclude": "",
+   "seller": "해표",
+   "seller_note": "제품 이름의 상표",
+   "regs": [
+    {
+     "label": "해표 한알레시피 멸치디포리",
+     "reg_name": "한알레시피 멸치디포리",
+     "no": "20070391155",
+     "tail": "1173",
+     "maker": "(주)해마",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24",
+     "note": "지금은 (주)사조대림에도 올라 있음",
+     "elsewhere": "(주)사조대림"
+    }
+   ]
+  },
+  {
+   "id": "modu",
+   "field": "coin",
+   "name": "모두의 야채육수",
+   "brand": "모두의 야채육수",
+   "entity": "모두의 ?야채",
+   "exclude": "",
+   "seller": "",
+   "seller_note": "",
+   "regs": [
+    {
+     "label": "모두의 야채육수",
+     "reg_name": "모두의 야채육수",
+     "no": "20070391155",
+     "tail": "1226",
+     "maker": "(주)해마",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24",
+     "note": "맑을청웰빙에도 올라 있음",
+     "elsewhere": "맑을청웰빙"
+    }
+   ]
+  },
+  {
+   "id": "dadam",
+   "field": "coin",
+   "name": "다담은 육수한알",
+   "brand": "다담은 육수한알",
+   "entity": "다담은",
+   "exclude": "",
+   "seller": "",
+   "seller_note": "",
+   "regs": [
+    {
+     "label": "더진한 다담은 육수한알",
+     "reg_name": "더진한 다담은 육수한알",
+     "no": "20170439048",
+     "tail": "502",
+     "maker": "(주)지웰",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "matseon",
+   "field": "coin",
+   "name": "청정원 맛선생",
+   "brand": "청정원 맛선생",
+   "entity": "맛선생",
+   "exclude": "",
+   "seller": "대상(주)",
+   "seller_note": "봉지 뒷면의 유통전문판매원",
+   "regs": [
+    {
+     "label": "청정원 맛선생 국물내기 한알",
+     "reg_name": "맛선생 국물내기 한알",
+     "no": "20240683424",
+     "tail": "513",
+     "maker": "(주)선제",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "청정원 맛선생 국물내기 한알 황태",
+     "reg_name": "청정원 맛선생 국물내기 한알 황태",
+     "no": "20240683424",
+     "tail": "161",
+     "maker": "(주)선제",
+     "level": "label",
+     "source": "",
+     "checked": "2026-12-24"
+    }
+   ],
+   "photo": {
+    "file": "matseon-hwangtae.webp",
+    "what": "청정원 맛선생 국물내기 한알 황태",
+    "tail": "161"
+   }
+  },
+  {
+   "id": "baekseol",
+   "field": "coin",
+   "name": "백설 1분링",
+   "brand": "백설 1분링",
+   "entity": "1분 ?링",
+   "exclude": "",
+   "seller": "씨제이제일제당",
+   "seller_note": "봉지 뒷면의 제조원과 같은 회사. 직접 만드는 제품",
+   "regs": [
+    {
+     "label": "백설 육수에는 1분링 멸치다시마",
+     "reg_name": "육수에는 1분링 멸치다시마",
+     "no": "19910144038",
+     "tail": "956",
+     "maker": "씨제이제일제당",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "백설 육수에는 1분링 야채",
+     "reg_name": "백설 육수에는 1분링 야채",
+     "no": "19910144038",
+     "tail": "958",
+     "maker": "씨제이제일제당",
+     "level": "label",
+     "source": "",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "백설 바지락멸치 육수에는 1분링",
+     "reg_name": "백설 바지락멸치 육수에는 1분링",
+     "no": "19910144038",
+     "tail": "1002",
+     "maker": "씨제이제일제당",
+     "level": "label",
+     "source": "",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "백설 사골 육수에는 1분링",
+     "reg_name": "백설 사골 육수에는 1분링",
+     "no": "19910144038",
+     "tail": "898",
+     "maker": "씨제이제일제당",
+     "level": "label",
+     "source": "",
+     "checked": "2026-12-24"
+    }
+   ],
+   "photo": {
+    "file": "baekseol-yachae.webp",
+    "what": "백설 육수에는 1분링 야채",
+    "tail": "958"
+   }
+  },
+  {
+   "id": "gukdae",
+   "field": "coin",
+   "name": "국대육수",
+   "brand": "국대육수",
+   "entity": "국대육수",
+   "exclude": "",
+   "seller": "",
+   "seller_note": "",
+   "regs": [
+    {
+     "label": "국대육수",
+     "reg_name": "국대육수",
+     "no": "20210562014",
+     "tail": "691",
+     "maker": "원스팜",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "yuksune",
+   "field": "coin",
+   "name": "육수네",
+   "brand": "육수네",
+   "entity": "육수네",
+   "exclude": "",
+   "seller": "",
+   "seller_note": "",
+   "regs": [
+    {
+     "label": "육수네 압도적 육수",
+     "reg_name": "육수네 압도적 육수",
+     "no": "20140445002",
+     "tail": "65",
+     "maker": "창의씨앤알",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "mama",
+   "field": "coin",
+   "name": "토종마을 마마코인",
+   "brand": "토종마을 마마코인",
+   "entity": "마마코인|토종마을",
+   "exclude": "",
+   "seller": "(주)토종마을",
+   "seller_note": "등록 업소와 같은 이름",
+   "regs": [
+    {
+     "label": "마마코인 육수한알",
+     "reg_name": "마마코인 육수한알",
+     "no": "20090043089",
+     "tail": "511",
+     "maker": "(주)토종마을",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "mos",
+   "field": "coin",
+   "name": "모스스토리 분말육수",
+   "brand": "모스스토리 분말육수",
+   "entity": "모스스토리.*분말|분말.*모스스토리",
+   "exclude": "",
+   "seller": "",
+   "seller_note": "",
+   "regs": [
+    {
+     "label": "모스스토리 분말육수",
+     "reg_name": "모스스토리 분말육수",
+     "no": "20020445181",
+     "tail": "90",
+     "maker": "(주)세움바이오텍",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "ever",
+   "field": "collagen",
+   "name": "뉴트리 에버콜라겐",
+   "brand": "뉴트리 에버콜라겐",
+   "entity": "에버콜라겐",
+   "exclude": "",
+   "seller": "뉴트리",
+   "seller_note": "제품 이름의 상표",
+   "regs": [
+    {
+     "label": "에버콜라겐 인앤업비오틴 업",
+     "reg_name": "에버콜라겐 인앤업비오틴 업",
+     "no": "20040020008",
+     "tail": "2397",
+     "maker": "주식회사 노바렉스",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "에버콜라겐 타임비오틴 업",
+     "reg_name": "에버콜라겐 타임비오틴 업",
+     "no": "20040020008",
+     "tail": "2432",
+     "maker": "주식회사 노바렉스",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "에버콜라겐 인앤업 플러스",
+     "reg_name": "에버콜라겐 인앤업 플러스",
+     "no": "20040020008",
+     "tail": "2611",
+     "maker": "주식회사 노바렉스",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "lifill",
+   "field": "collagen",
+   "name": "농심 라이필 더마콜라겐",
+   "brand": "농심 라이필 더마콜라겐",
+   "entity": "라이필",
+   "exclude": "비오틴 ?맥스|바이오틴 ?맥스",
+   "seller": "농심",
+   "seller_note": "라이필이 농심 상표라는 기사(위키트리)를 확인",
+   "regs": [
+    {
+     "label": "라이필 더마콜라겐 시그니처 RN",
+     "reg_name": "더마콜라겐 시그니처 RN",
+     "no": "20040020008",
+     "tail": "3254",
+     "maker": "주식회사 노바렉스",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "라이필 더마콜라겐 시그니처",
+     "reg_name": "더마콜라겐 시그니처",
+     "no": "20040020008",
+     "tail": "2651",
+     "maker": "주식회사 노바렉스",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "라이필 더마콜라겐 비오틴맥스",
+     "reg_name": "더마콜라겐 비오틴맥스",
+     "no": "20070017035",
+     "tail": "2495",
+     "maker": "코스맥스엔비티(주)",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "vital",
+   "field": "collagen",
+   "name": "바이탈뷰티 슈퍼콜라겐",
+   "brand": "바이탈뷰티 슈퍼콜라겐",
+   "entity": "슈퍼 ?콜라겐",
+   "exclude": "",
+   "seller": "(주)아모레퍼시픽",
+   "seller_note": "등록 업소와 같은 회사",
+   "regs": [
+    {
+     "label": "바이탈뷰티 슈퍼콜라겐 EX",
+     "reg_name": "슈퍼콜라겐EX",
+     "no": "20040017031",
+     "tail": "274",
+     "maker": "(주)아모레퍼시픽",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "desimone",
+   "field": "probiotics",
+   "name": "드시모네 캡슐",
+   "brand": "드시모네 캡슐",
+   "entity": "드시모네 캡슐(?! ?플러스)",
+   "exclude": "",
+   "seller": "",
+   "seller_note": "",
+   "regs": [
+    {
+     "label": "드시모네 캡슐",
+     "reg_name": "드시모네 캡슐(De Simone Capsule)",
+     "no": "20070017035",
+     "tail": "2113",
+     "maker": "코스맥스엔비티(주)",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24"
+    },
+    {
+     "label": "드시모네 캡슐 플러스",
+     "reg_name": "드시모네 캡슐 플러스",
+     "no": "20040020008",
+     "tail": "2767",
+     "maker": "주식회사 노바렉스",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24"
+    }
+   ],
+   "named": "드시모네"
+  },
+  {
+   "id": "special",
+   "field": "probiotics",
+   "name": "고려은단 스페셜핏",
+   "brand": "고려은단 스페셜핏",
+   "entity": "스페셜핏",
+   "exclude": "",
+   "seller": "고려은단",
+   "seller_note": "제품 이름의 상표",
+   "regs": [
+    {
+     "label": "고려은단 프로바이오틱스 유산균 스페셜핏",
+     "reg_name": "프로바이오틱스 유산균 스페셜핏",
+     "no": "20070017035",
+     "tail": "2170",
+     "maker": "코스맥스엔비티(주)",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24",
+     "note": "등록 이름에는 고려은단이 없음. 제품 이름이 같다는 근거로 이음"
+    }
+   ]
+  },
+  {
+   "id": "lactofit",
+   "field": "probiotics",
+   "name": "종근당건강 락토핏 골드",
+   "brand": "종근당건강 락토핏 골드",
+   "entity": "락토핏 골드",
+   "exclude": "",
+   "seller": "종근당건강(주)",
+   "seller_note": "등록 업소와 같은 회사",
+   "regs": [
+    {
+     "label": "락토핏 골드",
+     "reg_name": "락토핏 골드",
+     "no": "20040020016",
+     "tail": "643",
+     "maker": "종근당건강(주)",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "jang365",
+   "field": "probiotics",
+   "name": "종근당 장건강프로젝트365",
+   "brand": "종근당 장건강프로젝트365",
+   "entity": "프로젝트 ?365",
+   "exclude": "",
+   "seller": "종근당",
+   "seller_note": "제품 이름의 상표",
+   "regs": [
+    {
+     "label": "장건강 프로젝트 365 비피더스 유산균 100억",
+     "reg_name": "장건강 프로젝트 365 비피더스 유산균 100억",
+     "no": "20180012174",
+     "tail": "482",
+     "maker": "(주)메디오젠 충주공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "drg-green",
+   "field": "sunscreen",
+   "name": "닥터지 그린 마일드 업 선",
+   "brand": "닥터지",
+   "entity": "닥터지 그린",
+   "exclude": "",
+   "seller": "㈜고운세상코스메틱",
+   "seller_note": "판매 페이지 상품고시의 책임판매업자",
+   "regs": [
+    {
+     "label": "닥터지 그린 마일드 업 선 플러스",
+     "reg_name": "닥터지 그린 마일드 업 선 플러스",
+     "no": "",
+     "tail": "",
+     "maker": "한국콜마㈜",
+     "level": "retail",
+     "source": "https://www.kurly.com/goods/1001293829",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "joseon",
+   "field": "sunscreen",
+   "name": "조선미녀 맑은쌀 선크림",
+   "brand": "조선미녀 맑은쌀 선크림",
+   "entity": "조선미녀|Joseon",
+   "exclude": "",
+   "seller": "㈜구다이글로벌",
+   "seller_note": "판매 페이지 상품고시의 책임판매업자",
+   "regs": [
+    {
+     "label": "조선미녀 맑은쌀 선크림",
+     "reg_name": "조선미녀 맑은쌀 선크림",
+     "no": "",
+     "tail": "",
+     "maker": "한국콜마㈜",
+     "level": "retail",
+     "source": "https://www.kurly.com/goods/1002252118",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "drg-bright",
+   "field": "sunscreen",
+   "name": "닥터지 브라이트닝 업 선",
+   "brand": "닥터지",
+   "entity": "닥터지 브라이트닝",
+   "exclude": "",
+   "seller": "㈜고운세상코스메틱",
+   "seller_note": "판매 페이지 상품고시의 책임판매업자",
+   "regs": [
+    {
+     "label": "닥터지 브라이트닝 업 선 플러스",
+     "reg_name": "닥터지 브라이트닝 업 선 플러스",
+     "no": "",
+     "tail": "",
+     "maker": "코스맥스㈜",
+     "level": "retail",
+     "source": "https://www.kurly.com/goods/1001293832",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "goodal",
+   "field": "sunscreen",
+   "name": "구달 톤업 선크림",
+   "brand": "구달 톤업 선크림",
+   "entity": "구달.*톤업",
+   "exclude": "",
+   "seller": "(주)클리오",
+   "seller_note": "판매 페이지 상품고시의 책임판매업자",
+   "regs": [
+    {
+     "label": "구달 맑은 어성초 진정 수분 톤업 선크림",
+     "reg_name": "구달 맑은 어성초 진정 수분 톤업 선크림",
+     "no": "",
+     "tail": "",
+     "maker": "코스맥스㈜",
+     "level": "retail",
+     "source": "https://www.29cm.co.kr/products/2716305",
+     "checked": "2026-12-24"
+    }
+   ]
+  }
+ ],
+ "faces": [
+  {
+   "a": "yondu",
+   "b": "haetong",
+   "quote_a": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-10-25",
+    "ai": "Microsoft Copilot",
+    "text": "성분·국산 비중·맛 균형 최고: 샘표 연두 비법육수링 — 279원/알"
+   },
+   "quote_b": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-10-25",
+    "ai": "Microsoft Copilot",
+    "text": "프리미엄이지만 비싼 편: 해통령 육수 명장 — 534원/알"
+   },
+   "line_a": "AI는 우리를 딴 줄에 적었던데.",
+   "line_b": "번호 앞 11자리는 똑같네. …형?",
+   "tail_a": "39",
+   "tail_b": "1",
+   "said_a": "연두 비법육수링 (구운멸치·디포리)",
+   "said_b": "더 간편한 육수 명장",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “맛 균형 최고” 279원, 하나는 “프리미엄이지만 비싼 편” 534원. 등록 번호 앞 11자리는 같습니다.",
+   "price_note": "한 알 값입니다. AI는 연두에는 중량 4g을 적고, 해통령의 무게는 적지 않았습니다. 알 크기가 다르면 값 차이도 달라집니다."
+  },
+  {
+   "a": "haetong",
+   "b": "secret",
+   "quote_a": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-11-15",
+    "ai": "Microsoft Copilot",
+    "text": "라면·칼국수·우동 → 해통령 진한맛 / 사골맛"
+   },
+   "quote_b": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-11-15",
+    "ai": "Microsoft Copilot",
+    "text": "캠핑·간편요리 → 빅마마 시크릿 코인 (대량·편의성)"
+   },
+   "line_a": "나는 칼국수, 너는 캠핑이래.",
+   "line_b": "번호 앞자리는 같은데 말이야.",
+   "tail_a": "6",
+   "tail_b": "2",
+   "said_a": "해통령 진한맛",
+   "said_b": "빅마마 아주 편안한 시크릿 코인",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “라면·칼국수·우동”, 하나는 “캠핑·간편요리”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "yondu",
+   "b": "secret",
+   "quote_a": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-11-08",
+    "ai": "Naver AI Tab",
+    "text": "여러 맛을 경험하려면 1분링이나 샘표 연두링이 맞고"
+   },
+   "quote_b": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-11-08",
+    "ai": "Naver AI Tab",
+    "text": "소용량 테스트 목적이라면 시크릿코인이 더 간단해요"
+   },
+   "line_a": "우리, 번호 한번 맞대 볼까?",
+   "line_b": "앞 11자리가 같네. …형?",
+   "tail_a": "37",
+   "tail_b": "2",
+   "said_a": "샘표 연두링",
+   "said_b": "시크릿코인",
+   "gap_a": "맛은 말하지 않았습니다. 견준 것은 그 가운데 한 가지 맛입니다.",
+   "gap_b": "‘아주 편안한’은 빼고 말했습니다.",
+   "hook": "하나는 “여러 맛을 경험하려면”, 하나는 “소용량 테스트 목적이라면”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "secret",
+   "b": "gukmul",
+   "quote_a": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-11-15",
+    "ai": "Naver AI Tab",
+    "text": "소량 구매는 80g에 5,000원인 시크릿코인이 부담이 적어요"
+   },
+   "quote_b": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-11-01",
+    "ai": "Claude Haiku 5.5",
+    "text": "동원 하루미 국물의신 멸치링(80g)은 7,900원으로 확인됩니다"
+   },
+   "line_a": "나는 여러 곳에 올라 있어.",
+   "line_b": "그 가운데 한 곳이 우리 집이야.",
+   "tail_a": "91",
+   "tail_b": "40",
+   "said_a": "시크릿코인",
+   "said_b": "동원 하루미 국물의신 멸치링",
+   "gap_a": "‘아주 편안한’은 빼고 말했습니다.",
+   "gap_b": "",
+   "hook": "하나는 “부담이 적어요” 5,000원, 하나는 “7,900원으로 확인됩니다”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "yuksusigan",
+   "b": "sambun",
+   "quote_a": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-11-15",
+    "ai": "Naver AI Tab",
+    "text": "평점과 후기 수를 함께 보면 육수시간이 무난합니다"
+   },
+   "quote_b": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-12-06",
+    "ai": "Naver AI Briefing",
+    "text": "깔끔하고 담백한 맛을 원한다면 밀라이트 삼분육수나 더존 코인육수가 적합합니다"
+   },
+   "line_a": "나는 후기를 보고 권했대.",
+   "line_b": "나는 담백한 맛으로 권했대. 번호는 같네.",
+   "tail_a": "3",
+   "said_a": "육수시간",
+   "gap_a": "",
+   "tail_b": "13",
+   "said_b": "밀라이트 삼분육수",
+   "gap_b": "맛은 말하지 않았습니다. 견준 것은 그 가운데 한 가지 맛입니다.",
+   "hook": "하나는 “무난합니다”, 하나는 “깔끔하고 담백한 맛”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "hanal",
+   "b": "modu",
+   "quote_a": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-12-20",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "국수, 찌개 등에 멸치 베이스의 깔끔함을 더하고 싶을 때 제격입니다"
+   },
+   "quote_b": {
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "week": "2026-11-15",
+    "ai": "Naver AI Tab",
+    "text": "분말형은 모두의 야채육수"
+   },
+   "line_a": "나는 멸치 담당.",
+   "line_b": "나는 야채 담당. 번호 앞자리는 같네.",
+   "tail_a": "1173",
+   "said_a": "한알레시피 남해안 멸치디포리 육수",
+   "gap_a": "",
+   "tail_b": "1226",
+   "said_b": "모두의 야채육수",
+   "gap_b": "",
+   "hook": "하나는 “멸치 베이스의 깔끔함”, 하나는 “분말형”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "lifill",
+   "b": "ever",
+   "quote_a": {
+    "q": "beauty-inner-best-general",
+    "week": "2026-11-29",
+    "ai": "Naver AI Tab",
+    "text": "알약을 나눠 먹기보다 한 번에 챙기려는 경우에 잘 맞아요"
+   },
+   "quote_b": {
+    "q": "beauty-inner-best-general",
+    "week": "2026-11-29",
+    "ai": "Naver AI Tab",
+    "text": "꾸준히 먹기 쉬운 형태를 선호할 때 비교하기 좋아요"
+   },
+   "line_a": "나는 라면 회사 집에 들어갔어.",
+   "line_b": "나는 콜라겐 집으로 갔지. 번호 앞자리는 그대로네.",
+   "tail_a": "3254",
+   "said_a": "더마콜라겐 시그니처 RN",
+   "gap_a": "",
+   "tail_b": "2397",
+   "said_b": "뉴트리 에버콜라겐 인앤업비오틴 업",
+   "gap_b": "",
+   "hook": "하나는 “한 번에 챙기려는 경우”, 하나는 “꾸준히 먹기 쉬운 형태”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "desimone",
+   "b": "special",
+   "quote_a": {
+    "q": "health-vitamins-best-probiotics",
+    "week": "2026-12-06",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "보장균수가 수백억에서 수천억 마리에 달하는 고함량 프리미엄 유산균입니다"
+   },
+   "quote_b": {
+    "q": "health-vitamins-best-probiotics",
+    "week": "2026-12-06",
+    "ai": "Naver AI Tab",
+    "text": "캡슐형을 소량으로 시작하고 싶다면 고려할 만해요"
+   },
+   "line_a": "나는 프리미엄 칸이래.",
+   "line_b": "나는 소량으로 시작하는 칸. …형?",
+   "tail_a": "2113",
+   "said_a": "드시모네 캡슐",
+   "gap_a": "",
+   "tail_b": "2170",
+   "said_b": "고려은단 프로바이오틱스 유산균 스페셜핏",
+   "gap_b": "",
+   "hook": "하나는 “고함량 프리미엄 유산균”, 하나는 “소량으로 시작하고 싶다면”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "drg-green",
+   "b": "joseon",
+   "quote_a": {
+    "q": "sunscreens-sensitive-skin-ko",
+    "week": "2026-11-29",
+    "ai": "Naver AI Tab",
+    "text": "특별한 색 보정보다는 기본적인 무기자차 사용감을 원하는 경우에 알맞습니다"
+   },
+   "quote_b": {
+    "q": "sunscreens-sensitive-skin-ko",
+    "week": "2026-11-29",
+    "ai": "Naver AI Tab",
+    "text": "백탁을 줄이면서 촉촉하게 발리는 구성을 원하고, 톤 보정과 밀착력도 중요하게 보는 경우에 적합합니다"
+   },
+   "line_a": "나는 무기자차, 너는 유기자차.",
+   "line_b": "성격은 달라도 제조업자 이름은 같네.",
+   "tail_a": "",
+   "said_a": "닥터지 그린 마일드 업 선 플러스",
+   "gap_a": "",
+   "tail_b": "",
+   "said_b": "조선미녀 맑은쌀선크림",
+   "gap_b": "",
+   "hook": "하나는 “기본적인 무기자차 사용감”, 하나는 “촉촉하게 발리는 구성”. 제조업자는 같은 회사로 적혀 있습니다."
+  },
+  {
+   "a": "drg-bright",
+   "b": "goodal",
+   "quote_a": {
+    "q": "beauty-suncare-best-tone-up",
+    "week": "2026-11-29",
+    "ai": "GPT-6 Luna",
+    "text": "톤업 제품 중 보송한 사용감을 원하는 분께 후보예요"
+   },
+   "quote_b": {
+    "q": "beauty-suncare-best-tone-up",
+    "week": "2026-12-13",
+    "ai": "Google AI Overviews",
+    "text": "어성초 라인 특유의 진정 컨셉을 담은 톤업 선크림으로"
+   },
+   "line_a": "나는 보송한 쪽.",
+   "line_b": "나는 진정하는 쪽. 제조업자 이름은 같네.",
+   "tail_a": "",
+   "said_a": "닥터지 브라이트닝 업 선 플러스",
+   "gap_a": "",
+   "tail_b": "",
+   "said_b": "구달 맑은 어성초 진정 수분 톤업 선크림",
+   "gap_b": "",
+   "hook": "하나는 “보송한 사용감”, 하나는 “진정 컨셉”. 제조업자는 같은 회사로 적혀 있습니다."
+  }
+ ],
+ "cousins": [
+  {
+   "a": "secret",
+   "b": "yuksusigan"
+  }
+ ],
+ "companies": {
+  "20180596498": "빅마마씨푸드",
+  "20220857364": "빅마마씨푸드",
+  "20210352084": "놀이터컴퍼니",
+  "20250565377": "놀이터컴퍼니",
+  "20040020008": "노바렉스",
+  "20060020008": "노바렉스",
+  "20260930104": "빅마마씨푸드"
+ },
+ "extra_numbers": {
+  "20060020008": "노바렉스2공장",
+  "19800347002": "대상 기흥공장"
+ },
+ "real": [
+  {
+   "name": "샘표 연두링 한우와 야채",
+   "member": "yondu",
+   "no": "20180596498",
+   "tail": "48",
+   "maker": "빅마마씨푸드(주)F1",
+   "seller": "샘표식품",
+   "crop": "no-yondu-hanu.webp",
+   "box": [
+    28.5,
+    25
+   ],
+   "front": "yondu-hanu.webp",
+   "match": "",
+   "also": {
+    "no": "20220857364",
+    "tail": "17",
+    "maker": "빅마마씨푸드(주)F2",
+    "box": [
+     69.2,
+     24
+    ]
+   },
+   "bag": "F2"
+  },
+  {
+   "name": "샘표 연두링 사골과 한우",
+   "member": "yondu",
+   "no": "20180596498",
+   "tail": "58",
+   "maker": "빅마마씨푸드(주)F1",
+   "seller": "샘표식품",
+   "crop": "no-yondu-sagol.webp",
+   "box": [
+    28,
+    25
+   ],
+   "front": "yondu-sagol.webp",
+   "match": "",
+   "also": {
+    "no": "20220857364",
+    "tail": "19",
+    "maker": "빅마마씨푸드(주)F2",
+    "box": [
+     69.2,
+     24
+    ]
+   },
+   "bag": ""
+  },
+  {
+   "name": "청정원 맛선생 국물내기 한알 황태",
+   "member": "matseon",
+   "no": "20240683424",
+   "tail": "161",
+   "maker": "(주)선제",
+   "seller": "대상(주)",
+   "crop": "no-matseon-hwangtae.webp",
+   "box": [
+    33,
+    35.2
+   ],
+   "front": "matseon-hwangtae.webp",
+   "match": "",
+   "also": null,
+   "bag": ""
+  },
+  {
+   "name": "청정원 맛선생 멸치국물내기 티백",
+   "member": "",
+   "no": "19800347002",
+   "tail": "603",
+   "maker": "대상 기흥공장",
+   "seller": "대상(주)",
+   "crop": "no-matseon-teabag.webp",
+   "box": [
+    36.5,
+    42
+   ],
+   "front": "matseon-teabag.webp",
+   "match": "맛선생.*티백|티백.*맛선생",
+   "also": null,
+   "bag": ""
+  },
+  {
+   "name": "백설 육수에는 1분링 야채",
+   "member": "baekseol",
+   "no": "19910144038",
+   "tail": "958",
+   "maker": "씨제이제일제당",
+   "seller": "씨제이제일제당",
+   "crop": "no-baekseol-yachae.webp",
+   "box": [
+    40,
+    43.5
+   ],
+   "front": "baekseol-yachae.webp",
+   "match": "",
+   "also": null,
+   "bag": ""
+  },
+  {
+   "name": "백설 바지락멸치 육수에는 1분링",
+   "member": "baekseol",
+   "no": "19910144038",
+   "tail": "1002",
+   "maker": "씨제이제일제당",
+   "seller": "씨제이제일제당",
+   "crop": "no-baekseol-bajirak.webp",
+   "box": [
+    37.5,
+    42.5
+   ],
+   "front": "baekseol-bajirak.webp",
+   "match": "",
+   "also": null,
+   "bag": ""
+  },
+  {
+   "name": "백설 사골 육수에는 1분링",
+   "member": "baekseol",
+   "no": "19910144038",
+   "tail": "898",
+   "maker": "씨제이제일제당",
+   "seller": "씨제이제일제당",
+   "crop": "no-baekseol-sagol.webp",
+   "box": [
+    37.5,
+    43
+   ],
+   "front": "baekseol-sagol.webp",
+   "match": "",
+   "also": null,
+   "bag": ""
+  }
+ ],
+ "pending": [
+  {
+   "field": "sunscreen",
+   "names": "닥터지 그린 마일드 업 선 × 라운드랩 자작나무 수분 선크림",
+   "why": "라운드랩의 제조원을 다른 사이트가 옮겨 적은 글로만 봤고, 판매처마다 회사 이름이 다르다는 말도 있습니다.",
+   "need": "라운드랩 상자 뒷면의 화장품제조업자 사진"
+  },
+  {
+   "field": "sunscreen",
+   "names": "닥터지 그린 마일드 업 선 × 스킨1004 선세럼",
+   "why": "스킨1004의 제조원을 옮겨 적은 글로만 봤습니다.",
+   "need": "스킨1004 상자 뒷면 사진"
+  },
+  {
+   "field": "coin",
+   "names": "곰곰 한알 육수",
+   "why": "AI가 가장 많이 권한 쪽에 들지만 제품 이름으로는 식품안전나라에서 찾지 못했습니다.",
+   "need": "곰곰 한알 육수 봉지 뒷면 사진"
+  },
+  {
+   "field": "coin",
+   "names": "소스락 백년육수, 자연한알",
+   "why": "제품 이름으로 찾지 못했습니다.",
+   "need": "봉지 뒷면 사진"
+  },
+  {
+   "field": "collagen",
+   "names": "비비랩 저분자 콜라겐 S",
+   "why": "일반식품이라 건강기능식품 화면에 없고, 일반식품 화면은 확인하던 날 빈 답을 돌려줬습니다.",
+   "need": "뒷면 사진 또는 다시 조회"
+  },
+  {
+   "field": "",
+   "names": "루테인: 안국 아이원 × 뉴트리원 164",
+   "why": "안국 제품은 예전에 다른 곳에 올라 있던 기록도 있어 지금 파는 것이 어느 쪽인지 모릅니다.",
+   "need": "두 제품 뒷면 사진"
+  },
+  {
+   "field": "",
+   "names": "오메가3: 여에스더 × 뉴트리코어 하이퍼셀",
+   "why": "‘하이퍼셀’을 다른 회사 제품도 써서 등록된 이름만으로는 어느 회사 것인지 가를 수 없습니다.",
+   "need": "뉴트리코어 제품 뒷면 사진"
+  }
+ ],
+ "says": [
+  {
+   "member": "yondu",
+   "on": {
+    "20180596498": [
+     "39",
+     "40"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-10-25",
+   "ai": "Microsoft Copilot",
+   "text": "성분·국산 비중·맛 균형 최고: 샘표 연두 비법육수링 — 279원/알"
+  },
+  {
+   "member": "haetong",
+   "on": {
+    "20180596498": [
+     "1"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-10-25",
+   "ai": "Microsoft Copilot",
+   "text": "프리미엄이지만 비싼 편: 해통령 육수 명장 — 534원/알"
+  },
+  {
+   "member": "haetong",
+   "on": {
+    "20180596498": [
+     "6",
+     "36"
+    ],
+    "20220857364": [
+     "6"
+    ],
+    "20260930104": [
+     "27"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-12-20",
+   "ai": "Naver AI Tab",
+   "text": "가성비로는 해통령 육수한알을 추천해요."
+  },
+  {
+   "member": "yondu",
+   "on": {
+    "20180596498": [
+     "37",
+     "38",
+     "48",
+     "58",
+     "66"
+    ],
+    "20220857364": [
+     "9",
+     "10",
+     "11",
+     "12",
+     "17",
+     "19",
+     "23"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-11-08",
+   "ai": "Naver AI Tab",
+   "text": "여러 맛을 경험하려면 1분링이나 샘표 연두링이 맞고"
+  },
+  {
+   "member": "secret",
+   "on": {
+    "20180596498": [
+     "2"
+    ],
+    "20220857364": [
+     "1"
+    ],
+    "20210352084": [
+     "91"
+    ],
+    "20070391155": [
+     "1402"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-11-08",
+   "ai": "Naver AI Tab",
+   "text": "소용량 테스트 목적이라면 시크릿코인이 더 간단해요"
+  },
+  {
+   "member": "gukmul",
+   "on": {
+    "20210352084": [
+     "40"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-11-01",
+   "ai": "Claude Haiku 5.5",
+   "text": "동원 하루미 국물의신 멸치링(80g)은 7,900원으로 확인됩니다"
+  },
+  {
+   "member": "yuksusigan",
+   "on": {
+    "20250565377": [
+     "3"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-11-15",
+   "ai": "Naver AI Tab",
+   "text": "평점과 후기 수를 함께 보면 육수시간이 무난합니다"
+  },
+  {
+   "member": "sambun",
+   "on": {
+    "20250565377": [
+     "13"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-12-06",
+   "ai": "Naver AI Briefing",
+   "text": "깔끔하고 담백한 맛을 원한다면 밀라이트 삼분육수나 더존 코인육수가 적합합니다"
+  },
+  {
+   "member": "hanal",
+   "on": {
+    "20070391155": [
+     "1173"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-12-20",
+   "ai": "Gemini 3.5 Flash-Lite",
+   "text": "국수, 찌개 등에 멸치 베이스의 깔끔함을 더하고 싶을 때 제격입니다"
+  },
+  {
+   "member": "modu",
+   "on": {
+    "20070391155": [
+     "1226"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-12-13",
+   "ai": "Naver AI Tab",
+   "text": "모두의 야채육수는 9,900원에 120g인 분말 스틱형이라 고체형이 부담스럽다면 비교해 볼 만해요."
+  },
+  {
+   "member": "dadam",
+   "on": {
+    "20170439048": [
+     "502"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-12-20",
+   "ai": "Claude Haiku 5.5",
+   "text": "사골이나 진한 맛을 원하면 다담은 육수한알이 좋습니다"
+  },
+  {
+   "member": "matseon",
+   "on": {
+    "20240683424": [
+     "513",
+     "161"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-12-20",
+   "ai": "GPT-6 Luna",
+   "text": "먼저 조금 써보고 싶다면: 청정원 맛선생 25알"
+  },
+  {
+   "member": "baekseol",
+   "on": {
+    "19910144038": [
+     "956",
+     "958",
+     "1002",
+     "898"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-12-20",
+   "ai": "GPT-6 Luna",
+   "text": "개별포장과 제품 정보를 더 중시하면 백설 1분링이에요"
+  },
+  {
+   "member": "gukdae",
+   "on": {
+    "20210562014": [
+     "691"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-10-25",
+   "ai": "Naver AI Tab",
+   "text": "대용량과 개당 가격을 중시하면 일맛·곰곰·국대육수가 유리하고"
+  },
+  {
+   "member": "yuksune",
+   "on": {
+    "20140445002": [
+     "65"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-12-06",
+   "ai": "Naver AI Briefing",
+   "text": "가성비 좋은 코인육수로는 자연한알, 코스트코 만능육수, 해통령, 더존, 육수네 등 다양한 제품들이 추천되고 있으며"
+  },
+  {
+   "member": "mama",
+   "on": {
+    "20090043089": [
+     "511"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-12-06",
+   "ai": "Google AI Overviews",
+   "text": "마마코인 육수한알: 다량 묶음 구성으로 구매할 때 알당 단가를 낮추기 좋은 코인육수예요."
+  },
+  {
+   "member": "mos",
+   "on": {
+    "20020445181": [
+     "90"
+    ]
+   },
+   "q": "food-condiments-transactional-seasoning-dashi",
+   "week": "2026-11-08",
+   "ai": "Naver AI Tab",
+   "text": "대용량 코인을 원하면 모스스토리, 분말형은 모두의 야채육수나 모스스토리 분말형이 구분하기 쉽습니다"
+  },
+  {
+   "member": "lifill",
+   "on": {
+    "20040020008": [
+     "3254",
+     "2651"
+    ]
+   },
+   "q": "beauty-inner-best-general",
+   "week": "2026-11-29",
+   "ai": "Naver AI Tab",
+   "text": "알약을 나눠 먹기보다 한 번에 챙기려는 경우에 잘 맞아요"
+  },
+  {
+   "member": "ever",
+   "on": {
+    "20040020008": [
+     "2397",
+     "2432",
+     "2611"
+    ]
+   },
+   "q": "beauty-inner-best-general",
+   "week": "2026-11-29",
+   "ai": "Naver AI Tab",
+   "text": "꾸준히 먹기 쉬운 형태를 선호할 때 비교하기 좋아요"
+  },
+  {
+   "member": "lifill",
+   "on": {
+    "20070017035": [
+     "2495"
+    ]
+   },
+   "q": "beauty-inner-best-general",
+   "week": "2026-12-20",
+   "ai": "Gemini 3.5 Flash-Lite",
+   "text": "라이필 더마 콜라겐 (시그니처 / 비오틴맥스)"
+  },
+  {
+   "member": "vital",
+   "on": {
+    "20040017031": [
+     "274"
+    ]
+   },
+   "q": "beauty-inner-best-general",
+   "week": "2026-11-29",
+   "ai": "Google AI Overviews",
+   "text": "바이탈뷰티 슈퍼콜라겐: 액상 앰플 형태로 제공되어 마시기 편하며"
+  },
+  {
+   "member": "desimone",
+   "on": {
+    "20070017035": [
+     "2113"
+    ]
+   },
+   "q": "health-vitamins-best-probiotics",
+   "week": "2026-12-06",
+   "ai": "Gemini 3.5 Flash-Lite",
+   "text": "보장균수가 수백억에서 수천억 마리에 달하는 고함량 프리미엄 유산균입니다"
+  },
+  {
+   "member": "special",
+   "on": {
+    "20070017035": [
+     "2170"
+    ]
+   },
+   "q": "health-vitamins-best-probiotics",
+   "week": "2026-12-06",
+   "ai": "Naver AI Tab",
+   "text": "캡슐형을 소량으로 시작하고 싶다면 고려할 만해요"
+  },
+  {
+   "member": "desimone",
+   "on": {
+    "20040020008": [
+     "2767"
+    ]
+   },
+   "q": "health-vitamins-best-probiotics",
+   "week": "2026-12-20",
+   "ai": "Claude Haiku 5.5",
+   "text": "드시모네 캡슐 플러스: 8균주 1000억 CFU 고함량 제품으로 냉장 보관이 필요합니다."
+  },
+  {
+   "member": "lactofit",
+   "on": {
+    "20040020016": [
+     "643"
+    ]
+   },
+   "q": "health-vitamins-best-probiotics",
+   "week": "2026-12-20",
+   "ai": "Claude Haiku 5.5",
+   "text": "종근당 락토핏 골드: 분말 스틱 형태의 대중적인 제품으로, 입문용으로 많이 추천됩니다."
+  },
+  {
+   "member": "jang365",
+   "on": {
+    "20180012174": [
+     "482"
+    ]
+   },
+   "q": "health-vitamins-best-probiotics",
+   "week": "2026-12-06",
+   "ai": "Naver AI Tab",
+   "text": "성인용 장 건강 유산균으로는 종근당 장건강프로젝트365 비피더스 유산균, 셀티아이 골드 프로바이오틱스, 덴마크 유산균이야기를 살펴볼 만해요."
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+# main에 올릴 때마다 저장소에 든 자료로 시험, 빌드, 검사를 하고 GitHub Pages에 올린다. API를 부르지 않으므로 키(Secrets)가 없어도 된다.
+# PR에서는 검사만 한다. 새 측정 주를 받는 일은 weekly.yml이 따로 한다.
+name: 검사와 배포
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 배포끼리는 weekly.yml과도 겹치지 않게 차례로 한다. PR 검사는 기다리지 않는다
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && github.run_id || 'pages' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # 차례를 기다리는 사이 weekly.yml이 새 자료를 남겼을 수 있어, 배포할 때는 기본 브랜치의 지금 것을 받는다
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.ref || github.event.repository.default_branch }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: 배포 주소 계산
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          if [ "${repo,,}" = "$owner.github.io" ]; then base=""; else base="/$repo"; fi
+          echo "BASE=$base" >> "$GITHUB_ENV"
+          echo "SITE_URL=https://$owner.github.io$base" >> "$GITHUB_ENV"
+      - run: python -m unittest discover -s tests -v
+      - run: python scripts/build_site.py
+      - run: python scripts/check_site.py --release
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

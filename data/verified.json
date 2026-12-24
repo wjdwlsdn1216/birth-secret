@@ -1,0 +1,17 @@
+{
+ "about": "만드는 코드와 따로 짠 코드로 2026-12-24에 센 값(코인육수와 등록 번호, 콜라겐, 유산균, 선크림, 생수. 번호가 하나뿐인 답, 이번 주 편수, 비오틴맥스와 캡슐 플러스 편수는 한 번 더 따로 셈). 최근 측정 주가 아래와 같을 때 화면 자료와 하나하나 맞댄다. 번호가 하나뿐인 답(sole)은 2026-12-25에 만드는 코드와 따로 짠 코드로 원문과 등록 기록을 읽어 다시 센 값 0이다: 줄 이름만 다른 같은 맛의 등록(F1·F2)까지 한 제품으로 본 기준이고, 등록 이름을 글자 그대로만 보면 2다. 새 주가 들어오면 값이 늘어나는 것이 맞으므로 줄지 않았는지만 본다.",
+ "latest_week": "2026-12-20",
+ "values": {
+  "fields.coin.n": 66, "fields.coin.week_count": 9, "fields.coin.ais": 9, "fields.coin.sib": 12, "fields.coin.sole": 0, "fields.coin.sib_ais": 4, "fields.coin.sib_weeks": 9, "fields.coin.said": 0, "fields.coin.pair_together": 3, "fields.coin.pair_count": 6,
+  "fields.collagen.n": 26, "fields.collagen.sib": 5, "fields.collagen.sib_ais": 2, "fields.collagen.said": 0,
+  "fields.probiotics.n": 26, "fields.probiotics.sib": 0,
+  "fields.sunscreen.n": 104, "fields.sunscreen.sib": 10, "fields.sunscreen.sib_ais": 4, "fields.sunscreen.said": 0,
+  "questions.sunscreens-ko.sib": 6, "questions.sunscreens-offer-value-money-ko.sib": 2, "questions.sunscreens-sensitive-skin-ko.sib": 2, "questions.beauty-suncare-best-tone-up.sib": 0,
+  "fields.water.n": 104, "fields.water.same_all": 7, "fields.water.source_all": 50,
+  "pairs.닥터지-그린-마일드-업-선-조선미녀-맑은쌀-선크림.now": 2, "pairs.해통령-시크릿코인.now": 1, "pairs.농심-라이필-더마콜라겐-뉴트리-에버콜라겐.now": 2, "families.20070017035.members.0.n": 2, "families.20040020008.members.2.n": 1, "pairs.해통령-시크릿코인.both": 9, "pairs.샘표-연두-해통령.both": 5, "pairs.샘표-연두-시크릿코인.both": 2, "pairs.농심-라이필-더마콜라겐-뉴트리-에버콜라겐.both": 5, "pairs.닥터지-그린-마일드-업-선-조선미녀-맑은쌀-선크림.both": 10,
+  "cousins.0.both": 4, "members.haetong.n": 36, "members.yondu.n": 6, "members.secret.n": 11, "members.matseon.n": 31, "members.baekseol.n": 33
+ },
+ "numbers": {
+  "20180596498": "빅마마씨푸드(주)F1", "20220857364": "빅마마씨푸드(주)F2", "20210352084": "(주)놀이터컴퍼니", "20250565377": "(주)놀이터컴퍼니", "20070391155": "(주)해마", "20040020008": "주식회사 노바렉스", "20070017035": "코스맥스엔비티(주)", "20240683424": "(주)선제", "19910144038": "씨제이제일제당"
+ }
+}

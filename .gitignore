@@ -1,0 +1,28 @@
+# 키
+.env
+.env.*
+*.key
+*.pem
+*_key.txt
+.private/
+
+# 직접 찍은 원본(크고 매장 배경이 있음). 잘라 쓴 것은 static/photos/에 있다
+photos_raw/
+
+# GenRank 답 원문은 올리지 않는다(키로 다시 받는다). 묶은 결과 data/siblings.json만 올린다
+data/genrank/results/
+
+# 만드는 동안의 기록(공개용은 docs/개발.md)
+docs/진행.md
+
+# 만들어지는 것
+site/
+*.tmp
+__pycache__/
+*.pyc
+.venv/
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
