@@ -6,7 +6,7 @@ AI에게 가성비 좋은 코인육수를 물었더니 한 알 279원짜리와 5
 마트에서 양손에 비슷한 두 봉지를 들고 망설일 때 여는 휴대폰 화면입니다. 끌어 맞대면 번호가 맞물리고 '형제' 도장이 찍힙니다. 그다음 무엇을 보고 고를지까지 이어집니다.
 출처: [GenRank.com](https://www.genrank.com)
 
-배포 주소: https://wjdwlsdn1216.github.io/birth-secret/ · 저장소: https://github.com/wjdwlsdn1216/birth-secret · 시연 영상: https://youtu.be/cKjrguz9X-Y · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작
+배포 주소: https://wjdwlsdn1216.github.io/birth-secret/ · 저장소: https://github.com/wjdwlsdn1216/birth-secret · 시연 영상: https://youtu.be/YW3dmVf60bI · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작
 
 ## 찾은 것
 - "가성비 좋은 코인육수 추천해 줘"에 AI는 9주 동안 한 주도 빠짐없이 번호 앞 11자리가 같은 두 제품을 서로 다른 선택지로 권했습니다. 답 66편 가운데 12편, AI 9종 가운데 4종입니다(봉지에 따라 번호가 다를 수 있는 이름 포함). 같은 곳이라고 말한 답은 0편입니다.
