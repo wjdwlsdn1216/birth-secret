@@ -18,7 +18,7 @@
 
 [맞대기 전](docs/screens/first-360.png) · [도장이 찍힌 뒤](docs/screens/met-360.png) · [내 둘 맞대기](docs/screens/check-390.png) · [다시 열었을 때](docs/screens/again-390.png)
 
-GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작 · 배포 주소: https://wjdwlsdn1216.github.io/birth-secret/ · 저장소: https://github.com/wjdwlsdn1216/birth-secret · 시연 영상: (올린 뒤 적음)
+GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작 · 배포 주소: https://wjdwlsdn1216.github.io/birth-secret/ · 저장소: https://github.com/wjdwlsdn1216/birth-secret · 시연 영상: https://youtu.be/cKjrguz9X-Y
 ## 실행 방법
 ```
 python scripts/build_site.py      # 키 없이 저장소의 자료로 site/에 53쪽을 만든다(없는 주소와 오프라인 안내 2쪽은 따로)(Python 3.12 이상, 설치할 패키지 없음)

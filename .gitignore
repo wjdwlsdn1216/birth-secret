@@ -26,3 +26,6 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 시연 영상(다시 만들기: python scripts/demo_video.py)
+video/
