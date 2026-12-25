@@ -54,7 +54,7 @@ def scenes():
     label = f'<div class="ph"><img src="{uri(ROOT / "static/photos" / real["crop"], "image/webp")}">{ring(real["box"])}</div>'
     tags = "".join(f'<div class="tag"><p class="nm">{dot(s)}{e(n)}</p><p class="won">{won}<small>원/알</small></p></div>' for s, n, won in (("a", "샘표 연두", "279"), ("b", "해통령", "534")))
     assert "279원" in first["hook"] and "534원" in first["hook"]  # 화면의 한 문장과 같은 값만 쓴다
-    yield "home.png", text("AI가 따로 권한 둘,<br>사기 전에 맞대 보세요", "", f'<div class="tags">{tags}</div><p class="p">{e(first["quote_a"]["ai"])}가 한 답에 적은 값, 측정 주 {first["quote_a"]["week"]}</p>'), two(first, stamp=True), ""
+    yield "home.png", text("279원과 534원,<br>둘은 무슨 사이일까요?", "", f'<div class="tags">{tags}</div><p class="p">{e(first["quote_a"]["ai"])}가 한 답에 적은 값, 측정 주 {first["quote_a"]["week"]}</p>'), two(first, stamp=True), ""
     yield "check.png", text("손에 든 둘을<br>맞대 보세요", "뒷면 번호 앞 11자리", digits(first["key"])), two(first, turned=True, stamp=True), ""
     yield "note.png", text("형제 수첩", "맞대 본 쌍과 그때 값을 적어 두면, 다음 장날 올랐는지 나옵니다."), icon("note"), ""
     yield "where.png", text("번호는<br>뒷면에 있습니다", "작은 글씨 표의 ‘품목보고번호’ 줄"), label, "photo"

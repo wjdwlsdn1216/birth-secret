@@ -4371,6 +4371,7 @@
     12.5
    ],
    "front": "yondu-hanu.webp",
+   "shelf": true,
    "match": [
     "해통령 더 간편한 육수명장",
     "해통령 육수한알 진한맛"
@@ -4405,6 +4406,7 @@
     15.5
    ],
    "front": "yondu-sagol.webp",
+   "shelf": true,
    "match": [
     "해통령 더 간편한 육수명장",
     "해통령 육수한알 진한맛"
@@ -4485,6 +4487,7 @@
     25
    ],
    "front": "baekseol-yachae.webp",
+   "shelf": true,
    "match": [
     "백설 육수에는 1분링 멸치다시마"
    ],

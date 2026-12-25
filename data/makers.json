@@ -1266,6 +1266,7 @@
    "crop": "label-yondu-hanu.webp",
    "box": [43, 6, 21.5, 12.5],
    "front": "yondu-hanu.webp",
+   "shelf": true,
    "match": "",
    "also": {
     "no": "20220857364",
@@ -1285,6 +1286,7 @@
    "crop": "label-yondu-sagol.webp",
    "box": [28.2, 18.5, 25.5, 15.5],
    "front": "yondu-sagol.webp",
+   "shelf": true,
    "match": "",
    "also": {
     "no": "20220857364",
@@ -1332,6 +1334,7 @@
    "crop": "label-baekseol-yachae.webp",
    "box": [36.8, 26, 43.4, 25],
    "front": "baekseol-yachae.webp",
+   "shelf": true,
    "match": "",
    "also": null,
    "bag": ""

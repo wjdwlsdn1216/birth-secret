@@ -130,21 +130,27 @@ def todo(f=None, health=False):
     return '<ol class="todo">' + "\n".join(f"<li>{ic(i)}<div><b>{a}</b><p>{b}</p></div></li>" for i, a, b in rows) + "</ol>"
 
 
+def costs(p):
+    """AI가 둘 다 값을 적은 쌍이면 {"a": "279원/알", "b": "534원/알"}. 한쪽이라도 없으면 비운다."""
+    said = re.findall(r"“[^”]+”(?: ([\d,]+)원)?", p["hook"])
+    return {s: f"{c}원" + ("/알" if f"{c}원/알" in p["quote_" + s]["text"] else "") for s, c in zip("ab", said)} if all(said) else {}
+
+
 def digits(p):
-    """맞물리는 번호 두 줄. 앞 11자리만 크게 두고, 제품마다 다른 뒤 번호는 아래 글로 적는다."""
+    """맞물리는 번호 두 줄. AI가 적은 값을 이름 옆에 남겨, 도장이 찍힌 화면에서도 값이 보이게 한다."""
     row = "".join(f'<li class="same" style="--i:{i}">{e(c)}</li>' for i, c in enumerate(p["key"]))
-    if is_number(p):
-        after = f'번호 앞 11자리입니다. 뒤 번호는 제품마다 다릅니다(왼쪽 <b class="num">{p["reg_a"]["tail"]}</b>, 오른쪽 <b class="num">{p["reg_b"]["tail"]}</b>).'
-    else:
-        after = "화장품은 번호가 없어 화장품제조업자 이름을 맞댑니다."
     what = "번호 앞 11자리" if is_number(p) else "화장품제조업자"
+    won, (a, b) = costs(p), names(p)
+    who = lambda s, name: f'<p class="who">{dot(s)}{e(name)}{f"<b>{won[s]}</b>" if won else ""}</p>'
+    return f"""{who("a", a)}<div class="digits{"" if is_number(p) else " words"}" role="img" aria-label="두 제품의 {what}: {e(p['key'])}"><ol class="ra">{row}</ol><ol class="rb">{row}</ol></div>{who("b", b)}"""
+
+
+def digits_note(p):
+    """맞댄 번호의 풀이. 접힌 칸에 둔다."""
+    if not is_number(p):
+        return "화장품은 번호가 없어 화장품제조업자 이름을 맞댑니다."
     here = short(p["maker"])
-    if here != p["maker"]:  # F1, F2처럼 업소가 갈리는 회사면, 어느 업소의 번호를 맞댔는지 먼저 말한다
-        many = [member(p[s])["name"].replace("샘표 ", "") for s in "ab" if len(homes_of(p, s)) > 1]
-        after += f' {here} 번호끼리 맞댄 결과입니다.' + (f' {e(" 또는 ".join(many))} 봉지가 F2면 아래에서 다시 보세요.' if many else "")
-    a, b = names(p)
-    return f"""<div class="digits{"" if is_number(p) else " words"}" role="img" aria-label="두 제품의 {what}: {e(p['key'])}"><p class="who">{dot("a")}{e(a)}</p><ol class="ra">{row}</ol><ol class="rb">{row}</ol><p class="who">{dot("b")}{e(b)}</p></div>
-<p class="cap">{after}</p>"""
+    return f'맞댄 것은 번호 앞 11자리입니다. 뒤 번호는 제품마다 다릅니다(왼쪽 <b class="num">{p["reg_a"]["tail"]}</b>, 오른쪽 <b class="num">{p["reg_b"]["tail"]}</b>).' + (f" 여기서는 {here} 번호끼리 맞댔습니다." if here != p["maker"] else "")
 
 
 def match_rows(p):
@@ -177,21 +183,37 @@ def brand_of(p, s):
     return (name, label[len(name):].strip()) if label.startswith(name + " ") else ("", label)
 
 
+def real_of(p, s):
+    """견준 바로 그 제품(뒤 번호까지 같은 것)을 직접 찍은 사진이 data/makers.json의 real에 있으면 그 기록. 있으면 그림 대신 사진이 걸린다."""
+    r = p["reg_" + s]
+    return next((x for x in load()["real"] if x["member"] == p[s] and r["no"] and (r["no"], r["tail"]) == (x["no"], x["tail"])), None)
+
+
+def ask_title(p):
+    """맞대기 전의 물음. AI가 둘 다 값을 적은 쌍은 값으로 묻는다."""
+    won = [x.removesuffix("/알") for x in costs(p).values()]
+    return f"{josa(won[0], '과와')} {won[1]}, <br>둘은 무슨 사이일까요?" if won else "AI가 따로 권한 둘, <br>무슨 사이일까요?"
+
+
 def stage(p, level=2, more=True, head=""):
     """두 포장이 놓인 자리. 끌거나 두드리거나 단추를 누르면 뒤집히며 맞물린다(app.js Stage). 스크립트가 꺼져 있으면 결과까지 그대로 보인다."""
     f = field(p["field"])
     labels = ("등록 이름", "제조업소") if is_number(p) else ("제품", "화장품제조업자")
+    shots = {s: real_of(p, s) for s in "ab"}
 
     def one(s):
-        r = p["reg_" + s]
-        return f"""<div class="pack {s}"><div class="turn"><div class="face front">{front(f["shape"], s, *brand_of(p, s))}</div><div class="face back">{back(f["shape"], s, r["reg_name"], r["maker"], labels)}</div></div></div>"""
+        r, seen = p["reg_" + s], shots[s]
+        face = f'<div class="face front shot">{photo(seen["front"], "직접 찍은 " + seen["name"] + " 앞면", "now")}</div>' if seen else f'<div class="face front">{front(f["shape"], s, *brand_of(p, s))}</div>'
+        return f"""<div class="pack {s}"><div class="turn">{face}<div class="face back">{back(f["shape"], s, r["reg_name"], r["maker"], labels)}</div></div></div>"""
     qa, qb, s = p["quote_a"], p["quote_b"], p["slug"]
     src = lambda q: f'{e(q["ai"])}, 측정 주 {q["week"]}'
-    links = " ".join(gr_q(q) for q in dict.fromkeys((qa["q"], qb["q"])))
-    many = " many" if qa["q"] != qb["q"] else ""
-    by = "AI가 한 답에서 둘을 이렇게 소개했습니다." if p["one_answer"] else "AI가 둘을 저마다 이렇게 소개했습니다."
+    asks = list(dict.fromkeys((qa["q"], qb["q"])))
+    links = " ".join(gr_q(q, len(asks) > 1) for q in asks)
+    many = " many" if len(asks) > 1 else ""
+    kind = e(f["name"].replace("먹는 ", ""))
+    by = f"AI가 한 답에서 따로 권한 두 {kind}입니다." if p["one_answer"] else f"AI가 저마다 권한 두 {kind}입니다."
     origin = src(qa) if p["one_answer"] else f"왼쪽 {src(qa)}<br>오른쪽 {src(qb)}"
-    of = f'이 쌍은 GenRank API 답 {cell(f"fields.{f["id"]}.n")}편 가운데'
+    of = f'이 쌍은 GenRank API로 받은 답 {cell(f"fields.{f["id"]}.n")}편 가운데'
     if p["both"]:
         fact = f'{of} <b>{cell(f"pairs.{s}.both")}편</b>에서 함께 나왔습니다. {"만든 곳이" if is_number(p) else "제조업자가"} 같다고 말한 답은 <b>{cell(f"pairs.{s}.said")}편</b>입니다.'
     else:
@@ -202,10 +224,18 @@ def stage(p, level=2, more=True, head=""):
     bags = bag_check(p) if is_number(p) else ""
     warn = f'<details class="twin"><summary>이름이 비슷한 다른 제품이 올라 있는 곳</summary>{"".join(f"<p>{x}</p>" for x in homes)}</details>' if homes else ""
     price = f'<p class="small">{e(p["price_note"])}</p>' if p["price_note"] else ""
-    go = f'<a class="btn" href="{url("check/")}">{ic("match")}내 손에 든 둘도 맞대기</a>' if is_number(p) else f'<a class="btn" href="{url("where/")}#cosmetic">{ic("where")}상자에서 제조업자 줄 찾기</a>'
+    go = f'<a class="btn ghost" href="{url("check/")}">{ic("match")}내가 든 둘도 맞대기</a>' if is_number(p) else f'<a class="btn ghost" href="{url("where/")}#cosmetic">{ic("where")}상자에서 제조업자 줄 찾기</a>'
+    vary = f'<p class="small vary">같은 이름도 {f["pack"]}마다 번호가 다를 수 있습니다. 사기 전에 내 {f["pack"]}를 보세요.</p>' if bags else ""
+    won = [x.removesuffix("/알") for x in costs(p).values()]
+    same = ("같은 곳에 올라 있습니다" if is_number(p) else "제조업자 이름이 같습니다")
+    result = f'{josa(won[0], "과와")} {won[1]}, <br>{same}' if won else f'<br><span class="ln">{same}</span>'
+    paid = f'<p class="paid" data-gr>값은 AI가 답에 적은 것입니다({origin}). {links}</p>' if won else ""
     a, b = names(p)
     h = f"h{level}"
     drew = "봉지" if f["shape"] == "coin" else "상자"
+    record = "등록 기록으로" if is_number(p) else "판매 페이지의 상품고시로"
+    seen = [x for x in shots.values() if x]
+    drawn = f"{drew} 사진은 직접 찍었습니다." if len(seen) == 2 else f"{drew} 그림은 직접 그렸습니다. 이 두 제품은 실물이 아니라 {record} 견줬습니다." if not seen else f"사진은 직접 찍었고 그림은 직접 그렸습니다. 그림으로 보인 제품은 {record} 견줬습니다."
     return f"""<section class="stage" data-pair="{e(s)}" data-paper="{e(json.dumps(paper, ensure_ascii=False))}" aria-label="{e(josa(a, '과와'))} {e(b)} 맞대기">
 {f'<div class="head">{head}</div>' if head else ""}
 <div class="bench"><div class="packs">{one('a')}{one('b')}{seal()}</div><div class="plank"></div>
@@ -217,25 +247,26 @@ def stage(p, level=2, more=True, head=""):
 </div>
 <div class="verdict after">
 <p class="talk"><span class="a">{e(p['line_a'])}</span><span class="b">{e(p['line_b'])}</span></p>
-<{h} tabindex="-1">형제입니다. <span class="ln">{'같은 곳에 올라 있습니다' if is_number(p) else '제조업자 이름이 같습니다'}</span></{h}>
+<{h} tabindex="-1">형제입니다. {result}</{h}>
+<p class="honest">{HONEST}</p>
 <p class="now"><b>이제 이렇게 고르세요</b></p>
 {todo(f)}
-<p class="next">{go}<button type="button" class="ghost watch" data-watch="{e(s)}" data-both="{p["both"]}">이 쌍 담아 두기</button></p>
-<p class="small" role="status"></p>
-{group(f"<p>{fact}</p>", asked(p), "count")}
-<p class="links">{f'<a href="{pair_url(s)}">이 쌍 자세히</a>' if more else ""}<button type="button" class="link apart">다시 떼어 놓기</button></p>
+{paper_box("go")}
+<p class="next">{go}</p>{vary}
+<p class="links">{f'<a href="{pair_url(s)}">이 쌍 자세히</a>' if more else ""}<button type="button" class="link watch" data-watch="{e(s)}" data-both="{p["both"]}">이 쌍 담아 두기</button><button type="button" class="link apart">다시 떼어 놓기</button></p>
+<p class="small kept" role="status"></p>
+{paid}
 </div></div>
-<p class="drawn">{drew} 그림은 직접 그렸습니다. 이 두 제품은 실물이 아니라 {"등록 기록" if is_number(p) else "판매 페이지의 상품고시"}{"으로" if is_number(p) else "로"} 견줬습니다.</p>
-<div class="more after"><div class="why"><h3>무엇을 보고 형제라고 하나요</h3><p>{kin}</p>
-<div data-gr class="quotes"><blockquote>{dot("a")}“{e(qa['text'])}”</blockquote><blockquote>{dot("b")}“{e(qb['text'])}”</blockquote><p class="small">{origin}</p><p class="src{many}">{links}</p></div>
-{price}<p class="honest">{HONEST}</p>{warn}</div>
-<div class="proofs">{bags}<h3>견준 두 제품</h3>{match_rows(p)}{paper_box()}</div></div>
+<details class="more after fold"><summary>무엇을 보고 형제라고 하나요</summary><div class="cols"><div class="why"><p>{kin}</p><p>{digits_note(p)}</p>{vary and f'<div class="bags">{bags}</div>'}
+{group(f"<p>{fact}</p>", asked(p), "count")}{warn}</div>
+<div class="proofs"><h3>견준 두 제품</h3>{match_rows(p)}
+<div data-gr class="quotes"><blockquote>{dot("a")}“{e(qa['text'])}”</blockquote><blockquote>{dot("b")}“{e(qb['text'])}”</blockquote><p class="small">{origin}</p><p class="src{many}">{links}</p></div>{price}<p class="small drawn">{drawn}</p></div></div></details>
 </section>"""
 
 
-def paper_box():
+def paper_box(cls="ghost"):
     """맞댄 결과를 한 장 그림으로 만들어 보내거나 저장하는 자리(app.js Paper). 그림은 이 기기 안에서 그린다."""
-    return f"""<div class="sheet"><button type="button" class="ghost make">{ic("share")}형제 확인서 그림 만들기</button><p class="small">두 이름, 번호 앞 11자리, AI가 한 말, 측정 주, 출처가 그림 한 장에 들어갑니다. 놀이용이고 실제 증명서가 아닙니다.</p>
+    return f"""<div class="sheet"><button type="button" class="{cls} make">{ic("share")}형제 확인서 만들기</button>
 <figure hidden><figcaption class="row"><button type="button" class="send">그림 보내기</button><a class="btn save ghost" download="형제확인서.png">그림 저장하기</a></figcaption></figure><p class="small told" role="status"></p></div>"""
 
 
@@ -276,23 +307,45 @@ def f2_steps(h=3):
 <li><h{h}>소비기한 바로 뒤 글자로 고릅니다</h{h}><figure>{date_shot()}<figcaption>이 봉지는 F2입니다. 그래서 번호는 F2 쪽, <b class="num">{r['also']['no']}</b> {r['also']['tail']}입니다.</figcaption></figure></li></ol>"""
 
 
-SHELF = ("yondu-hanu.webp", "yondu-sagol.webp", "baekseol-yachae.webp")  # 매대에 크게 세우는 앞면. 비닐이 번쩍이거나 손에 가린 것은 /market/에만 둔다
+def one_of(label):
+    """긴 제품 이름을 상표와 끝말로 줄인다. 상표만 적으면 같은 상표의 다른 제품까지 말하게 된다."""
+    w = label.split()
+    return f"{w[0]} {w[-1]}"
+
+
+def bag_story(r, i):
+    """직접 찍은 봉지를 첫 화면의 짝과 맞댄 한 장. 이름이 같아도 봉지의 번호가 다르면 사이가 달라진다는 것을 보인다."""
+    d, p = load(), first_pair()
+    here, there = r["also"] if r["bag"] == "F2" else r, p["reg_b"]
+    firm, yours = d["companies"].get(here["no"]), one_of(p["reg_b"]["label"])
+    assert r["member"] == p["a"] and here["no"] != there["no"] and firm and firm == d["companies"].get(there["no"]), "이 봉지는 첫 쌍의 짝과 사촌이 아니다"
+    rows = "".join(f'<ol class="{c}">{"".join(f"<li class={chr(34)}{"same" if x == y else "diff"}{chr(34)}>{x}</li>" for x, y in zip(m, o))}</ol>' for c, m, o in (("ra", here["no"], there["no"]), ("rb", there["no"], here["no"])))
+    return f"""<template data-look-for="{i}"><div class="story"><h2 tabindex="-1">이 봉지는 {r["bag"]}, <br>{e(josa(yours, "과와"))}는 사촌입니다</h2>
+<div class="two-shots"><figure>{photo(r["front"], r["name"] + " 앞면 사진", "now")}</figure><figure>{date_shot()}</figure></div>
+<p class="who">{dot("a")}{e(r["name"])}, {r["bag"]}</p><div class="digits" role="img" aria-label="이 봉지의 번호 {here["no"]}, {e(there["label"])}의 번호 {there["no"]}">{rows}</div><p class="who">{dot("b")}{e(there["label"])}, {short(there["maker"])}</p>
+<p>회사는 {e(firm)}로 같고 올라 있는 곳이 다릅니다. 같은 이름도 {short(r["maker"])} 봉지면 형제입니다. 그래서 이름이 아니라 <b>내 봉지의 번호</b>를 봅니다.</p>
+<p class="acts"><a class="btn go" href="{url("check/")}">{ic("match")}내가 든 둘 맞대기</a></p><p class="small">봉지는 {SHOT}. {e(yours)}은 등록 기록입니다.</p></div></template>"""
 
 
 def shelf(now=False):
-    """직접 찍은 앞면 사진을 매대에 세운 줄. 누르면 앞면과 뒷면 표, 번호를 크게 편다(app.js look). 스크립트가 없으면 사진 쪽으로 간다."""
+    """직접 찍은 앞면 사진을 매대에 세운 줄(data/makers.json의 real에서 shelf가 참인 것). 누르면 크게 편다(app.js look). 스크립트가 없으면 사진 쪽으로 간다."""
     items, spare = "", ""
-    for i, r in enumerate(r for r in load()["real"] if r["front"] in SHELF):
+    for i, r in enumerate(r for r in load()["real"] if r.get("shelf")):
         at_ = load()["real"].index(r)
-        items += f'<li><a href="{url("market/")}#r-{at_}" data-look="{i}">{photo(r["front"], "직접 찍은 " + r["name"] + " 앞면", "now" if now and i < 4 else "")}<span>{e(r["name"])}</span></a></li>'
+        items += f'<li><a href="{url("market/")}#r-{at_}" data-look="{i}">{photo(r["front"], "직접 찍은 " + r["name"] + " 앞면", "now" if now else "")}<span>{e(r["name"])}</span>{f"<b class=cue>{r["bag"]} 봉지 눌러 보기</b>" if r["bag"] and not i else ""}</a></li>'
+        if r["bag"] and not i:
+            spare += bag_story(r, i)
+            continue
         no = f'<b class="num">{r["no"]}</b> {r["tail"]}'
-        two = f'<p>번호가 하나 더 있습니다. <b class="num">{r["also"]["no"]}</b> {r["also"]["tail"]}, {e(r["also"]["maker"])}. {f"소비기한 옆 글자가 {r["bag"]}라 이 봉지의 번호는 {r["bag"]} 쪽입니다." if r["bag"] else "소비기한 옆 글자로 가립니다."}</p>' if r["also"] else ""
-        if r["bag"] == "F2":  # 붉은 테를 두른 번호를 먼저 적는다
-            no = f'<b class="num">{r["also"]["no"]}</b> {r["also"]["tail"]}'
-            two = f'<p>소비기한 옆 글자가 F2라 이 봉지의 번호는 F2 쪽입니다. 함께 찍힌 F1 번호는 <b class="num">{r["no"]}</b> {r["tail"]}, {e(r["maker"])}입니다.</p>'
-        spare += f'<template data-look-for="{i}"><figure class="pp">{photo(r["front"], r["name"] + " 앞면 사진", "now")}</figure><div><h2 tabindex="-1">{e(r["name"])}</h2><figure class="lab">{crop(r)}</figure><p>{no}<br>{e(r["also"]["maker"] if r["bag"] == "F2" else r["maker"])}</p>{two}<p class="small">{SHOT}. 붉은 테는 나중에 그려 넣었습니다.</p></div></template>'
+        two = f'<p>번호가 하나 더 있습니다. <b class="num">{r["also"]["no"]}</b> {r["also"]["tail"]}, {e(r["also"]["maker"])}. 소비기한 옆 글자로 가립니다.</p>' if r["also"] else ""
+        spare += f'<template data-look-for="{i}"><figure class="pp">{photo(r["front"], r["name"] + " 앞면 사진", "now")}</figure><div><h2 tabindex="-1">{e(r["name"])}</h2><figure class="lab">{crop(r)}</figure><p>{no}<br>{e(r["maker"])}</p>{two}<p class="small">{SHOT}. 붉은 테는 나중에 그려 넣었습니다.</p></div></template>'
     return f"""<ul class="shelf scroll" tabindex="0" aria-label="직접 찍은 국물 제품 사진">{items}</ul>
 <dialog class="look" id="look" aria-label="사진 크게 보기"><div class="page"></div><p class="row"><button type="button" class="ghost" data-step="-1">앞 제품</button><button type="button" class="ghost" data-step="1">다음 제품</button><button type="button" class="shut">닫기</button></p></dialog>{spare}"""
+
+
+def first_pair():
+    """첫 화면에 거는 쌍."""
+    return next(p for p in load()["pairs"].values() if (p["a"], p["b"]) == ("yondu", "haetong"))
 
 
 def slips(f):
@@ -322,18 +375,23 @@ def kin_data():
     return '<script type="application/json" id="kin">' + json.dumps({"nos": nos, "pairs": pairs, "asks": asks}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
 
 
+# 맞대기 화면의 예시: 형제(육수시간, 삼분육수), 사촌(직접 찍은 연두링 F2, 해통령 육수명장), 다른 곳(맛선생 한알, 맛선생 티백)
+EXAMPLES = (("형제", "20250565377-3", "20250565377-13"), ("사촌", "20220857364-17", "20180596498-1"), ("다른 곳", "20240683424-161", "19800347002-603"))
+
+
 def checker(level=2):
     """번호 두 개를 넣는 칸. 안내 문구는 모두 여기 첫 HTML에 있고 app.js는 골라 보이기만 한다."""
     box = lambda s, t: f"""<div class="no {s}"><label for="no-{s}">{dot(s)}{t}</label><input id="no-{s}" data-side="{s}" inputmode="numeric" autocomplete="off" placeholder="20…" aria-describedby="err-{s}"><div class="live" aria-hidden="true"></div><p class="err" id="err-{s}" role="alert"></p><p class="row pick" id="pick-{s}" hidden></p></div>"""
     side = lambda s, t, ph: f'<fieldset class="{s}"><legend>{dot(s)}{t}</legend><label class="wide">이름<input name="n{s}" maxlength="20" placeholder="{ph}"></label><label>값(원)<input name="p{s}" inputmode="numeric" maxlength="9"></label><label><span class="amount">개수</span><input name="c{s}" inputmode="decimal" maxlength="9"></label></fieldset>'
     r = load()["real"][2]
     # 번호 칸에 name이 없고 단추가 꺼져 있어, app.js가 늦거나 안 와도 번호가 주소에 붙어 서버로 가지 않는다. app.js가 단추를 켠다
-    return f"""<div class="chk"><div class="l"><h{level}>지금 매대라면, <br>손에 든 둘을 맞대 보세요</h{level}>
+    return f"""<div class="chk"><div class="l"><h{level}>번호로 정확히 맞대기</h{level}>
 <figure class="here">{crop(r)}<figcaption>뒷면 작은 글씨 표의 <b>품목보고번호</b>(영양제는 품목제조신고번호)에서 <b>앞 11자리</b>를 넣습니다. <a href="{url('where/')}">사진으로 위치 보기</a></figcaption></figure></div>
 <form class="check" id="check" novalidate>
 {box('a', '왼손 제품의 번호')}{box('b', '오른손 제품의 번호')}
 <p class="small">같은 자리는 붉게, 갈라진 자리는 빈 네모로 나옵니다. 갈라지면 번호가 다른 것입니다. 회사까지 보려면 끝까지 치세요.</p>
-<p class="acts"><button type="submit" class="go" autocomplete="off" disabled>{ic("match")}맞대기</button><button type="button" class="ghost" id="sample" autocomplete="off" disabled>예시 번호로 해 보기</button></p>
+<p class="acts"><button type="submit" class="go" autocomplete="off" disabled>{ic("match")}맞대기</button></p>
+<p class="row ex-row"><span>예시</span>{"".join(f'<button type="button" class="ghost" data-ex="{a} {b}" autocomplete="off" disabled>{t}</button>' for t, a, b in EXAMPLES)}</p>
 <p class="small" id="wait">맞대기를 준비하고 있습니다. 번호는 미리 넣어도 됩니다. 오래 걸리면 눈으로 견주세요. 앞 11자리가 모두 같으면 같은 곳에 올라 있는 제품입니다.</p>
 <noscript><p class="banner">스크립트가 꺼져 있어 계산은 못 합니다. 눈으로 보셔도 됩니다. 앞 11자리가 모두 같으면 같은 곳에 올라 있는 제품입니다.</p></noscript>
 </form></div>
@@ -361,8 +419,8 @@ def checker(level=2):
 <p data-m="year">이 번호는 보통 19나 20으로 시작합니다. 다른 줄의 번호가 아닌지 봐 주세요.</p>
 <p data-m="two">번호가 두 개 들어왔습니다. 소비기한 옆 글자와 같은 쪽을 골라 주세요.</p>
 <p data-m="long">숫자가 너무 깁니다. 지금 {{n}}자리입니다. 이 번호는 길어야 15자리입니다. 한 줄만 넣어 주세요.</p>
-<p data-m="unknown">아직 자료에 없는 번호입니다. 틀린 번호라는 뜻은 아닙니다. 두 번호를 맞대는 것은 그대로 됩니다. 업소 이름은 식품안전나라에서 제품 이름으로 찾을 수 있습니다.</p>
-<p data-m="nobrand">‘{{word}}’는 아직 자료에 없는 상표입니다. AI 답에 안 나왔거나, 나왔어도 만든 곳을 확인하지 못한 제품입니다. 뒷면 번호 앞 11자리를 위 칸에 넣으면 그대로 맞댈 수 있습니다.</p>
+<p data-m="unknown">아직 자료에 없는 번호입니다. 틀린 번호라는 뜻은 아닙니다. 한 자리만 달라도 다른 곳으로 나오니 번호를 한 번 더 봐 주세요. 업소 이름은 식품안전나라에서 제품 이름으로 찾을 수 있습니다.</p>
+<p data-m="nobrand">‘{{word}}’는 아직 자료에 없는 상표입니다. AI 답에 안 나왔거나, 나왔어도 만든 곳을 확인하지 못한 제품입니다. 뒷면 번호 앞 11자리를 아래 칸에 넣으면 그대로 맞댈 수 있습니다.</p>
 <p data-m="regs-http">응답 {{n}}</p><p data-m="regs-broken">자료가 깨져 있음</p><p data-m="regs-net">인터넷 연결이 안 되거나 답이 늦음</p>
 <p data-m="price">값과 양은 0보다 큰 숫자로 넣어 주세요. 1kg은 1000g, 1L는 1000ml입니다.</p>
 <p data-m="fix">값을 고친 뒤에 적을 수 있습니다.</p>
@@ -372,6 +430,8 @@ def checker(level=2):
 <p data-m="nosay">{{who}}: 이 제품을 소개한 AI 문장은 아직 자료에 없습니다.</p>
 <div data-m="todo"><p class="now"><b>이제 이렇게 고르세요</b></p>{todo()}</div>
 <div data-m="todo-health"><p class="now"><b>이제 이렇게 고르세요</b></p>{todo(health=True)}</div>
+<p data-m="byname">이름으로 골랐습니다. 손에 든 봉지의 번호가 다르면 번호 칸에 넣어 다시 맞대세요.</p>
+<p data-m="picked">{{side}}: {{name}}. {{next}}</p>
 <p data-m="same">같은 제품입니다. 하나당 값과 소비기한만 견주면 됩니다.</p>
 <p data-m="cousin">회사는 같습니다. 원재료명 앞쪽 다섯 가지와 하나당 값을 견주세요.</p>
 <p data-m="cousin-health">회사는 같습니다. 기능성분의 하루 양과 하루치 값을 견주세요.</p>
@@ -439,25 +499,26 @@ def star(i=0):
         return f'<p>{w["week"]} 측정 주에는 한 답에 함께 나온 형제가 없었습니다.</p>'
     p = d["pairs"][s]
     a, b = names(p)
-    rows = "".join(f'<li><b>{e(r["ai"])}</b>의 답에서 {e(josa(a, "은는"))} {cell(f"pairs.{s}.rows.{k}.a.rank")}번째, {e(josa(b, "은는"))} {cell(f"pairs.{s}.rows.{k}.b.rank")}번째{f"<span class=called>답에 적힌 이름은 {called}입니다.</span>" if (called := other_names(r, a, b)) else ""}</li>' for k, r in enumerate(p["rows"]) if r["week"] == w["week"])
+    rows = "".join(f'<li><b>{e(r["ai"])}</b>의 답에서 {e(josa(a, "은는"))} {cell(f"pairs.{s}.rows.{k}.a.rank")}번째, {e(josa(b, "은는"))} {cell(f"pairs.{s}.rows.{k}.b.rank")}번째</li>' for k, r in enumerate(p["rows"]) if r["week"] == w["week"])
+    called = list(dict.fromkeys(filter(None, (other_names(r, a, b) for r in p["rows"] if r["week"] == w["week"]))))
     same = f'번호 앞 11자리 <b class="num">{p["key"]}</b>' if is_number(p) else f'화장품제조업자 <b>{e(p["maker"])}</b>'
     f = field(p["field"])
     draw = "".join(f'<span class="mini-pack {x}">{front(f["shape"], x, *brand_of(p, x))}</span>' for x in "ab")
-    return group(f'<a class="star-pair" href="{pair_url(s)}"><span class="two-packs" aria-hidden="true">{draw}</span><span class="pr">{two_names(a, b)}</span></a><p>같은 것: {same}. {w["week"]} 주에 둘을 함께 권한 답은 {cell(f"pairs.{s}.now")}편, 지금까지 {cell(f"pairs.{s}.both")}편입니다. 나온 차례는 품질 순위가 아닙니다.</p><ul class="ranks">{rows}</ul>', asked(p), "star")
+    return group(f'<a class="star-pair" href="{pair_url(s)}"><span class="two-packs" aria-hidden="true">{draw}</span><span class="pr">{two_names(a, b)}</span></a><p>같은 것: {same}. {w["week"]} 주에 둘을 함께 권한 답은 {cell(f"pairs.{s}.now")}편, 지금까지 {cell(f"pairs.{s}.both")}편입니다. 나온 차례는 품질 순위가 아닙니다.</p><ul class="ranks">{rows}</ul>{f'<p class="small">답에 적힌 이름은 {", ".join(called)}입니다.</p>' if called else ""}', asked(p), "star")
 
 
 def next_week(more=True):
     """다음 측정 주가 언제이고 그때 무엇이 바뀌는지. 달력 파일과 새 소식 주소."""
     n = load()["next"]
-    return f"""<div class="next-week"><p>다음 측정 주는 <b>{n['week']}</b>입니다. 월요일인 <b>{n['update']}</b>에 새 답을 받아 다시 셉니다. 그때 이번 주의 형제, 달라진 쌍, 모든 편수가 바뀝니다. 받지 못하면 화면 맨 위에 몇 주 전 자료인지 적습니다.</p>
+    return f"""<div class="next-week"><p>다음 측정 주는 <b>{n['week']}</b>입니다. 월요일인 <b>{n['update']}</b>에 새 답을 받아 다시 셉니다. 그때 이번 주의 형제와 모든 편수가 바뀝니다.</p>
 <p class="acts"><a class="btn ghost" href="{url('week.ics')}" download>{ic("calendar")}매주 월요일 달력에 넣기</a></p><p class="links"><a href="{url('feed.xml')}">새 소식 주소(RSS)</a>{f'<a href="{url("week/")}">지난 주들 모두 보기</a>' if more else ""}</p></div>"""
 
 
 def week_bar():
     """첫 화면 머리의 한 줄: 이번 측정 주의 날짜와, 함께 권한 형제와 달라진 쌍의 수. 누르면 펼쳐진다."""
     w = load()["weekly"][0]
-    return f"""<details class="weekbar" data-gr><summary>{ic("calendar")}<span><b>{w['week']} 주</b> 형제 {cell('now.count')}쌍, 달라진 것 {cell('weekly.0.changed')}쌍</span></summary>
-<div class="drop"><p>이 측정 주에 AI가 한 답에서 함께 권한 형제가 {cell('now.count')}쌍입니다. 앞 주({w['before']})와 견주면 {week_sums(0)}입니다.</p><p class="links"><a href="#week">이번 주의 형제 보기</a></p>{sources(week_questions(w))}</div></details>"""
+    return f"""<details class="weekbar" data-gr><summary>{ic("calendar")}<span><b>이번 주 새 소식</b> {w['week']} 주</span></summary>
+<div class="drop"><p>이 측정 주에 AI가 한 답에서 함께 권한 형제가 {cell('now.count')}쌍입니다. 앞 주({w['before']})와 견주면 {week_sums(0)}입니다.</p><p class="links"><a href="{url('week/')}">이번 주의 형제 보기</a></p>{sources(week_questions(w))}</div></details>"""
 
 
 def build_week():
@@ -468,7 +529,7 @@ def build_week():
         li.append(group(body, [q for f in d["fields"].values() if w["week"] in f["by_week"] for q in f["questions"]], "wk"))
     body = section(f"""<div class="split"><div class="flow"><h1>주마다 달라진 형제</h1>
 <p>측정 주마다 AI가 한 답에서 함께 권한 형제를 세고, 바로 앞 주와 견줍니다. 2026-11-29부터 콜라겐, 유산균, 선크림, 생수도 셉니다. <time>2026-12-06</time>부터는 답한 AI가 줄었습니다. 그래서 편수의 오르내림이 곧 인기의 오르내림은 아닙니다.</p></div>
-{next_week(more=False)}</div>""", "first") + section(f'<div class="weeks">{"".join(li)}</div><p class="honest">{HONEST}</p>', "band")
+{next_week(more=False)}</div>""", "first") + section(f'<div class="split mid"><h2>{ic("calendar")}<span>{d["weekly"][0]["week"]} 측정 주, <br>이번 주의 형제</span></h2>{star()}</div>', "band week") + section(f'<div class="weeks">{"".join(li)}</div>')
     w = d["weekly"][0]
     page("week/", f"주마다 달라진 형제: {w['week']} 측정 주까지 | {NAME}", f"{w['week']} 측정 주에 AI가 한 답에서 함께 권한 형제 {w['count']}쌍. 앞 주와 견줘 새로 나온 쌍, 다시 나온 쌍, 빠진 쌍을 주마다 적습니다.", body, og="og/week.png")
 
@@ -552,7 +613,7 @@ def build_market():
     body = section(f"""<div class="split"><h1>마트에서 직접 <br>뒤집어 봤습니다</h1>
 <div class="flow"><p class="big">국물 제품 {cell('totals.real')}가지의 앞면과 뒷면을 {SHOT}했습니다. 앞 11자리가 같은 제품끼리는 포장에 적힌 만든 곳도 같았습니다.</p>
 <p>{cell('totals.real_matched')}가지는 식품안전나라에서 조회한 같은 업소의 번호와도 앞 11자리가 같았습니다. 번호 전체 길이는 13자리에서 15자리로 제품마다 다릅니다.</p></div></div>""", "first") + section(f"""<ul class="market">{''.join(li)}</ul>
-<p class="honest">{HONEST}</p><p class="acts"><a class="btn go" href="{url('check/')}">{ic("match")}내 손에 든 둘 맞대기</a></p>""", "goods") + section(same_brand(), "band")
+<p class="acts"><a class="btn go" href="{url('check/')}">{ic("match")}내가 든 둘 맞대기</a></p>""", "goods") + section(same_brand(), "band")
     page("market/", f"국물 제품 {d['totals']['real']}가지의 뒷면 번호를 직접 읽은 기록 | {NAME}", f"샘표 연두링, 청정원 맛선생, 백설 1분링 등 {d['totals']['real']}가지의 앞뒤 사진과 품목보고번호, 만든 곳을 식품안전나라 조회 기록과 맞댄 표.", body, og="og/market.png")
 
 
@@ -585,61 +646,55 @@ def others_said():
     return "같은 낱말로 셌을 때 " + ", ".join(f'{e(josa(f["name"], "은는"))} {cell(f"fields.{f["id"]}.same_all")}편' for f in fs) + "이었습니다."
 
 
+def nine_weeks(f):
+    """첫 화면에 거는 발견 한 줄. 한 주도 거르지 않았을 때만 '내내'라고 한다."""
+    i, all_ = f["id"], f["sib_weeks"] == f["week_count"]
+    return f'AI는 {cell(f"fields.{i}.week_count")}주 {"내내" if all_ else "가운데 " + cell(f"fields.{i}.sib_weeks") + "주에"} <br>형제를 따로 권했습니다'
+
+
 def build_index():
     d = load()
-    coin, now = d["fields"]["coin"], d["now"]
-    first = next(p for p in d["pairs"].values() if (p["a"], p["b"]) == ("yondu", "haetong"))
+    coin, first, week = d["fields"]["coin"], first_pair(), d["weekly"][0]
     faces = {f["id"]: (first["slug"] if f["id"] == "coin" else f["pairs"][0]) for f in d["fields"].values() if f["pairs"]}
     faces = dict(sorted(faces.items(), key=lambda x: x[0] == "probiotics"))  # 함께 나온 답이 없는 유산균은 맨 뒤
     chips = "".join(f'<li><a href="{field_url(field(i))}" data-stage="{e(s)}"{" aria-current=true" if i == "coin" else ""}>{ic(field(i)["shape"])}<span>{e(field(i)["name"].replace("먹는 ", ""))}</span></a></li>' for i, s in faces.items())
-    low, high = d["facts"]["price"]["low"], d["facts"]["price"]["high"]
-    head = "<h1>AI가 따로 권한 둘, <br>사기 전에 맞대 보세요</h1>"
-    spare = "".join(f'<template data-for="{e(s)}">{stage(d["pairs"][s], head=head)}</template>' for s in faces.values())
-    week = d["weekly"][0]
-    pairs = "".join(pair_line(s) for s in now["pairs"] if s != week["star"])
-    rows = "".join(f'<li data-gr><a href="{field_url(f)}">{ic(f["shape"])}{e(f["name"])}</a><span>{f"답 {cell(f"fields.{f["id"]}.n")}편 중 형제 <b>{cell(f"fields.{f["id"]}.sib")}편</b>" if f["rule"] != "none" else f"답 {cell("fields.water.n")}편 중 AI가 이야기를 꺼냄 <b>{cell("fields.water.same_all")}편</b>"}</span>{sources(f["questions"])}</li>' for f in d["fields"].values())
+    head = lambda p: f"<h1>{ask_title(p)}</h1>"
+    spare = "".join(f'<template data-for="{e(s)}">{stage(d["pairs"][s], head=head(d["pairs"][s]))}</template>' for s in faces.values())
+    yours = one_of(first["reg_b"]["label"])
     body = f"""<div class="wrap hero"><div id="again" class="againbox" hidden></div>
-<div id="stage-box">{stage(first, head=head)}</div>
-<div class="lead">{group(f"""<p><b>AI가 {low}원과 {high}원으로 따로 권한 두 코인육수는 등록 번호 앞 11자리가 같습니다.</b> 만든 곳이 같다고 말한 답은 {cell("fields.coin.said")}편입니다.</p><p>함께 권한 편수가 적힌 쌍은 GenRank API로 받은 AI 답 {cell("totals.answers")}편의 추천 항목에서 두 제품이 함께 나온 답을 세어 찾았습니다.</p>""", list(d["questions"]))}</div></div>
-<section class="band real"><div class="wrap"><div class="hd"><h2>마트에서 뒤집어 본 실물</h2><p class="small">누르면 앞면, 뒷면 표, 번호를 크게 봅니다. {SHOT}.</p></div></div>
+<div id="stage-box">{stage(first, head=head(first))}</div></div>
+<section class="band real"><div class="wrap"><div class="hd"><h2>마트에서 찍은 연두링은 <br>{e(josa(yours, "과와"))} 사촌이었습니다</h2><p>같은 이름도 봉지마다 번호가 다를 수 있습니다.</p></div></div>
 <div class="wrap wide">{shelf(now=True)}</div>
-<div class="wrap f2"><div class="flow"><h2>한 이름에 번호가 둘이면</h2><p>샘표 연두링 한우와 야채 봉지입니다. 한 이름이 두 곳에 올라 있어 번호도 둘입니다. 같은 이름의 봉지도 F1에서 나왔으면 F1 번호를 봅니다. 그래서 이름이 아니라 내 봉지의 번호를 맞대야 합니다.</p><figure>{photo('maker-yondu.webp', MAKER_ALT)}<figcaption>같은 봉지의 제조업소 줄. F1과 F2가 어디인지 나옵니다.</figcaption></figure><p><a href="{url('market/')}">국물 제품 {cell('totals.real')}가지의 사진과 번호</a></p></div>
-{f2_steps()}</div></section>
-{section(f'<h2>다른 분야도 맞대 보기</h2><ul class="chips" id="chips">{chips}</ul>{spare}', "others")}
-<section id="week" class="week"><div class="wrap"><h2>{ic("calendar")}<span>{week['week']} 측정 주, <br>이번 주의 형제</span></h2>
-<div class="split"><div>{star()}</div>
-<div class="flow"><h3>앞 주와 달라진 것</h3>
-{group(week_changes(0), week_questions(week))}
-{f'<h3>이번 주에 함께 불린 다른 형제</h3><ul class="pairs">{pairs}</ul>' if pairs else ''}</div>
-{next_week()}</div></div></section>
-{section(f'''<div class="split mid">{slips(coin)}<div class="flow">{group(f'<h2>코인육수: {every_week(coin)}</h2><p>{headline(coin)}</p><p class="small">{basis(coin)}.</p>', coin['questions'])}
-{group(f'<p>{versus()}</p>', d['fields']['water']['questions'] + coin['questions'])}</div></div>''', "band fact")}
-{section(checker(), "", "mine")}
-{section(f'''<h2>장 볼 때마다 다시 여세요</h2>
-<ul class="todo why3"><li>{ic("price")}<div><b>매대 앞에서</b><p><a href="{url('note/')}">수첩</a>에 적어 둔 지난 값과 오늘 값을 견줍니다. 올랐는지 내렸는지 바로 나옵니다.</p></div></li>
-<li>{ic("calendar")}<div><b>새 측정 주가 나왔을 때</b><p><a href="#week">이번 주의 형제</a>와 달라진 쌍이 새로 나옵니다.</p></div></li>
-<li>{ic("note")}<div><b>담아 둔 쌍이 달라졌을 때</b><p>다시 열면 맨 위에 무엇이 달라졌는지 나옵니다.</p></div></li></ul>''', "band", "back")}
-{section(f'<h2>분야별 형제</h2><ul class="fields">{rows}</ul><p class="plain">출생의 비밀이라 불렀지만 숨긴 것이 아니라 뒷면에 적혀 있습니다.</p>', "", "fields")}
+<div class="wrap"><p class="links"><a href="{url('market/')}"><span>직접 찍은 {cell('totals.real')}가지 모두 보기</span></a><a href="{url('where/')}">번호는 어디에 있나</a></p></div></section>
+<section class="mine"><div class="wrap"><div class="flow"><h2>지금 들고 있는 둘은 <br>무슨 사이일까요?</h2><p>제품 이름만 골라도 됩니다.</p><p class="acts"><a class="btn go" href="{url('check/')}">{ic("match")}내가 든 둘 맞대기</a></p></div>
+<div class="others"><h3>다른 분야도 맞대 보기</h3><ul class="chips" id="chips">{chips}</ul>{spare}</div></div></section>
+{section(f'''<div class="split mid">{slips(coin)}<div class="flow">{group(f'<h2>{nine_weeks(coin)}</h2><p>코인육수 답 {cell("fields.coin.n")}편 가운데 <b>{cell("fields.coin.sib")}편</b>입니다(봉지에 따라 번호가 다를 수 있는 이름 포함). 같은 곳이라고 말한 답은 <b>{cell("fields.coin.said")}편</b>입니다.</p>', coin['questions'])}
+<p class="links"><a href="{url('found/')}">찾은 것 모두 보기</a></p></div></div>''', "band fact")}
+{section(group(f'''<h2>{ic("calendar")}<span>이번 주에는 형제 {cell("now.count")}쌍</span></h2><p>{week["week"]} 측정 주에 AI가 함께 권한 쌍입니다. 앞 주와 {cell("weekly.0.changed")}쌍이 달라졌습니다. <a href="{url('week/')}">이번 주의 형제 보기</a></p>''', week_questions(week), "flow"), "week")}
 {kin_data()}"""
-    page("", f"{NAME}: AI가 따로 권한 두 제품, 뒷면 번호를 맞대 보니 형제", f"양손에 든 두 봉지, 고르기 직전에 뒷면 번호를 맞대 봅니다. 코인육수를 추천한 AI 답 {coin['n']}편 중 {coin['sib']}편이 같은 번호로 올라 있는 두 제품을 서로 다른 선택지로 권했고, 같다고 말한 답은 {coin['said']}편입니다.", body, cls="home", tip=week_bar())
+    page("", f"{NAME}: AI가 따로 권한 두 제품, 뒷면 번호를 맞대 보니 형제", f"마트에서 든 두 봉지, 뒷면 번호를 맞대면 형제인지 나옵니다. 코인육수를 추천한 AI 답 {coin['n']}편 가운데 {coin['sib']}편이 번호 앞자리가 같은 두 제품을 서로 다른 선택지로 권했고, 같은 곳이라고 말한 답은 {coin['said']}편입니다.", body, cls="home", tip=week_bar())
 
 
-def number_book():
-    """AI가 권한 상표와 그 번호 찾아보기. 번호를 모르거나 자료에 있는지 궁금할 때 쓴다. 누르면 맞대기 칸에 들어간다(app.js)."""
-    d, li = load(), []
+def name_book():
+    """이름으로 고르기. AI가 권했고 번호를 아는 제품을 상표별로. 둘을 고르면 번호 칸에 들어가고 바로 맞대진다(app.js)."""
+    d, li, quick = load(), [], []
     for i, m in d["members"].items():
-        nos = {r["no"]: r["maker"] for r in m["regs"] if r["no"]}
-        if nos:
-            li.append(f'<li data-gr data-name="{e(m["name"])}"><b>{e(m["name"])}</b> <span class="small">AI 답 {cell(f"members.{i}.n")}편에 나옴</span>' + "".join(f'<div><a class="put" href="{url("check/")}#a={no}"><b class="num">{no}</b> {e(maker)}</a></div>' for no, maker in nos.items()) + f'<p class="src">{gr_entity(m["gr"], m["name"])}</p></li>')
-    return section(f"""<div class="split"><div class="flow"><h2>번호가 없으면 상표로 찾아보기</h2>
-<label for="brand">상표 이름<input id="brand" autocomplete="off" maxlength="20" placeholder="예: 연두"></label>
-<p id="brand-none" role="status" hidden></p></div>
-<details id="brand-list" class="fold"><summary>AI가 권했고 번호를 아는 제품 모두 보기</summary><p>번호를 누르면 위 칸에 들어갑니다. 같은 이름도 포장에 따라 번호가 다를 수 있으니, 손에 들고 있으면 뒷면을 보세요.</p><ul class="book">{''.join(li)}</ul></details></div>""", "band", "brands")
+        regs = [r for r in m["regs"] if r["no"]]
+        if not regs:
+            continue
+        row = "".join(f'<div><a class="put" href="{url("check/")}#a={r["no"]}" data-no="{r["no"]}-{r["tail"]}" data-name="{e(m["name"] + " " + r["label"])}"><b>{e(r["label"].removeprefix(m["name"] + " "))}</b> <span class="small">{e(short(r["maker"]))} <span class="num">{r["no"]}</span></span></a></div>' for r in regs)
+        li.append(f'<li data-gr><b>{e(m["name"])}</b> <span class="small">AI 답 {cell(f"members.{i}.n")}편에 나옴</span>{row}<p class="src">{gr_entity(m["gr"], m["name"])}</p></li>')
+    for i in ("yondu", "haetong", "matseon", "baekseol"):
+        quick.append(f'<button type="button" class="ghost" data-word="{e(member(i)["name"])}">{e(member(i)["name"])}</button>')
+    return f"""<div class="split byname" id="byname"><div class="flow"><h1>손에 든 둘, <br>무슨 사이일까요?</h1><p>제품 이름을 둘 고르면 바로 맞댑니다.</p>
+<label for="brand">상표나 제품 이름<input id="brand" autocomplete="off" maxlength="20" placeholder="예: 연두"></label>
+<p class="row quick">{"".join(quick)}</p><p id="brand-told" role="status" hidden></p><p id="brand-none" role="status" hidden></p></div>
+<details id="brand-list" class="fold"><summary>제품 이름 모두 펼쳐 보기</summary><p>AI가 권했고 번호를 아는 식품과 건강기능식품입니다. 선크림 같은 화장품은 번호가 없어 여기 없습니다.</p><ul class="book">{''.join(li)}</ul></details></div>"""
 
 
 def build_check():
     page("check/", f"내 손에 든 두 제품, 형제인지 맞대기 | {NAME}", "식품과 건강기능식품 뒷면의 품목보고번호 앞 11자리를 두 개 넣으면 같은 곳에 올라 있는 제품인지 바로 나옵니다. 알당·g당 값도 견주고 형제 수첩에 적어 둡니다.",
-         f'{section(checker(1), "first")}{number_book()}{kin_data()}', og="og/check.png")
+         f'{section(name_book(), "first")}{section(checker(), "band bynumber")}{kin_data()}', og="og/check.png")
 
 
 def build_note():
@@ -663,7 +718,7 @@ def build_where():
 <p class="big">포장을 뒤집어 작은 글씨 표를 찾습니다. ‘품목보고번호’ 줄의 <b>앞 11자리</b>가 만든 곳입니다.</p>
 <p class="small">청정원 맛선생 국물내기 한알 황태의 실물 뒷면, {SHOT}. 붉은 테는 나중에 그려 넣었습니다.</p></div>
 <div class="big-shot">{shot('table-matseon-hwangtae.webp', '맛선생 한알 황태 뒷면의 작은 글씨 표. 품목보고번호 줄의 앞 11자리에 붉은 테', [18.2, 9.4, 21.9, 10.4], cls="now")}<figure class="lens">{crop(r[2])}</figure></div></div>""", "first") + section(f"""<h2>줄 이름은 제품마다 조금씩 다릅니다</h2>
-<ul class="kinds"><li>{crop(r[3])}<div><h3>국물, 과자, 즉석식품</h3><p>‘품목보고번호’ 또는 ‘품목제조보고번호’ 줄. 앞 11자리가 만든 곳, 뒤가 제품의 번호입니다. 앞 11자리가 업소를 가리킨다는 것은 조회 결과와 실물에서 본 규칙이고, 그렇게 적은 공식 문서는 찾지 못했습니다. 사진은 {e(r[3]['name'])}입니다.</p></div></li>
+<ul class="kinds"><li>{crop(r[3])}<div><h3>국물, 과자, 즉석식품</h3><p>‘품목보고번호’ 또는 ‘품목제조보고번호’ 줄. 앞 11자리가 만든 곳, 뒤가 제품의 번호입니다. 조회 결과와 실물에서 본 규칙입니다. 사진은 {e(r[3]['name'])}입니다.</p></div></li>
 <li>{where_svg('health')}<div><h3>콜라겐, 유산균 같은 건강기능식품</h3><p>‘품목제조신고번호’ 줄. 역시 앞 11자리만 봅니다.</p></div></li>
 <li id="cosmetic">{where_svg('cosmetic')}<div><h3>선크림 같은 화장품</h3><p>번호가 없습니다. ‘화장품제조업자’ 옆 회사 이름을 봅니다.</p></div></li></ul>""") + section(f"""<div class="split"><div class="flow"><h2>번호가 두 개 찍혀 있으면 소비기한 옆을 보세요</h2><p>사진은 샘표 연두링 한우와 야채, {SHOT}.</p>
 <figure>{photo('maker-yondu.webp', MAKER_ALT)}<figcaption>제조업소 줄에 F1과 F2가 어디인지 나옵니다.</figcaption></figure></div>
@@ -710,7 +765,7 @@ def build_field(f):
     qs = "".join(f'<li data-gr><a href="{q_url(q)}">“{e(d["questions"][q]["text"])}”</a> <span class="small">답 {cell(f"questions.{q}.n")}편</span><p class="src">{gr_q(q)}</p></li>' for q in f["questions"])
     cats = " ".join(gr_category(c) for c in dict.fromkeys(d["questions"][q]["category"] for q in f["questions"]))
     qs += f'<li>{cats}</li>'
-    crumb = f'<p class="crumb"><a href="{url()}#fields">분야별 형제</a></p>'
+    crumb = f'<p class="crumb"><a href="{url('found/')}#fields">분야별 형제</a></p>'
     if i == "water":
         body = section(f"""<div class="split"><div class="flow">{crumb}<h1>생수에서는 AI가 같은 <br>수원지 이야기를 꺼냈습니다</h1>{group(f"""<p class="big">생수를 추천한 AI 답 {cell('fields.water.n')}편 중 <b>{cell('fields.water.same_all')}편</b>이 “같은 수원지”나 “같은 공장” 이야기를 꺼냈고, {cell('fields.water.source_all')}편이 수원지나 제조원 이야기를 했습니다. 답에 나온 낱말로 센 값입니다.</p>""", f["questions"])}</div>
 <div data-gr class="flow"><p>어느 상표끼리 같은지는 말하지 않고 라벨에서 확인하라고만 한 답도 여기 들어 있습니다.</p><p>{basis(f)}. {others_said()} AI가 못 하는 말은 아닙니다. 우리가 센 다섯 분야에서는 생수에서만 나왔습니다.</p>{sources(f['questions'])}{sources([q for x in d['fields'].values() if x['id'] != 'water' for q in x['questions']])}</div></div>""", "first") + section(f"""<div class="split"><div class="flow"><h2>병에서 볼 곳</h2><p>{e(f['where'])}. 생수는 한 상표를 여러 곳이 나눠 담기도 해서, 병을 보기 전에는 형제라고 말하지 않습니다. 그래서 여기에는 쌍을 싣지 않았습니다.</p></div>
@@ -725,8 +780,7 @@ def build_field(f):
     fact = headline(f) if f["sib"] else f'{e(josa(f["name"], "을를"))} 추천한 AI 답 {cell(f"fields.{i}.n")}편에서 형제가 한 답에 함께 나온 것은 {cell(f"fields.{i}.sib")}편입니다. AI는 둘을 저마다 따로 권했습니다.'
     lead = next((s for s in f["pairs"] if d["pairs"][s]["a"] == "yondu"), f["pairs"][0])
     body = section(f"""{crumb}<h1>{e(f['name'])} 가족관계</h1>
-{group(f'<p class="big">{fact}</p><p class="small">{basis(f)}</p>{product_note(f)}', f['questions'], "flow text")}""", "first") + section(f"""{tree(f)}
-<p class="honest">{HONEST}</p>""", "tree") + f'<div class="band"><div class="wrap hero">{stage(d["pairs"][lead], head="<h2>대표로 한 쌍 맞대 보기</h2>", level=3)}</div></div>' + section(f"""{group(f"<h2>맞대 볼 쌍 {cell(f'fields.{i}.pair_count')}개</h2>", f['questions'])}<ul class="pairs">{''.join(pair_line(s) for s in f['pairs'])}</ul>""") + section(f"""<div class="split mid"><h2>{ic("calendar")}<span>주마다 몇 편이었나</span></h2><div>{week_strip(f)}</div></div>""", "band week") + more + section(f"""<div class="split"><div class="flow"><h2>포장에서 볼 곳</h2><p>{e(f['where'])}. <a href="{url('where/')}{'' if f['rule'] == 'number' else '#cosmetic'}">사진과 그림으로 보기</a></p>
+{group(f'<p class="big">{fact}</p><p class="small">{basis(f)}</p>{product_note(f)}', f['questions'], "flow text")}""", "first") + section(f"""{tree(f)}""", "tree") + f'<div class="band"><div class="wrap hero">{stage(d["pairs"][lead], head="<h2>대표로 한 쌍 맞대 보기</h2>", level=3)}</div></div>' + section(f"""{group(f"<h2>맞대 볼 쌍 {cell(f'fields.{i}.pair_count')}개</h2>", f['questions'])}<ul class="pairs">{''.join(pair_line(s) for s in f['pairs'])}</ul>""") + section(f"""<div class="split mid"><h2>{ic("calendar")}<span>주마다 몇 편이었나</span></h2><div>{week_strip(f)}</div></div>""", "band week") + more + section(f"""<div class="split"><div class="flow"><h2>포장에서 볼 곳</h2><p>{e(f['where'])}. <a href="{url('where/')}{'' if f['rule'] == 'number' else '#cosmetic'}">사진과 그림으로 보기</a></p>
 {f'<h2 class="gap">아직 확인 중</h2><p>근거가 모자라 형제라고 하지 않았고 숫자에도 넣지 않았습니다.</p><ul class="pend">{pending_list(pend)}</ul>' if pend else ''}</div>
 <div class="flow"><h2>AI에게 물은 말</h2><ul class="qs">{qs}</ul></div></div>""")
     page(f"f/{f['slug']}/", f"{f['name']} 형제 {f['pair_count']}쌍: AI가 권한 제품을 만든 곳으로 묶기 | {NAME}", f"AI가 추천한 {josa(f['name'], '을를')} {'뒷면 번호 앞 11자리' if f['rule'] == 'number' else '화장품제조업자'}로 묶었습니다. 답 {f['n']}편 중 {f['sib']}편이 형제를 함께 권했습니다.", body, og=f"og/f/{f['slug']}.png")
@@ -794,7 +848,6 @@ def build_question(q):
 <div data-gr class="flow"><p class="big">{kin}</p>
 <p>{q['weeks'][0]} ~ {q['weeks'][-1]}, {cell(f'questions.{s}.week_count')}주 동안 AI {cell(f'questions.{s}.ais')}종에게 물었습니다.</p><p class="src many">{gr_q(s)} {gr_category(q['category'])}</p></div></div>""", "first") + section(f"""<div data-gr class="flow text"><h2>AI가 꺼낸 이름과 만든 곳</h2><p>이름 {cell(f'questions.{s}.names')}가지 가운데 만든 곳을 확인한 것은 {cell(f'questions.{s}.known')}가지입니다. 많이 나온 차례로 앞쪽만 적습니다. 나온 횟수는 품질 순위가 아닙니다. 붉은 이름이 만든 곳을 확인한 제품입니다. 만든 곳이 둘이면 {f["pack"]}마다 다를 수 있습니다.{" 상표만 말한 답도 여기서는 셉니다. 분야 쪽은 제품 이름까지 말한 답만 세어 수가 더 적을 수 있습니다." if f["by_product"] else ""}</p>{sources([s])}</div>
 <table class="names"><thead><tr><th>이름</th><th class="nb">나온 답</th><th>만든 곳</th></tr></thead><tbody>{''.join(li)}</tbody></table>
-<p class="honest">{HONEST}</p>
 <p>{look_first(f)}</p>""", "band")
     page(f"q/{s}/", f"“{q['text']}”에 AI가 꺼낸 제품과 만든 곳 | {NAME}", f"“{q['text']}” AI 답 {q['n']}편에 나온 이름 {q['names']}가지와, 지금까지 확인한 만든 곳.", body, og=f"og/q/{s}.png")
 
@@ -813,7 +866,7 @@ def build_family(fam):
 <p class="acts">{look_first(f, key)}</p></div>
 <div class="fams one"><div class="fam"><h2 class="plate"><small>{'번호 앞 11자리' if fam['number'] else '화장품제조업자'}</small><b class="num">{e(key)}</b><small>{e(fam['maker'])}</small></h2><ul>{rows}</ul></div></div></div>
 {f'<div class="links"><span>같은 회사의 다른 번호</span>{links}</div>' if links else ''}
-<p class="honest">{HONEST}{'' if fam['number'] else ' 화장품은 회사 이름까지만 적혀 있어 어느 공장인지는 알 수 없습니다.'}</p>
+{'' if fam['number'] else '<p class="honest">화장품은 회사 이름까지만 적혀 있어 어느 공장인지는 알 수 없습니다.</p>'}
 <p class="small">출처: <a href="{e(fam['source'])}">{'식품안전나라 공개 조회 화면' if fam['number'] else '판매 페이지 상품고시'}</a>, 2026-12-24 확인. {'등록이 남아 있다고 지금도 여기서 만든다는 뜻은 아닙니다.' if fam['number'] else '지금 파는 상자에는 다르게 적혀 있을 수 있습니다.'}</p>""", "first")
     if real:
         body += section(f'<h2>직접 찍은 뒷면</h2><div class="proofs3">{real}</div>', "band")
@@ -847,9 +900,8 @@ def build_found():
     body = section(group(f"""<h1>AI 답 {cell('totals.answers')}편과 뒷면 번호를 <br>맞대어 찾은 것</h1><p>AI {cell('totals.ais')}종에게 물은 {cell('totals.questions')}가지 질문의 답입니다.</p>""", list(d['questions']), "flow"), "first") + section(f"""<div class="split mid">{slips(coin)}<div class="flow">{group(f"""<h2>1. 코인육수: {every_week(coin)}</h2><p>{headline(coin)}</p><p>{maybe}</p><p class="small">{basis(coin)}입니다. 그 가운데 {cell('fields.coin.sib_ais')}종이 형제를 함께 권했습니다.</p>""", coin['questions'])}<div data-gr><p>콜라겐은 {cell('fields.collagen.n')}편 중 {cell('fields.collagen.sib')}편, 선크림은 회사 이름까지만 견줘 {cell('fields.sunscreen.n')}편 중 {cell('fields.sunscreen.sib')}편입니다. 어느 답도 만든 곳이 같다는 말은 하지 않았습니다.</p>{sources(d['fields']['collagen']['questions'] + d['fields']['sunscreen']['questions'])}</div></div></div>
 <div class="split"><div>{week_strip(coin)}</div>{often()}</div>""", "band") + section(f"""<h2>2. {price_gap()}</h2>
 {contrast()}""") + section(f"""<div class="flow text"><h2>3. 생수에서는 AI가 같은 수원지 이야기를 꺼냈습니다</h2>{group(f"<p>{versus()}</p>", d["fields"]["water"]["questions"] + coin["questions"])}<p>같은 낱말로 다섯 분야를 모두 셌습니다. AI가 못 하는 말은 아닙니다. 우리가 센 다섯 분야에서는 생수에서만 나왔습니다.</p></div>
-<table class="names four"><thead><tr><th>분야</th><th>AI 답</th><th>형제를 함께 권한 답</th><th>“같은 공장·수원지”를 말한 답</th></tr></thead>{rows}</table>""", "band") + section(f"""<div class="split mid"><div class="flow"><h2>4. 이름만으로는 모르고, 내 봉지를 봐야 합니다</h2><p>마트에서 찍은 샘표 연두링 봉지에는 F1과 F2 번호가 함께 있었고, 소비기한 옆 글자는 F2였습니다. 해통령 육수한알 진한맛도 두 곳에 올라 있습니다. 시크릿코인은 세 회사에 올라 있습니다. 같은 이름의 두 봉지가 다른 곳에서 나왔을 수 있습니다.</p><p class="links"><a href="{url('where/')}#f2">읽는 법</a><a href="{url('check/')}">번호 맞대기</a></p></div>
-<figure>{date_shot()}<figcaption>샘표 연두링 한우와 야채, {SHOT}.</figcaption></figure></div>""") + section(same_brand(), "band") + section(f"""<div class="flow text"><h2>아직 형제라고 하지 않은 것</h2><p>근거가 모자라 숫자에 넣지 않았습니다.</p><ul class="pend">{pending_list(d['pending'])}</ul>
-<p class="honest">{HONEST}</p></div>""")
+<table class="names four"><thead><tr><th>분야</th><th>AI 답</th><th>형제를 함께 권한 답</th><th>“같은 공장·수원지”를 말한 답</th></tr></thead>{rows}</table>""", "band", "fields") + section(f"""<div class="split mid"><div class="flow"><h2>4. 이름만으로는 모르고, 내 봉지를 봐야 합니다</h2><p>마트에서 찍은 샘표 연두링 봉지에는 F1과 F2 번호가 함께 있었고, 소비기한 옆 글자는 F2였습니다. 해통령 육수한알 진한맛도 두 곳에 올라 있습니다. 시크릿코인은 세 회사에 올라 있습니다. 같은 이름의 두 봉지가 다른 곳에서 나왔을 수 있습니다.</p><p class="links"><a href="{url('where/')}#f2">읽는 법</a><a href="{url('check/')}">번호 맞대기</a></p></div>
+<figure>{date_shot()}<figcaption>샘표 연두링 한우와 야채, {SHOT}.</figcaption></figure></div>""") + section(same_brand(), "band")
     page("found/", f"AI 답 {d['totals']['answers']}편과 뒷면 번호를 맞대어 찾은 것 | {NAME}", f"코인육수 답 {coin['n']}편 중 {coin['sib']}편이 같은 번호로 올라 있는 둘을 함께 권했습니다. 생수에서는 AI가 같은 수원지 이야기를 꺼냈습니다. 세는 방법과 원문 링크.", body, og="og/found.png")
 
 
@@ -857,7 +909,7 @@ def from_where():
     """화면의 무엇이 API 응답에서 오고, 무엇을 손으로 적었는지."""
     return f"""<h2>무엇이 어디서 오나</h2><table class="names from-where"><thead><tr><th>화면에 보이는 것</th><th>나온 곳</th></tr></thead><tbody>
 <tr><th scope="row">어떤 둘을 맞댈지, 함께 권한 편수, 주마다 달라진 것</th><td>GenRank API 응답의 추천 항목(entities)에서 계산</td></tr>
-<tr><th scope="row">봉지 위의 소개 문장, 측정 주, AI 이름</th><td>GenRank API 응답의 답 원문. 글자 그대로 있어야 사이트가 만들어집니다</td></tr>
+<tr><th scope="row">두 봉지의 소개 문장, 측정 주, AI 이름</th><td>GenRank API 응답의 답 원문. 글자 그대로 있어야 사이트가 만들어집니다</td></tr>
 <tr><th scope="row">상표와 질문 목록, GenRank.com 주소</th><td>GenRank API 응답의 이름과 slug</td></tr>
 <tr><th scope="row">건강기능식품의 번호와 업소</th><td>식약처 건강기능식품정보 API 응답. 응답에 없는 번호가 있으면 사이트가 만들어지지 않습니다</td></tr>
 <tr><th scope="row">식품의 번호, 화장품제조업자</th><td>손으로 찾아 적음. 조회 화면, 상품고시, 실물 포장</td></tr>
@@ -898,6 +950,7 @@ def build_about():
 <li><b>앞 11자리 규칙은 관찰입니다.</b> 조회 화면의 여섯 업소 276줄과 실물 {cell('totals.real')}가지에서 같은 업소면 앞자리가 같았고, 식품첨가물 1줄만 달랐습니다. 규칙을 적은 공식 문서는 찾지 못했습니다.</li>
 <li><b>같은 업소가 같은 제품을 뜻하지 않습니다.</b> 원료, 배합, 등급은 여기 자료로 알 수 없습니다. 무엇을 사라고 권하지 않습니다.</li>
 <li>콜라겐과 유산균 답의 효능 이야기는 판단하지 않습니다.</li></ul>
+<details class="fold"><summary>아직 형제라고 하지 않은 것</summary><p>근거가 모자라 숫자에 넣지 않았습니다.</p><ul class="pend">{pending_list(d['pending'])}</ul></details>
 {looks()}
 <h2>잘 안 될 때</h2><ul><li>자료에 없는 번호나 상표를 넣으면 없다고 말하고, 다음에 할 일을 적습니다.</li><li>건강기능식품 제품 이름을 못 받으면 까닭과 [다시 불러오기] 단추가 나옵니다. 번호 맞대기는 그대로 됩니다.</li><li>주마다 새 답을 받다가 GenRank API가 실패하면 배포하지 않습니다. 사이트에는 앞 주 자료가 그대로 남고, 화면 맨 위에 몇 주 전 자료인지 적습니다.</li></ul>
 <h2>이 화면이 저장하는 것</h2><p>맞댄 번호와 값은 이 브라우저에만 남습니다. 주소에도 적지 않고 서버로 보내지 않습니다. [결과 보내기]로 만든 주소에는 번호가 들어가지만 # 뒤에 적혀 있어, 받은 사람이 열어도 서버로 가지 않습니다. 방문자를 세는 도구도 없습니다. 한 번 연 화면은 인터넷이 끊겨도 다시 열립니다.</p>

@@ -20,6 +20,7 @@ BIG = ["--blink-settings=defaultFontSize=32"]  # 브라우저 설정에서 글�
 PROBE = """() => {
   const tall = (n) => { const q = [...n.getClientRects()]; return Math.max(...q.map(x => x.bottom)) - Math.min(...q.map(x => x.top)); }; // 글 속 링크는 줄마다 네모가 따로라 합쳐서 잰다
   const bad = [], w = document.documentElement.clientWidth;
+  const inView = (n) => { const k = n.closest('.book'); if (!k) return true; const r = n.getBoundingClientRect(), q = k.getBoundingClientRect(); return r.bottom > q.top && r.bottom <= q.bottom + 1; }; // 안에서 넘기는 목록은 지금 보이는 줄만 견준다
   if (document.documentElement.scrollWidth > w) bad.push('쪽 넘침 ' + document.documentElement.scrollWidth);
   for (const n of document.querySelectorAll('main *, header *, footer *')) {
     if (n.closest('svg, .scroll, .sr, .skip') || !n.checkVisibility({ visibilityProperty: true })) continue;
@@ -31,13 +32,13 @@ PROBE = """() => {
   }
   for (const i of document.images) if (i.complete && !i.naturalWidth) bad.push('그림 없음 ' + i.src);
   // 누르는 자리끼리 겹치는 곳: 겹치면 엉뚱한 것이 눌린다
-  const taps = [...document.querySelectorAll('main a, main button, main summary, main input:not([type=radio]), footer a')].filter(n => !n.closest('.shelf, .weekbar, .drop, #again') && n.checkVisibility({ visibilityProperty: true })).map(n => [n, [...n.getClientRects()]]);
+  const taps = [...document.querySelectorAll('main a, main button, main summary, main input:not([type=radio]), footer a')].filter(n => !n.closest('.shelf, .weekbar, .drop, #again') && inView(n) && n.checkVisibility({ visibilityProperty: true })).map(n => [n, [...n.getClientRects()]]);
   for (let i = 0; i < taps.length; i++) for (let k = i + 1; k < Math.min(taps.length, i + 12); k++) {
     const [a, p] = taps[i], [b, q] = taps[k];
     if (p.some(r => q.some(s => Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 2))) bad.push('누르는 자리 겹침 ' + a.textContent.trim().slice(0, 16) + ' / ' + b.textContent.trim().slice(0, 16));
   }
   // 글끼리 겹치는 곳: 글을 바로 담은 칸들의 자리를 둘씩 견준다
-  const t = [...document.querySelectorAll('main *')].filter(n => !n.closest('svg, .packs, .act, .sr, .scroll') && n.checkVisibility({ visibilityProperty: true }) && [...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()) && getComputedStyle(n).display !== 'inline')
+  const t = [...document.querySelectorAll('main *')].filter(n => !n.closest('svg, .packs, .act, .sr, .scroll') && inView(n) && n.checkVisibility({ visibilityProperty: true }) && [...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()) && getComputedStyle(n).display !== 'inline')
     .map(n => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return [n, { left: r.left, right: r.right, top: r.top + parseFloat(s.paddingTop), bottom: r.bottom - parseFloat(s.paddingBottom) }]; }); // 링크의 누르는 여백은 빼고 글자리만
   for (let i = 0; i < t.length; i++) for (let k = i + 1; k < t.length; k++) {
     const [a, r] = t[i], [b, q] = t[k];

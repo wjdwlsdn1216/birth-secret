@@ -53,12 +53,12 @@ const KIN = $("#kin") ? JSON.parse($("#kin").textContent) : { nos: {}, pairs: {}
 const NOS = KIN.nos;
 /** 자료 옆에 붙이는 GenRank.com 링크. 글에 어디로 가는지 적는다. */
 const goTo = (url, text) => { const cut = text.lastIndexOf(" ") + 1, a = el("a", "gr", text.slice(0, cut)), end = el("span", "nb", text.slice(cut)); a.href = url; end.append(bit("out")); a.append(end); return a; };
-const askLink = (q) => goTo(KIN.asks[q].url, `GenRank.com 질문 쪽: ${KIN.asks[q].text}`);
+const askLink = (q, full) => goTo(KIN.asks[q].url, full ? KIN.asks[q].text : "GenRank.com에서 이 질문 보기");
 const askLinks = (qs) => {
   if (qs.length === 1) { const p = el("p", "src"); p.append(askLink(qs[0])); return p; }
   const box = el("details", "src"), ul = el("ul");
-  qs.forEach((q) => { const li = el("li"); li.append(askLink(q)); ul.append(li); });
-  box.append(el("summary", "", `이 수를 센 GenRank.com 질문 ${qs.length}개`), ul);
+  qs.forEach((q) => { const li = el("li"); li.append(askLink(q, true)); ul.append(li); });
+  box.append(el("summary", "", `GenRank.com 질문 ${qs.length}개`), ul);
   return box;
 };
 const brandLink = (m) => goTo(m.url, `GenRank.com에서 ${m.name} 보기`);
@@ -166,7 +166,7 @@ function Stage(box) {
     // 손으로 거의 다 돌렸으면 바로 번호부터 맞물린다
     setTimeout(() => {
       const foot = wide ? 16 : $(".nav").offsetHeight + 12;
-      const low = $(".todo li", box).getBoundingClientRect().bottom - innerHeight + foot, top = (wide ? box : $(".digits", box)).getBoundingClientRect().top - (wide ? 0 : 30);
+      const low = (wide ? $(".make", box) : $(".todo li", box)).getBoundingClientRect().bottom - innerHeight + foot, top = (wide ? box : $(".lock .who", box)).getBoundingClientRect().top - (wide ? 0 : 46);
       if (low > 0) scrollBy({ top: Math.min(low, Math.max(top, 0)), behavior: CALM ? "auto" : "smooth" }); // 맞물린 번호, 도장, 결과, 첫 할 일이 한 화면에 오게
       $(".verdict [tabindex]", box).focus({ preventScroll: true }); // 화면 읽기 프로그램이 결과부터 읽게
     }, CALM ? 0 : !wide ? 500 : p0 > .6 ? 1400 : 2200);
@@ -197,7 +197,7 @@ function Stage(box) {
   $(".meet", box).addEventListener("click", finish);
   $(".apart", box).addEventListener("click", () => { back(); box.scrollIntoView({ block: "nearest" }); $(".meet", box).focus({ preventScroll: true }); });
   Paper($(".sheet", box), () => JSON.parse(box.dataset.paper));
-  const keep = $(".watch", box), out = $("[role=status]", box), slug = keep.dataset.watch;
+  const keep = $(".watch", box), out = $(".kept", box), slug = keep.dataset.watch;
   const paint = () => { keep.textContent = Store.read().watch[slug] ? "담아 둠. 빼기" : "이 쌍 담아 두기"; };
   keep.addEventListener("click", () => {
     const v = Store.read(), on = !v.watch[slug];
@@ -297,7 +297,7 @@ const known = (r) => !!(NOS[r.no] || REGS.makers[r.no]);
 const health = (r) => (NOS[r.no] ? NOS[r.no].hf : !!REGS.makers[r.no]); // 콜라겐, 유산균 같은 건강기능식품의 번호인가
 
 const form = $("#check");
-let last = null;
+let last = null, picked = false; // picked: 번호를 이름으로 골라 넣었는가
 function checker() {
   const inA = $("#no-a"), inB = $("#no-b"), result = $("#result"), price = $("#price"), F = price.elements;
   const live = () => {
@@ -396,7 +396,7 @@ function checker() {
     const h = el("h3", "", TITLE[kind]); h.tabIndex = -1; vh.append(h);
     const dg = el("div", "digits"); dg.setAttribute("aria-hidden", "true");
     [["ra", a, b], ["rb", b, a]].forEach(([c, me, you]) => { const ol = el("ol", c); [...me.no].forEach((x, i) => ol.append(el("li", x === you.no[i] ? "same" : "diff", x))); dg.append(ol); });
-    box.push(dg);
+    box.push(dg); if (picked) box.push(el("p", "small", say("byname")));
     if (a.no !== b.no) box.push(el("p", "", `앞에서 ${[...a.no].findIndex((x, i) => x !== b.no[i]) + 1}번째 자리에서 갈라졌습니다.` + (kind === "apart" ? " 한 회사가 번호를 여러 개 갖기도 합니다." : "")));
     const hf = health(a) && health(b) ? "-health" : "";
     if (kind === "kin") { const t = $(`#msgs [data-m="todo${hf}"]`).cloneNode(true); t.removeAttribute("data-m"); box.push(t); }
@@ -509,8 +509,8 @@ function checker() {
   });
 
   form.addEventListener("submit", (e) => { e.preventDefault(); run(); });
-  form.addEventListener("input", (e) => { touched = true; live(); hide(); if ($("#err-" + e.target.dataset.side).textContent) err(e.target, null); }); // 번호를 고치면 앞 결과를 거둔다
-  $("#sample").addEventListener("click", () => { inA.value = "20180596498-39"; inB.value = "20180596498-1"; live(); run(); });
+  form.addEventListener("input", (e) => { touched = true; picked = false; live(); hide(); if ($("#err-" + e.target.dataset.side).textContent) err(e.target, null); }); // 번호를 고치면 앞 결과를 거둔다
+  $$("[data-ex]").forEach((x) => x.addEventListener("click", () => { [inA.value, inB.value] = x.dataset.ex.split(" "); live(); run(); }));
   /** 다른 쪽에서 건네받은 번호(# 뒤)나, 뒤로 왔을 때 이 화면에 남겨 둔 것을 다시 편다. */
   const open = () => {
     const h = location.hash.startsWith("#a=") && new URLSearchParams(location.hash.slice(1));
@@ -543,20 +543,28 @@ function checker() {
   /* 상표로 찾아보기 */
   const word = $("#brand");
   if (!word) return;
-  const flat = (x) => wide(x).toLowerCase().replace(/\s/g, ""), rows = $$("#brand-list li"), none = $("#brand-none");
-  word.addEventListener("input", () => {
+  const flat = (x) => wide(x).toLowerCase().replace(/\s/g, ""), puts = $$("#brand-list .put"), none = $("#brand-none"), told = $("#brand-told"), list = $("#brand-list");
+  const sift = () => {
     const w = flat(word.value);
-    rows.forEach((x) => { x.hidden = !flat(x.dataset.name).includes(w); });
-    const found = rows.some((x) => !x.hidden);
+    puts.forEach((x) => { x.parentNode.hidden = !flat(x.dataset.name).includes(w); });
+    $$("li", list).forEach((x) => { x.hidden = !$("div:not([hidden])", x); });
+    const found = puts.some((x) => !x.parentNode.hidden);
     none.hidden = found; none.textContent = found ? "" : say("nobrand", { word: word.value.trim() });
-    $("#brand-list").open = !!w && found;
-  });
-  $("#brand-list").addEventListener("click", (e) => { // 비어 있는 손부터 채운다
+    list.open = (!!w && found) || innerWidth >= 1024;
+  };
+  sift();
+  word.addEventListener("input", sift);
+  $$("[data-word]").forEach((x) => x.addEventListener("click", () => { word.value = x.dataset.word; sift(); }));
+  list.addEventListener("click", (e) => { // 왼손부터 채우고, 둘이 차면 바로 맞댄다. 이미 둘이 차 있으면 새로 고르는 것이다
     const a = e.target.closest(".put");
     if (!a) return;
     e.preventDefault();
-    const box = !inA.value ? inA : inB; box.value = a.hash.slice(3); touched = true; live(); hide(); err(box, null);
-    if (inA.value && inB.value) run(); else { form.scrollIntoView({ block: "start", behavior: CALM ? "auto" : "smooth" }); inB.focus({ preventScroll: true }); }
+    if (inA.value && inB.value) { inA.value = inB.value = ""; }
+    const left = !inA.value, box = left ? inA : inB; box.value = a.dataset.no; touched = true; live(); hide(); err(inA, null); err(inB, null);
+    const both = inA.value && inB.value;
+    told.textContent = say("picked", { side: left ? "왼손" : "오른손", name: a.dataset.name.replace(/^(.+) \1/, "$1"), next: both ? "" : `이제 ${left ? "오른손" : "왼손"} 제품을 고르세요.` }); told.hidden = false;
+    word.value = ""; sift();
+    if (both) { picked = true; run(); } else { word.focus({ preventScroll: true }); $("#byname").scrollIntoView({ block: "start", behavior: CALM ? "auto" : "smooth" }); }
   });
 }
 

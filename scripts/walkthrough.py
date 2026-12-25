@@ -121,7 +121,7 @@ def main():
             ok(f"분야 {name}: 맞대면 결과가 보임", "형제입니다" in pg.locator(".verdict").inner_text())
 
         pg.locator(".stage .watch").tap()
-        ok("이 쌍 담아 두기", "담았습니다" in pg.locator(".stage .next + [role=status]").inner_text() and "빼기" in pg.locator(".stage .watch").inner_text())
+        ok("이 쌍 담아 두기", "담았습니다" in pg.locator(".stage .kept").inner_text() and "빼기" in pg.locator(".stage .watch").inner_text())
         pg.goto(root + "check/")
         err = lambda s: pg.locator(f"#err-{s}").inner_text()
         go = lambda: pg.locator("#check button[type=submit]").tap()
@@ -161,7 +161,7 @@ def main():
         shot(pg, "unknown")
         fill("20180596498-48", "2018 0596 4981")
         ok("형제 판정", "형제입니다" in res() and "같은 제품은 아닙니다" in res())
-        order = [res().find(x) for x in ("형제입니다", "534원/알", "GenRank.com 질문 쪽: 가성비 좋은 코인육수 추천해 줘", "이제 이렇게 고르세요", "여기에 올라 있는")]
+        order = [res().find(x) for x in ("형제입니다", "534원/알", "GenRank.com에서 이 질문 보기", "이제 이렇게 고르세요", "여기에 올라 있는")]
         ok("결과 바로 아래 할 일, 이어서 그 번호의 AI 문장과 원문 링크", -1 not in order and order[0] < order[3] < order[1] < order[4] and pg.locator('#result .say a[href*="genrank.com/ko-kr/q/"]').count() == 2)
         fill("2022085736417", "20180596498-1")
         ok("F2 봉지와 F1 번호는 사촌", "사촌입니다" in res())
@@ -186,9 +186,12 @@ def main():
         near = pg.locator("#result .near")
         ok("앞 11자리만 넣으면 그 번호의 제품이라고 말하고 상표별로 나눔", "올라 있는 제품 가운데 AI가 권한 것들" in near.inner_text() and near.locator("> b").all_inner_texts() == ["샘표 연두", "해통령", "시크릿코인"])
         shot(pg, "near")
-        pg.locator("#sample").tap()
-        pg.wait_for_timeout(200)
-        ok("예시 번호", "형제입니다" in res())
+        for name, want in (("사촌", "사촌입니다"), ("다른 곳", "번호로는 다른 곳"), ("형제", "형제입니다")):
+            pg.locator("[data-ex]", has_text=name).tap()
+            pg.wait_for_timeout(200)
+            ok(f"예시 {name}", want in res())
+        ok("번호로 맞대면 이름으로 골랐다는 말이 없음", "이름으로 골랐습니다" not in res())
+        fill("20180596498-39", "20180596498-1")
         for n, v in (("na", "빨간 봉지"), ("pa", "5,580"), ("ca", "20"), ("nb", "노란 봉지"), ("pb", "0"), ("cb", "40")):
             pg.locator(f"#price [name={n}]").fill(v)
         ok("값이 0이면 까닭을 알림", "0보다 큰" in pg.locator("#unit").inner_text())
@@ -400,7 +403,7 @@ def main():
             ok(f"{raw[-44:]} → {got}", got == want)
         for raw, want in (("20180596498 80g", "20180596498-"), ("20180596498 27.10.01", "20180596498-"), ("20180596498 2027.10", "20180596498-"), ("20180596498-39 5,580원", "20180596498-39")):
             ok(f"번호 뒤 다른 숫자 {raw} → {want}", pg.evaluate(f"([a, b]) => ({same})(a, b)", [raw, want]))
-        pg.locator("#sample").tap()
+        pg.locator("[data-ex]").first.tap()
         unit = lambda: pg.locator("#unit").inner_text()
         for raw in ("20봉", "20팩", "20묶음", "20ea", "20개입", "20"):
             put(pa="3000", ca=raw, pb="6000", cb="20")
@@ -452,7 +455,7 @@ def main():
         ok("새로 받은 쪽에는 보관본이라는 말이 없음", not pg.locator("#kept-copy").is_visible())
         c.close()
 
-        for page in ("check/", ""):  # 스크립트가 늦거나 꺼져 있어도 번호가 서버로 가지 않게
+        for page in ("check/",):  # 스크립트가 늦거나 꺼져 있어도 번호가 서버로 가지 않게
             for on in (True, False):
                 c = b.new_context(viewport={"width": 390, "height": 844}, service_workers="block", java_script_enabled=on, **phone)
                 pg = c.new_page()
@@ -471,7 +474,7 @@ def main():
                 ok(f"/{page} 스크립트가 {'늦을' if on else '꺼졌을'} 때 단추가 꺼져 있고, 눌러도 번호가 남고 서버로 가지 않음", off and held)
                 if on:
                     ok("기다리는 동안 까닭을 알림", pg.locator("#wait").is_visible())
-                    pg.wait_for_function("!document.querySelector('#sample').disabled")
+                    pg.wait_for_function("!document.querySelector('[data-ex]').disabled")
                     button.tap()
                     pg.locator("#result").wait_for()
                     ok("스크립트가 오면 미리 넣은 번호로 맞댐", "형제입니다" in pg.locator("#result").inner_text() and not pg.locator("#wait").is_visible())
@@ -509,8 +512,10 @@ def main():
         ok(f"글자 200%에서 옆으로 넘치는 쪽 없음 {wide[:4]}", not wide)
         pg.goto(root)
         shot(pg, "big-text")
+        pg.goto(root + "check/")
         pg.locator("#no-a").fill("20180596498-39")
         ok("글자 200%에서 번호 칸의 끝자리까지 보임", pg.evaluate("(() => { const n = document.querySelector('#no-a'); return n.scrollWidth <= n.clientWidth; })()"))
+        pg.goto(root)
         pg.locator(".meet").click()
         pg.wait_for_timeout(900)
         ok("글자 200%에서 봉지 뒷면 글이 번호 칸을 덮지 않음", pg.evaluate("Math.max(...[...document.querySelectorAll('.stage .back .pouch')].map(n => n.getBoundingClientRect().bottom)) <= document.querySelector('.digits').getBoundingClientRect().top + 1"))
@@ -528,6 +533,9 @@ def main():
         pg.goto(root)
         pg.locator(".meet").click()
         pg.locator(".stage.met").wait_for()
+        ok("도장 뒤에도 AI가 적은 두 값이 번호 옆에 남음", [x.strip() for x in pg.locator(".lock .who b").all_inner_texts()] == ["279원/알", "534원/알"] and pg.locator(".lock .who b").first.is_visible())
+        ok("번호 풀이는 접혀 있음", not pg.locator(".bag").first.is_visible())
+        pg.locator(".more > summary").click()
         pg.locator(".bag summary", has_text="F2").click()
         ok("첫 장면: 내 봉지가 F2면 사촌이라고 알려 줌", all(x in pg.locator(".bag").inner_text() for x in ("두 업소(F1, F2)에 올라 있습니다", "사촌입니다", "20220857364")))
         pg.locator(".bag summary", has_text="F1").click()
@@ -538,6 +546,23 @@ def main():
         pg.locator(".stage.met").wait_for()
         ok("대사가 도장 바로 아래, 결과 문장 위", pg.locator(".verdict > *").first.get_attribute("class") == "talk")
         c.close()
+
+        for w, h in ((390, 844), (360, 740)):  # 도장부터 확인서 단추까지 두 화면, 쪽 전체는 여섯 화면 안
+            c = b.new_context(viewport={"width": w, "height": h}, service_workers="block", reduced_motion="reduce", **phone)
+            pg = c.new_page()
+            pg.goto(root)
+            pg.locator(".meet").tap()
+            pg.locator(".stage.met").wait_for()
+            y = pg.evaluate("s => s.map(x => { const r = document.querySelector(x).getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; })", [".stage .bench", ".talk", ".verdict h2", ".verdict .honest", ".verdict .todo", ".verdict .make"])
+            ok(f"{w}: 도장, 대사, 결과, 한 줄, 할 일, 확인서 단추가 이 차례로 두 화면 안 ({y[-1][1]:.0f} / {2 * h})", all(p[0] < q[0] for p, q in zip(y, y[1:])) and y[-1][1] <= 2 * h)
+            long = pg.evaluate("document.documentElement.scrollHeight")
+            ok(f"{w}: 맞댄 뒤 첫 쪽 길이 {long}px", long < 5104)
+            pg.locator("[data-look='0']").tap()
+            pg.wait_for_timeout(200)
+            told = pg.locator("#look .page").inner_text()
+            ok(f"{w}: 직접 찍은 F2 봉지를 누르면 어느 제품과 사촌인지 나옴", all(x in told for x in ("이 봉지는 F2", "해통령 육수명장과는 사촌입니다", "내 봉지의 번호")) and pg.locator("#look .diff").count() > 0)
+            shot(pg, f"story-{w}")
+            c.close()
 
         for w, h in ((360, 740), (390, 844)):  # 다시 온 사람: 지난 값과 달라진 것이 다 있어도 단추가 첫 화면 안에
             c = b.new_context(viewport={"width": w, "height": h}, service_workers="block", **phone)
@@ -554,7 +579,7 @@ def main():
         pg = c.new_page()
         pg.add_init_script("Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError') }; Storage.prototype.getItem = () => { throw new DOMException('no', 'SecurityError') }")
         pg.goto(root + "check/")
-        pg.locator("#sample").tap()
+        pg.locator("[data-ex]").first.tap()
         pg.locator("#keep").tap()
         ok("저장이 막히면: " + pg.locator("#store-warning").inner_text()[:24], pg.locator("#store-warning").is_visible() and "적었습니다" not in pg.locator("#kept").inner_text())
         shot(pg, "store")
@@ -597,7 +622,7 @@ def main():
         c = b.new_context(viewport={"width": 390, "height": 844}, **phone)
         pg = c.new_page()
         pg.goto(root)
-        ok("첫 화면 맨 위에 이번 측정 주의 날짜와 달라진 수: " + pg.locator(".weekbar > summary").inner_text(), " ".join(pg.locator(".weekbar > summary").inner_text().split()) == f"{w['week']} 주 형제 {w['count']}쌍, 달라진 것 {w['changed']}쌍")
+        ok("첫 화면 맨 위에 이번 측정 주의 날짜: " + pg.locator(".weekbar > summary").inner_text(), " ".join(pg.locator(".weekbar > summary").inner_text().split()) == f"이번 주 새 소식 {w['week']} 주")
         pg.locator(".weekbar > summary").tap()
         ok("띠를 펴면 달라진 내용과 질문 링크", "빠진 쌍" in pg.locator(".weekbar").inner_text() and pg.locator(".weekbar .src a").count() > 1)
         for path, kind, has in (("week.ics", "calendar", "RRULE:FREQ=WEEKLY;BYDAY=MO"), ("feed.xml", "xml", "<rss version=")):
@@ -607,7 +632,9 @@ def main():
         # GenRank 링크와 형제 확인서
         pg.locator(".meet").tap()
         pg.wait_for_timeout(900)
-        ok("도장 옆에 API 답 몇 편에서 함께 나왔는지", "GenRank API 답" in pg.locator(".verdict .count").inner_text() and pg.locator(".verdict .count a.gr").count())
+        ok("값 옆에 AI 이름, 측정 주, GenRank.com 질문 링크", "측정 주 2026-10-25" in pg.locator(".paid").inner_text() and pg.locator(".paid a.gr").is_visible())
+        pg.locator(".more > summary").tap()
+        ok("펼친 칸에 API 답 몇 편에서 함께 나왔는지", "GenRank API로 받은 답" in pg.locator(".more .count").inner_text() and pg.locator(".more .count a.gr").count())
         pg.locator(".stage .make").tap()
         pg.locator(".stage .sheet img").wait_for()
         size = pg.evaluate("async () => { const i = document.querySelector('.stage .sheet img'); await i.decode(); return [i.naturalWidth, i.naturalHeight, i.alt]; }")
@@ -655,6 +682,12 @@ def main():
             pg.locator("#brand").fill(name)
             pg.locator("#brand-list .put:visible").first.tap()
         ok("상표에서 번호를 눌러 두 칸을 채우고 맞댐", "형제입니다" in pg.locator("#result").inner_text())
+        ok("이름으로 골랐으면 봉지 번호를 보라고 알림", "이름으로 골랐습니다" in pg.locator("#result").inner_text())
+        pg.locator("[data-word]", has_text="해통령").tap()
+        pg.locator("#brand-list .put:visible", has_text="육수명장").first.tap()
+        ok("셋째를 고르면 왼손부터 새로 고름: " + pg.locator("#brand-told").inner_text(), pg.locator("#no-a").input_value() == "20180596498-1" and pg.locator("#no-b").input_value() == "" and "이제 오른손" in pg.locator("#brand-told").inner_text())
+        pg.locator("#brand").fill("연두")
+        pg.locator("#brand-list .put:visible").first.tap()
         pg.locator("#sheet .make").tap()
         pg.locator("#sheet img").wait_for()
         ok("맞대기 화면에서도 확인서", "20180596498" in pg.locator("#sheet img").get_attribute("alt"))
