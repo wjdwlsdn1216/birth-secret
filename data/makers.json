@@ -1007,7 +1007,7 @@
    "said_b": "더 간편한 육수 명장",
    "gap_a": "",
    "gap_b": "",
-   "hook": "하나는 “맛 균형 최고” 279원, 하나는 “프리미엄이지만 비싼 편” 534원. 등록 번호 앞 11자리는 같습니다.",
+   "hook": "하나는 “성분·국산 비중·맛 균형 최고” 279원, 하나는 “프리미엄이지만 비싼 편” 534원. 등록 번호 앞 11자리는 같습니다.",
    "price_note": "한 알 값입니다. AI는 연두에는 중량 4g을 적고, 해통령의 무게는 적지 않았습니다. 알 크기가 다르면 값 차이도 달라집니다."
   },
   {
@@ -1158,7 +1158,7 @@
    "tail_b": "2397",
    "said_b": "뉴트리 에버콜라겐 인앤업비오틴 업",
    "gap_b": "",
-   "hook": "하나는 “한 번에 챙기려는 경우”, 하나는 “꾸준히 먹기 쉬운 형태”. 번호 앞 11자리는 같습니다."
+   "hook": "하나는 “한 번에 챙기려는 경우에 잘 맞아요”, 하나는 “꾸준히 먹기 쉬운 형태”. 번호 앞 11자리는 같습니다."
   },
   {
    "a": "desimone",
@@ -1183,7 +1183,7 @@
    "tail_b": "2170",
    "said_b": "고려은단 프로바이오틱스 유산균 스페셜핏",
    "gap_b": "",
-   "hook": "하나는 “고함량 프리미엄 유산균”, 하나는 “소량으로 시작하고 싶다면”. 번호 앞 11자리는 같습니다."
+   "hook": "하나는 “고함량 프리미엄 유산균”, 하나는 “캡슐형을 소량으로 시작하고 싶다면 고려할 만해요”. 번호 앞 11자리는 같습니다."
   },
   {
    "a": "drg-green",
@@ -1263,21 +1263,15 @@
    "tail": "48",
    "maker": "빅마마씨푸드(주)F1",
    "seller": "샘표식품",
-   "crop": "no-yondu-hanu.webp",
-   "box": [
-    28.5,
-    25
-   ],
+   "crop": "label-yondu-hanu.webp",
+   "box": [43, 6, 21.5, 12.5],
    "front": "yondu-hanu.webp",
    "match": "",
    "also": {
     "no": "20220857364",
     "tail": "17",
     "maker": "빅마마씨푸드(주)F2",
-    "box": [
-     69.2,
-     24
-    ]
+    "box": [73.8, 8, 21, 12.5]
    },
    "bag": "F2"
   },
@@ -1288,21 +1282,15 @@
    "tail": "58",
    "maker": "빅마마씨푸드(주)F1",
    "seller": "샘표식품",
-   "crop": "no-yondu-sagol.webp",
-   "box": [
-    28,
-    25
-   ],
+   "crop": "label-yondu-sagol.webp",
+   "box": [28.2, 18.5, 25.5, 15.5],
    "front": "yondu-sagol.webp",
    "match": "",
    "also": {
     "no": "20220857364",
     "tail": "19",
     "maker": "빅마마씨푸드(주)F2",
-    "box": [
-     69.2,
-     24
-    ]
+    "box": [67.8, 18.5, 25.5, 15.5]
    },
    "bag": ""
   },
@@ -1313,11 +1301,8 @@
    "tail": "161",
    "maker": "(주)선제",
    "seller": "대상(주)",
-   "crop": "no-matseon-hwangtae.webp",
-   "box": [
-    33,
-    35.2
-   ],
+   "crop": "label-matseon-hwangtae.webp",
+   "box": [32, 23, 37.6, 23],
    "front": "matseon-hwangtae.webp",
    "match": "",
    "also": null,
@@ -1330,11 +1315,8 @@
    "tail": "603",
    "maker": "대상 기흥공장",
    "seller": "대상(주)",
-   "crop": "no-matseon-teabag.webp",
-   "box": [
-    36.5,
-    42
-   ],
+   "crop": "label-matseon-teabag.webp",
+   "box": [33, 34, 37, 21],
    "front": "matseon-teabag.webp",
    "match": "맛선생.*티백|티백.*맛선생",
    "also": null,
@@ -1347,11 +1329,8 @@
    "tail": "958",
    "maker": "씨제이제일제당",
    "seller": "씨제이제일제당",
-   "crop": "no-baekseol-yachae.webp",
-   "box": [
-    40,
-    43.5
-   ],
+   "crop": "label-baekseol-yachae.webp",
+   "box": [36.8, 26, 43.4, 25],
    "front": "baekseol-yachae.webp",
    "match": "",
    "also": null,
@@ -1364,11 +1343,8 @@
    "tail": "1002",
    "maker": "씨제이제일제당",
    "seller": "씨제이제일제당",
-   "crop": "no-baekseol-bajirak.webp",
-   "box": [
-    37.5,
-    42.5
-   ],
+   "crop": "label-baekseol-bajirak.webp",
+   "box": [38.3, 29, 44.7, 23],
    "front": "baekseol-bajirak.webp",
    "match": "",
    "also": null,
@@ -1381,11 +1357,8 @@
    "tail": "898",
    "maker": "씨제이제일제당",
    "seller": "씨제이제일제당",
-   "crop": "no-baekseol-sagol.webp",
-   "box": [
-    37.5,
-    43
-   ],
+   "crop": "label-baekseol-sagol.webp",
+   "box": [37, 36.5, 44.2, 32],
    "front": "baekseol-sagol.webp",
    "match": "",
    "also": null,

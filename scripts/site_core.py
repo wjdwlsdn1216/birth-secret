@@ -20,10 +20,25 @@ GR = "https://www.genrank.com/ko-kr"
 FOOD_VIEW = "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815"
 HF_VIEW = "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823"
 HONEST = "같은 곳에서 만들었다고 같은 제품은 아닙니다. 원료와 배합, 등급은 브랜드마다 다를 수 있습니다."
-SHOT = "2026-12-24 직접 촬영"
+SHOT = "2026-12-24 직접\u00a0촬영"
 STORE_FAIL = "이 브라우저는 저장이 막혀 있거나 자리가 없습니다. 맞대기는 그대로 되지만 수첩에는 남지 않습니다."
-OLD_WEEK = "새 측정을 두 주 넘게 받지 못했습니다. 지금 보이는 것은 마지막으로 받은 주의 자료입니다."
-e = html.escape
+ARROW = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 17 7M9.5 6.5h8v8"/></svg>'  # 바깥(GenRank.com)으로 나가는 링크의 표시
+
+
+def out_text(text):
+    """바깥 링크의 글. 화살표가 혼자 다음 줄로 떨어지지 않게 마지막 낱말과 묶는다."""
+    head, _, last = text.rpartition(" ")
+    return f'{e(head)} <span class="nb">{e(last)}{ARROW}</span>'
+
+
+OLD_WEEK = "자료가 {n}주 전 것입니다. 새 측정을 받지 못해 {day} 측정 주의 자료를 그대로 보입니다. 맞대기와 수첩은 그대로 됩니다."
+
+
+def e(text, quote=True):
+    """HTML에 넣을 글. 한 글자로 된 ㈜는 굵게 쓰면 옆 글자와 겹쳐 보이는 글꼴이 많아 (주)로 적는다."""
+    return html.escape(str(text), quote).replace("㈜", "(주)")
+
+
 _data = None
 
 
@@ -90,13 +105,35 @@ def gr_q_url(slug):
     return f"{GR}/q/{slug}"
 
 
-def gr_q(slug, text="GenRank에서 이 질문의 답 보기"):
-    return f'<a class="gr" href="{gr_q_url(slug)}">{text}</a>'
+def gr_q(slug):
+    """질문 쪽 링크. 글에 그 질문을 그대로 적어, 누르기 전에 어디로 가는지 알게 한다."""
+    return f'<a class="gr" href="{gr_q_url(slug)}">{out_text("GenRank.com 질문 쪽: " + load()["questions"][slug]["text"])}</a>'
+
+
+def gr_entity_url(slug):
+    return f"{GR}/e/{quote(slug)}"
 
 
 def gr_entity(slug, name):
-    """AI가 권한 이름마다 붙이는, 그 이름의 GenRank 쪽으로 가는 링크."""
-    return f'<a class="gr" href="{GR}/e/{quote(slug)}"><span class="sr">{e(name)}, </span>GenRank에서 보기</a>'
+    """AI가 권한 이름마다 붙이는, 그 이름의 GenRank 쪽으로 가는 링크. slug는 API 답에 온 값 그대로다."""
+    return f'<a class="gr" href="{gr_entity_url(slug)}">{out_text(f"GenRank.com에서 {name} 보기")}</a>'
+
+
+def gr_category(key):
+    """질문이 든 카테고리 쪽. key는 API 답의 question.categories 값이다."""
+    return f'<a class="gr" href="{GR}/c/{key}">{out_text("GenRank.com에서 이 질문이 든 카테고리 보기")}</a>'
+
+
+def sources(questions):
+    """GenRank 답에서 센 수 옆에 붙이는, 그 수를 이루는 질문 쪽 링크 전부. 하나면 바로, 여럿이면 접어서. 접힌 것도 첫 HTML 안에 있다."""
+    if len(questions) == 1:
+        return f'<p class="src">{gr_q(questions[0])}</p>'
+    return f'<details class="src"><summary>이 수를 센 GenRank.com 질문 {len(questions)}개</summary><ul>{"".join(f"<li>{gr_q(q)}</li>" for q in questions)}</ul></details>'
+
+
+def group(body, questions, cls=""):
+    """GenRank 자료와 그 자료가 나온 쪽의 링크를 한 묶음(data-gr)에 넣는다. check_site.py가 묶음마다 링크가 있는지 본다."""
+    return f'<div data-gr{f" class={cls}" if cls else ""}>{body}{sources(questions)}</div>'
 
 
 def photo(file, alt, cls=""):
@@ -121,12 +158,19 @@ def span(f):
     return f'{f["weeks"][0]} ~ {f["weeks"][-1]}'
 
 
-def page(path, title, desc, body, og="og/home.png", cls="", index=True):
+def section(body, cls="", ident=""):
+    """쪽의 한 대목. 바탕색은 화면 끝까지, 글은 가운데 폭(.wrap) 안에."""
+    return f'<section{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}{f" id={chr(34)}{ident}{chr(34)}" if ident else ""}><div class="wrap">{body}</div></section>'
+
+
+def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip=""):
+    """tip은 머리 오른쪽에 놓는 한 줄(첫 화면의 이번 주 띠)."""
+    from site_art import ic, seal
     d = load()
     canonical = f'<link rel="canonical" href="{SITE_URL}/{quote(path)}">\n<meta property="og:url" content="{SITE_URL}/{quote(path)}">\n' if SITE_URL else ""
     og_url = f"{SITE_URL}/{quote(og)}" if SITE_URL else url(og)
-    nav = [("check/", "맞대기"), ("note/", "수첩"), ("where/", "번호 위치"), ("found/", "찾은 것")]
-    links = "".join(f'<a href="{url(p)}"{" aria-current=page" if p == path else ""}>{t}</a>' for p, t in nav)
+    nav = [("check/", "맞대기", "match"), ("note/", "수첩", "note"), ("where/", "번호 위치", "where"), ("found/", "찾은 것", "found")]
+    links = "".join(f'<a href="{url(p)}"{" aria-current=page" if p == path else ""}>{ic(i)}<span>{t}</span></a>' for p, t, i in nav)
     robots = "" if index else '<meta name="robots" content="noindex">\n'
     doc = f"""<!doctype html>
 <html lang="ko">
@@ -144,27 +188,33 @@ def page(path, title, desc, body, og="og/home.png", cls="", index=True):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#d9e5dc">
+<meta name="theme-color" content="#FBFAF6">
 <meta name="format-detection" content="telephone=no">
+<link rel="alternate" type="application/rss+xml" title="{NAME}: 주마다 달라진 형제" href="{url('feed.xml')}">
 <link rel="icon" href="{url('assets/icon.svg')}" type="image/svg+xml">
+<link rel="preload" href="{url('assets/title.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{url('assets/style.css')}">
 <script>document.documentElement.className = "js"</script>
 </head>
 <body class="{cls}" data-base="{BASE}" data-week="{d['latest_week']}">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="top"><a class="mark" href="{url()}">출생의 비밀</a><nav aria-label="주 메뉴">{links}</nav></header>
+<header class="top"><div class="wrap"><a class="mark" href="{url()}"><img src="{url('assets/wordmark.svg')}" alt="출생의 비밀" width="157" height="32"></a>{tip}<nav class="nav" aria-label="주 메뉴">{links}</nav></div></header>
 <main id="main">
+<div class="wrap tell">
 <p class="banner" id="store-warning" role="status" data-fail="{STORE_FAIL}" hidden></p>
-<p class="banner" id="old-week" hidden>{OLD_WEEK}</p>
+<p class="banner" id="old-week" role="status" hidden>{OLD_WEEK.replace("{day}", d["latest_week"])}</p>
 <p class="banner" id="offline" hidden>지금은 인터넷이 끊겨 있습니다. 전에 받아 둔 화면으로 맞대기는 그대로 됩니다.</p>
 <p class="banner" id="kept-copy" role="status" hidden>인터넷이 느려 전에 받아 둔 화면을 먼저 보입니다. 연결이 나아진 뒤 다시 열면 새 화면이 나옵니다.</p>
+</div>
 {body}
 </main>
-<footer class="foot">
-<p><b>출처: <a href="https://www.genrank.com">GenRank.com</a></b> (AI 답 원문과 추천 항목, 최근 측정 주 {d['latest_week']}) · <a href="{FOOD_VIEW}">식품안전나라</a> (제조 업소와 번호, 2026-12-24 확인) · 포장 사진 {SHOT}</p>
-<p>{HONEST} AI가 이름을 꺼낸 횟수는 품질이나 판매 순위가 아닙니다. 서류 모양은 놀이용이며 실제 증명서가 아닙니다. 이 사이트는 여기 나오는 회사들과 관계가 없습니다.</p>
-<p class="footlinks"><a href="{url('about/')}">자료와 방법, 한계</a><a href="{url()}#fields">분야별 형제</a><a href="{url('found/')}">자료에서 찾은 것</a></p>
-</footer>
+<footer class="foot"><div class="wrap">
+<p class="s"><b>출처: <a href="https://www.genrank.com">GenRank.com</a></b> (AI 답 원문과 추천 항목, 최근 측정 주 {d['latest_week']}).</p>
+<p class="s">번호와 제조 업소는 <a href="{FOOD_VIEW}">식품안전나라</a> (2026-12-24 확인), 포장 사진은 {SHOT}.</p>
+<p>{HONEST} AI가 이름을 꺼낸 횟수는 품질이나 판매 순위가 아닙니다. 형제 확인서는 놀이용이며 실제 증명서가 아닙니다. 이 사이트는 여기 나오는 회사들과 관계가 없습니다.</p>
+<p class="footlinks"><a href="{url('about/')}">자료와 방법, 한계</a><a href="{url()}#fields">분야별 형제</a><a href="{url('found/')}">자료에서 찾은 것</a><a href="{url('week/')}">주마다 달라진 것</a><a href="{url('market/')}">직접 찍은 사진</a></p>
+</div></footer>
+<template id="bits">{ic("out", "out")}{ic("note", "note")}{ic("match", "match")}{seal()}</template>
 <script src="{url('assets/app.js')}" defer></script>
 </body>
 </html>

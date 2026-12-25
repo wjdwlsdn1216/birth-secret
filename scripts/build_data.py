@@ -4,6 +4,7 @@
 - 답 하나 = 한 질문을 한 주에 AI 하나에게 물어 받은 답. 빈 답은 뺀다.
 - "함께 권했다" = GenRank가 답마다 뽑아 둔 추천 항목(entities)에 두 제품이 다 있다. 쇼핑 링크 제목에만 있는 이름은 세지 않는다.
 - 형제 = 상표가 다르고, 등록된 번호 앞 11자리가 같다(식품·건강기능식품). 화장품은 번호가 없어 제조업자 회사 이름이 같은지만 본다.
+- 주마다 달라진 것 = 그 주에 함께 불린 쌍을 바로 앞 주와 견준다(weekly).
 - "그 말을 했다" = 제조원, 위탁 생산, OEM, 같은 공장·수원지 같은 말이 답에 있다(SAID).
 화면의 숫자는 모두 여기서 나온 값이다. data/siblings.json은 손으로 고치지 않는다.
 """
@@ -11,6 +12,7 @@ import json
 import re
 import sys
 from collections import Counter
+from datetime import date, timedelta
 from itertools import combinations
 from pathlib import Path
 
@@ -118,6 +120,50 @@ def problems(old, new):
     return out
 
 
+def weekly(fields, pairs):
+    """주마다 함께 불린 쌍과, 앞 주와 달라진 것. 첫 화면의 달라진 것, /week/, feed.xml이 모두 이 표에서 나온다.
+
+    first: 처음 함께 불린 쌍, again: 앞 주에는 없다가 다시 불린 쌍, left: 앞 주에는 있었는데 빠진 쌍, moves: 두 주 모두 있고 편수가 달라진 쌍.
+    그 주에 처음 세기 시작한 분야의 쌍은 견줄 앞 주가 없어 opened에 따로 둔다.
+    star(이번 주의 형제): 그 주에 가장 많은 답이 함께 권한 쌍. 앞 주에 건 쌍은 다른 쌍이 있으면 쉰다. 편수가 같으면 그때까지 덜 나온 쌍.
+    """
+    out, weeks = [], sorted({w for f in fields.values() for w in f["weeks"]})
+    count = {w: Counter(s for s, p in pairs.items() for r in p["rows"] if r["week"] == w) for w in weeks}
+    for i, w in enumerate(weeks):
+        now, was = count[w], count[weeks[i - 1]] if i else Counter()
+        past = {s for x in weeks[:i] for s in count[x]}
+        fresh = [s for s in now if s not in was]
+        opened = [s for s in fresh if fields[pairs[s]["field"]]["weeks"][0] == w]
+        rest = [s for s in now if not out or s != out[-1]["star"]] or list(now)
+        total = lambda s: sum(count[x][s] for x in weeks[:i + 1])
+        out.append({
+            "week": w, "before": weeks[i - 1] if i else "", "n": sum(f["by_week"][w]["n"] for f in fields.values() if w in f["by_week"]), "sib": sum(f["by_week"][w]["sib"] for f in fields.values() if w in f["by_week"]),
+            "pairs": [{"slug": s, "n": now[s]} for s in sorted(now, key=lambda s: (-now[s], s))], "count": len(now), "opened": sorted(opened),
+            "first": sorted(s for s in fresh if s not in past and s not in opened), "again": sorted(s for s in fresh if s in past), "left": sorted(s for s in was if s not in now),
+            "moves": [{"slug": s, "was": was[s], "now": now[s]} for s in sorted(now) if s in was and was[s] != now[s]],
+            "star": min(rest, key=lambda s: (-now[s], total(s), s)) if now else ""})
+        out[-1].update({"n_" + k: len(out[-1][k]) for k in ("opened", "first", "again", "left", "moves")})
+        out[-1]["changed"] = sum(len(out[-1][k]) for k in ("first", "again", "left", "moves"))
+    return out[::-1]
+
+
+def priced(pairs):
+    """한 답 안에서 한 알 값을 둘 다 적은 쌍 가운데 값 차이가 가장 큰 것. 값은 인용한 문장에서 읽는다."""
+    out = []
+    for p in pairs.values():
+        cost = [re.search(r"(\d[\d,]*)원/알", p["quote_" + s]["text"]) for s in "ab"]
+        if p["one_answer"] and all(cost):
+            low, high = sorted(int(c[1].replace(",", "")) for c in cost)
+            out.append({"slug": p["slug"], "low": low, "high": high, "gap": high - low, "times": round(high / low, 1)})
+    return max(out, key=lambda x: x["gap"], default=None)
+
+
+def health_numbers(members, products):
+    """건강기능식품 번호는 손으로 이었더라도 식약처 API 응답에 같은 번호와 업소가 있어야 한다. 없는 것의 목록."""
+    have = {(p["no"], p["tail"].lstrip("0")): key_of({"no": "", "maker": p["maker"]}) for p in products}
+    return [f"{m['name']} {r['no']}{r['tail']}" for m in members for r in m["regs"] if have.get((r["no"], r["tail"].lstrip("0"))) != key_of({"no": "", "maker": r["maker"]})]
+
+
 def build(makers):
     members = {m["id"]: m for m in makers["members"]}
     for m in members.values():
@@ -127,6 +173,9 @@ def build(makers):
     faces = {frozenset((x["a"], x["b"])): x for x in makers["faces"]}
     latest = max(a["week"] for v in answers.values() for a in v)
     store = htfs.read("products.json", {"products": [], "fetched": ""})
+    lost = health_numbers([m for f in makers["fields"] if f["by_product"] for m in makers["members"] if m["field"] == f["id"]], store["products"])
+    if lost:
+        raise SystemExit("식약처 API 응답에 없는 건강기능식품 번호입니다: " + ", ".join(lost))
     judge = health_judge(members, store["products"], htfs.read("queries.json", {}))
     data = {"htfs": {"n": len(store["products"]), "fetched": store["fetched"], "same": sum(r["state"] == "같음" for r in htfs.read("compare.json", {"rows": []})["rows"]), "rows": len(htfs.read("compare.json", {"rows": []})["rows"])}, "latest_week": latest, "fields": {}, "questions": {}, "pairs": {}, "members": {}, "families": {}, "cousins": [], "real": [], "pending": makers["pending"], "companies": makers["companies"], "extra_numbers": makers["extra_numbers"]}
 
@@ -262,6 +311,11 @@ def build(makers):
     fresh = [s for s in now if data["pairs"][s]["weeks"][0] == latest]
     num = [f for f in data["fields"].values() if f["rule"] == "number"]
     data["now"] = {"pairs": sorted(now, key=lambda s: -data["pairs"][s]["now"]), "left": left, "before": before, "count": len(now), "new": len(fresh), "fresh": fresh}
+    data["weekly"] = weekly(data["fields"], data["pairs"])
+    ahead = lambda n: (date.fromisoformat(latest) + timedelta(days=n)).isoformat()
+    data["next"] = {"week": ahead(7), "update": ahead(8)}  # 새 측정 주는 7일마다. 이 사이트는 다음 날인 월요일에 받는다(weekly.yml)
+    top = lambda ps: max(ps, key=lambda p: p["both"])["slug"]
+    data["facts"] = {"price": priced(data["pairs"]), "top": top(data["pairs"].values()), "top_number": top([p for p in data["pairs"].values() if data["fields"][p["field"]]["rule"] == "number"])}
     data["totals"] = {"number_pairs": sum(f["pair_count"] for f in num), "pairs": len(data["pairs"]), "families": len(data["families"]), "members": len(data["members"]), "answers": sum(f["n"] for f in data["fields"].values()), "questions": len(data["questions"]), "real": len(data["real"]), "real_matched": sum(all(r["match"]) for r in data["real"]), "ais": len({a["ai"] for v in answers.values() for a in v})}
     return data
 

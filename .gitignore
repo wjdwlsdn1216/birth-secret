@@ -15,6 +15,10 @@ data/genrank/results/
 # 만드는 동안의 기록(공개용은 docs/개발.md)
 docs/진행.md
 
+# 제출 칸에 붙일 글과 영상 올리는 법(내부용)
+docs/작품설명_초안.md
+docs/영상_올리기.md
+
 # 만들어지는 것
 site/
 *.tmp

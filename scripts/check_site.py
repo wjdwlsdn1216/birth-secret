@@ -4,25 +4,33 @@
 1 숫자: data-f 칸은 적힌 자리의 값과 같은가. 그 밖의 숫자는 자료 파일이나 screen_facts.json에 있는가. 제목과 설명의 숫자는 그 쪽 본문에 있는가
 2 인용: 화면의 인용은 자료의 인용과, 자료의 인용은 AI 답 원문과 글자 그대로 같은가(원문이 있을 때)
 3 근거: 대표 숫자의 쌍이 모두 직접 조회했거나 실물로 본 번호인가. 확인 중인 것이 섞이지 않았는가. 사진과 등록 기록이 같은 제품인가
-4 쪽: 제목, 설명, 공유 그림, 안쪽 링크와 #자리, 출처 표기, 금지어, 이모지, 키 모양
+4 링크: GenRank 답에서 온 수와 인용마다 같은 묶음(data-gr) 안에 그 질문이나 상표의 GenRank.com 쪽 링크가 있는가
+5 주별: 달라진 쌍의 수를 답 표에서 다른 방법으로 다시 세어도 같은가. feed.xml과 week.ics가 그 값을 담았는가
+6 모양: 그라데이션, 흐린 유리, 한쪽 색 띠, 큰 둥근 모서리, 보라색, 같은 칸 격자가 style.css에 없는가
+7 쪽: 제목, 설명, 공유 그림, 안쪽 링크와 #자리, 출처 표기, 금지어, 이모지, 키 모양
 """
 import json
 import os
 import re
 import sys
+from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urldefrag
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_data import RESULTS, flavor, load_answers, plain  # noqa: E402
+from make_font import title_text  # noqa: E402
 from site_core import BASE, HONEST, OUT, ROOT, at, load, webp_size  # noqa: E402
+from site_pages import LOOK  # noqa: E402
 
 BANNED = ["AI 기반", "한눈에", "인사이트", "스마트한", "AI가 틀렸", "AI가 속였", "속았", "싸구려", "꼼수", "바가지", "들통", "폭로", "판매 1위", "품질 1위", "정반대", "소문", "둔갑", "들켰", "들킨", "숨겼", "몰래", "처음 나타난 쌍", "만든 곳이 같은 두 제품"]
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
 SECRET = re.compile(r"serviceKey=|Bearer [A-Za-z0-9]|gr_(?:live|test)_|[A-Za-z0-9+/]{60,}={0,2}|\b[0-9a-f]{64}\b")
 OUTSIDE = ("https://www.genrank.com", "https://www.foodsafetykorea.go.kr/", "https://www.data.go.kr/")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+GR_PAGE = re.compile(r"https://www\.genrank\.com/ko-kr/[qe]/[^/]+$")
+GR_CELL = re.compile(r"(?!totals\.(?:number_pairs|pairs|families|members|real|real_matched)$)(?:fields|questions|pairs|members|families|cousins|now|weekly|totals)\.")  # GenRank 답에서 센 값의 자리. 나머지는 등록 기록과 사진에서 센 값
 VOID = {"meta", "link", "br", "img", "input", "hr", "path", "rect", "circle", "ellipse"}
 
 
@@ -33,6 +41,7 @@ class Page(HTMLParser):
         super().__init__()
         self.stack, self.text, self.free, self.cells, self.links, self.ids, self.metas = [], [], [], [], [], set(), {}
         self.quotes, self.photos, self.images, self.title, self.pair = [], [], [], "", ""
+        self.groups, self.need = [], []  # data-gr 묶음마다 든 GenRank 링크 수, 링크가 있어야 하는 자리(이름, 묶음 번호들)
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
@@ -51,31 +60,40 @@ class Page(HTMLParser):
             self.links.append(a["src"])
         if tag == "img":
             self.images.append(a)
-            if any("front" in c for _, c, _ in self.stack):
+            if any("front" in c for _, c, *_ in self.stack):
                 self.photos.append((self.pair, a["src"].rsplit("/", 1)[-1]))
+        inside = [g for _, _, _, g in self.stack if g is not None]
+        if "data-gr" in a:
+            self.groups.append(0)
+        if tag == "a" and GR_PAGE.match(a.get("href", "")):
+            for g in inside:
+                self.groups[g] += 1
         if "data-f" in a:
             self.cells.append([a["data-f"], ""])
+            if GR_CELL.match(a["data-f"]):
+                self.need.append((a["data-f"], inside))
         if tag == "blockquote":
             self.quotes.append("")
+            self.need.append(("인용", inside))
         if tag not in VOID:
-            self.stack.append((tag, a.get("class") or "", "data-f" in a))
+            self.stack.append((tag, a.get("class") or "", "data-f" in a, len(self.groups) - 1 if "data-gr" in a else None))
             if tag not in ("a", "b", "span", "i"):
                 self.text.append(" ")
                 self.free.append(" ")
 
     def handle_endtag(self, tag):
-        while self.stack:
+        while any(t == tag for t, *_ in self.stack):  # 스스로 닫는 태그(<path/>)는 쌓지 않으므로 지나간다
             if self.stack.pop()[0] == tag:
                 break
 
     def handle_data(self, data):
-        tags = [t for t, _, _ in self.stack]
+        tags = [t for t, *_ in self.stack]
         if "title" in tags:
             self.title += data
         if {"script", "style", "title"} & set(tags):
             return
         self.text.append(data)
-        if any(f for _, _, f in self.stack):
+        if any(f for _, _, f, _ in self.stack):
             self.cells[-1][1] += data
             self.free.append(" ")
         else:
@@ -96,6 +114,74 @@ def check_cells(page):
         if real != shown:
             out.append(f"{path}: 화면 {shown}, 자료 {real}")
     return out
+
+
+def check_links(page):
+    """GenRank 자료가 든 자리마다 가장 안쪽 묶음(data-gr) 안에 genrank.com/ko-kr/q|e 링크가 있는지."""
+    return [f"옆에 GenRank.com 질문·상표 링크가 없는 자료 {what}" for what, inside in page.need if not (inside and page.groups[inside[-1]])]
+
+
+def check_weekly(d):
+    """주별 달라진 것을 build_data.py와 다른 길로 다시 센다: 쌍마다 답 표를 주별 날짜 모음으로 만들어 앞뒤 주를 견준다."""
+    out, table = [], {}
+    for s, p in d["pairs"].items():
+        for r in p["rows"]:
+            table.setdefault(s, []).append(r["week"])
+    weeks = sorted({w for f in d["fields"].values() for w in f["weeks"]})
+    if [w["week"] for w in d["weekly"]] != weeks[::-1]:
+        return ["주별 표의 주가 자료의 주와 다름"]
+    for w in d["weekly"]:
+        k = weeks.index(w["week"])
+        before = weeks[k - 1] if k else None
+        got = {"first": set(), "again": set(), "left": set(), "moves": set(), "opened": set()}
+        for s, at_weeks in table.items():
+            now, was = at_weeks.count(w["week"]), at_weeks.count(before)
+            begins = min(d["fields"][d["pairs"][s]["field"]]["weeks"]) == w["week"]
+            kind = "moves" if now and was and now != was else "left" if was and not now else None if not now or was else "opened" if begins else "again" if min(at_weeks) < w["week"] else "first"
+            if kind:
+                got[kind].add(s)
+        for kind, mine in got.items():
+            if {x["slug"] if kind == "moves" else x for x in w[kind]} != mine or w["n_" + kind] != len(mine):
+                out.append(f"{w['week']} {kind}: 자료 {w[kind]}, 다시 센 것 {sorted(mine)}")
+        if w["changed"] != sum(len(v) for x, v in got.items() if x != "opened"):
+            out.append(f"{w['week']} 달라진 쌍의 수가 다름")
+        if {x["slug"]: x["n"] for x in w["pairs"]} != {s: x.count(w["week"]) for s, x in table.items() if w["week"] in x}:
+            out.append(f"{w['week']} 함께 권한 쌍의 편수가 다름")
+        if w["star"] and w["week"] not in table[w["star"]]:
+            out.append(f"{w['week']} 이번 주의 형제가 그 주의 답에 없음")
+    if d["weekly"][0]["count"] != d["now"]["count"] or date.fromisoformat(d["next"]["week"]) - date.fromisoformat(d["latest_week"]) != timedelta(days=7):
+        out.append("이번 주 쌍의 수나 다음 측정 주가 맞지 않음")
+    return out
+
+
+def check_files(d):
+    """새 소식(feed.xml)과 달력(week.ics)이 주별 표의 값을 그대로 담았는지."""
+    feed, ics = (OUT / "feed.xml").read_text(encoding="utf-8"), (OUT / "week.ics").read_text(encoding="utf-8")
+    out = [f"feed.xml에 {w['week']} 주가 없거나 수가 다름" for w in d["weekly"] if f"{w['week']} 측정 주: 함께 권한 형제 {w['count']}쌍, 달라진 쌍 {w['changed']}쌍" not in feed]
+    if "DTSTART:" + d["next"]["update"].replace("-", "") not in ics or "RRULE:FREQ=WEEKLY;BYDAY=MO" not in ics:
+        out.append("week.ics의 날짜가 다음 갱신일과 다름")
+    return out
+
+
+def check_letters(site):
+    """제목 글꼴에 담지 않은 제목 글자. 화면은 깨지지 않고 그 글자만 기기 글꼴로 나오므로 알리기만 한다."""
+    have = set((ROOT / "static" / "fonts" / "title.txt").read_text(encoding="utf-8"))
+    return "".join(sorted({c for c in title_text(site) if c.isprintable()} - have))
+
+
+def check_design(css):
+    """이 화면에 쓰지 않기로 한 꾸밈이 style.css에 없는지, 화면의 모양을 적은 글(site_pages.LOOK)이 실제 값과 같은지."""
+    css, out = re.sub(r"/\*.*?\*/", "", css, flags=re.S), []
+    rules = [("그라데이션", r"gradient\("), ("흐린 유리", r"backdrop-filter|filter:\s*blur"), ("한쪽 색 띠", r"border-(?:left|right|inline-start|inline-end):\s*(?:[3-9]|\d{2,})px|inset\s+-?(?:[2-9]|\d{2,})px\s+0"), ("같은 카드를 셋 넘게 늘어놓은 격자", r"repeat\([3-9],\s*(?:minmax|1fr)")]
+    for what, pattern in rules:
+        out += [f"{what}: {m.group()}" for m in re.finditer(pattern, css)]
+    out += [f"둥근 모서리 {m[1]}" for m in re.finditer(r"border-radius:\s*([^;}]+)", css) if any(float(n) > 8 for n in re.findall(r"([\d.]+)px", m[1])) or "em" in m[1]]
+    for m in re.finditer(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", css):
+        h = m[1] if len(m[1]) == 6 else "".join(c * 2 for c in m[1])
+        r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+        if b > g + 40 and r > g + 25 and b > r * .8:
+            out.append(f"보라색 {m.group()}")
+    return out + [f"화면 모양 설명과 다른 값: {name}의 {want}" for name, _, wants in LOOK for want in wants if want not in css]
 
 
 def known_numbers(*texts):
@@ -243,9 +329,12 @@ def main():
     facts = json.loads((ROOT / "data" / "screen_facts.json").read_text(encoding="utf-8"))["facts"]
     known = known_numbers((ROOT / "data" / "siblings.json").read_text(encoding="utf-8"), json.dumps(d["totals"])) | set(facts)
     known |= {n for w in d["fields"]["coin"]["weeks"] for n in (str(int(w[5:7])), str(int(w[8:])))}
+    css = (ROOT / "src" / "style.css").read_text(encoding="utf-8")
+    sizes = known_numbers(css, (ROOT / "data" / "screen_sizes.json").read_text(encoding="utf-8")) | {f"{float(x) * 16:g}" for x in re.findall(r"([\d.]+)rem", css)}  # /about/의 화면 크기는 style.css와 잰 값에서
     for part in list(known):  # 날짜 2026-12-24는 2026, 12, 24로도 읽힌다
         known.add(part.lstrip("0") or "0")
-    bad += [("자료", x) for x in check_verified(verified, d["latest_week"], at) + check_evidence(d, verified) + check_first(d, (OUT / "index.html").read_text(encoding="utf-8")) + check_says(d, kin_of((OUT / "check" / "index.html").read_text(encoding="utf-8"))["nos"])]
+    bad += [("자료", x) for x in check_verified(verified, d["latest_week"], at) + check_evidence(d, verified) + check_first(d, (OUT / "index.html").read_text(encoding="utf-8")) + check_says(d, kin_of((OUT / "check" / "index.html").read_text(encoding="utf-8"))["nos"]) + check_weekly(d) + check_files(d)]
+    bad += [("모양", x) for x in check_design(css)]
     texts = {q["text"] for p in d["pairs"].values() for q in (p["quote_a"], p["quote_b"])}
     checked = 0
     if RESULTS.is_dir():
@@ -258,7 +347,7 @@ def main():
         say = lambda x, name=name: bad.append((name, x))
         text = re.sub(r"\s+", " ", "".join(pg.text).replace("\u00a0", " "))
         cells += len(pg.cells)
-        for x in check_cells(pg) + check_free(pg, known):
+        for x in check_cells(pg) + check_free(pg, known | sizes if name == "about/index.html" else known) + check_links(pg):
             say(x)
         desc = pg.metas.get("description", "")
         body = known_numbers(text)
@@ -322,7 +411,7 @@ def main():
             elif frag and frag not in pages[target].ids:
                 say(f"없는 자리 {h}")
     for p in OUT.rglob("*"):
-        if p.suffix in (".html", ".js", ".json", ".css", ".txt", ".xml"):
+        if p.suffix in (".html", ".js", ".json", ".css", ".txt", ".xml", ".ics"):
             m = SECRET.search(p.read_text(encoding="utf-8"))
             if m:
                 bad.append((p.name, f"키로 보이는 글 {m.group()[:6]}…"))
@@ -332,7 +421,9 @@ def main():
             bad.append((p.name, "사진이 크거나 촬영 정보가 남아 있음"))
     for where, what in bad:
         print(f"- {where}: {what}")
-    print(f"쪽 {len(pages)}개, 자료와 맞댄 숫자 {cells}개, 링크 {links}개, 따로 센 값 {len(verified['values'])}개, 원문과 맞댄 인용과 항목 {checked}개" + ("" if checked else "(원문이 없어 건너뜀)") + f": 문제 {len(bad)}개")
+    if check_letters(OUT):
+        print(f"알림: 제목 글꼴에 없는 글자 {check_letters(OUT)} (make_font.py를 다시 돌리면 담긴다)")
+    print(f"쪽 {len(pages)}개, 자료와 맞댄 숫자 {cells}개, GenRank 링크를 확인한 자리 {sum(len(p.need) for p in pages.values())}개, 링크 {links}개, 따로 센 값 {len(verified['values'])}개, 원문과 맞댄 인용과 항목 {checked}개" + ("" if checked else "(원문이 없어 건너뜀)") + f": 문제 {len(bad)}개")
     return 1 if bad else 0
 
 

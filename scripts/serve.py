@@ -9,7 +9,9 @@ SITE = Path(__file__).resolve().parent.parent / "site"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".webp": "image/webp"}
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".webp": "image/webp", ".ics": "text/calendar"}
+
+    broken = {}  # 깨진 답 시험용: {주소에 든 글: 상태 번호, 또는 200 자리에 보낼 엉뚱한 글}
 
     slow = {}  # 느린 망 시험용: {주소에 든 글: 늦출 초}
 
@@ -24,6 +26,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.close_connection = True
             return
         Handler.hits += 1
+        bad = next((v for k, v in self.broken.items() if k in self.path), None)
+        if bad:
+            body = b"" if isinstance(bad, int) else bad.encode()
+            self.send_response(bad if isinstance(bad, int) else 200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         try:
             super().do_GET()
         except ConnectionError:

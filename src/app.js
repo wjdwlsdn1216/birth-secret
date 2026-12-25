@@ -3,6 +3,8 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const BASE = document.body.dataset.base, WEEK = document.body.dataset.week;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.append(...String(text).split(/(\d{4}-\d\d-\d\d)/).map((x, i) => { if (!(i % 2)) return x; const t = document.createElement("time"); t.textContent = x; return t; })); return n; }; // 날짜는 줄 끝에서 갈라지지 않게 묶는다
+/** 쪽마다 들어 있는 그림(도장, 아이콘)을 하나 베껴 온다. */
+const bit = (c) => $("#bits").content.querySelector("." + c).cloneNode(true);
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const KINDS = { same: "같은 제품", kin: "형제", cousin: "사촌", apart: "다른 곳" };
@@ -49,43 +51,128 @@ const toCheck = (p) => `${BASE}/check/#${new URLSearchParams({ a: full(p.a), b: 
 /* ── 번호표(쪽 안에 들어 있다)와, 지난번에 본 뒤로 달라진 것 */
 const KIN = $("#kin") ? JSON.parse($("#kin").textContent) : { nos: {}, pairs: {} };
 const NOS = KIN.nos;
+/** 자료 옆에 붙이는 GenRank.com 링크. 글에 어디로 가는지 적는다. */
+const goTo = (url, text) => { const cut = text.lastIndexOf(" ") + 1, a = el("a", "gr", text.slice(0, cut)), end = el("span", "nb", text.slice(cut)); a.href = url; end.append(bit("out")); a.append(end); return a; };
+const askLink = (q) => goTo(KIN.asks[q].url, `GenRank.com 질문 쪽: ${KIN.asks[q].text}`);
+const askLinks = (qs) => {
+  if (qs.length === 1) { const p = el("p", "src"); p.append(askLink(qs[0])); return p; }
+  const box = el("details", "src"), ul = el("ul");
+  qs.forEach((q) => { const li = el("li"); li.append(askLink(q)); ul.append(li); });
+  box.append(el("summary", "", `이 수를 센 GenRank.com 질문 ${qs.length}개`), ul);
+  return box;
+};
+const brandLink = (m) => goTo(m.url, `GenRank.com에서 ${m.name} 보기`);
 const names = (no) => (NOS[no]?.members || []).map((m) => m.name);
 
-/** 담아 둔 쌍의 편수와 맞댄 번호의 이름을 저장해 둔 것과 견준다. 달라진 것을 글로 돌려준다. */
+/** 담아 둔 쌍의 편수와 맞댄 번호의 이름을 저장해 둔 것과 견준다. 달라진 것마다 글(text)과 그 수가 나온 GenRank 링크(from)를 돌려준다. */
 function changes(v) {
   const out = [];
   for (const [slug, was] of Object.entries(v.watch)) {
     const now = KIN.pairs[slug];
     if (!now || !(was.week < WEEK)) continue;
-    if (now.both > was.both) out.push(`${now.name}: 함께 권한 답이 ${was.both}편에서 ${now.both}편이 됐습니다.`);
-    else if (now.both < was.both) out.push(`${now.name}: 다시 세어 함께 권한 답을 ${was.both}편에서 ${now.both}편으로 고쳤습니다.`);
-    else if (!now.now) out.push(`${now.name}: 새 측정 주에는 함께 불리지 않았습니다.`);
+    const add = (text) => out.push({ text, from: () => [askLinks(now.qs)] });
+    if (now.both > was.both) add(`${now.name}: 함께 권한 답이 ${was.both}편에서 ${now.both}편이 됐습니다.`);
+    else if (now.both < was.both) add(`${now.name}: 다시 세어 함께 권한 답을 ${was.both}편에서 ${now.both}편으로 고쳤습니다.`);
+    else if (!now.now) add(`${now.name}: 새 측정 주에는 함께 불리지 않았습니다.`);
   }
   for (const [no, was] of Object.entries(v.kin)) {
     const fresh = Array.isArray(was) ? names(no).filter((n) => !was.includes(n)) : [];
-    if (fresh.length) out.push(`${no}: 새로 찾은 이름 ${fresh.join(", ")}`);
+    if (fresh.length) out.push({ text: `${no}: 새로 찾은 이름 ${fresh.join(", ")}`, from: () => NOS[no].members.filter((m) => fresh.includes(m.name)).map(brandLink) });
   }
   return out;
 }
-const changeList = (rows) => { const ul = el("ul"); rows.forEach((x) => ul.append(el("li", "", x))); return ul; };
+const changeList = (rows) => { const ul = el("ul"); rows.forEach((x) => { const li = el("li", "", x.text); li.append(" ", ...x.from()); ul.append(li); }); return ul; };
+
+/* ── 형제 확인서: 맞댄 결과를 한 장 그림으로. 이 기기 안에서 그리고 서버로 보내지 않는다 */
+const INK = { bench: "#F1ECE0", paper: "#FBFAF6", white: "#FFFEFB", ink: "#1F1B16", soft: "#625A4E", line: "#DAD1C0", a: "#3F5C5A", b: "#D6B27A", seal: "#B8232F", sealbg: "#FBE9E5" };
+function drawPaper({ key, what, maker, a, b }) {
+  const W = 1080, H = 1350, L = 90, R = W - 90, cv = document.createElement("canvas"), c = cv.getContext("2d");
+  cv.width = W; cv.height = H;
+  const sans = (px, weight = 700) => { c.font = `${weight} ${px}px "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`; };
+  const title = (px) => { c.font = `800 ${px}px Title, "Noto Serif KR", "Apple Myungjo", Batang, serif`; };
+  const box = (x, y, w, h, fill, line, wide = 2) => { if (fill) { c.fillStyle = fill; c.fillRect(x, y, w, h); } if (line) { c.strokeStyle = line; c.lineWidth = wide; c.strokeRect(x, y, w, h); } };
+  /** 낱말 단위로 줄을 나눠 적는다. 넘치면 마지막 줄 끝을 …로 줄인다. 다음 줄의 자리를 돌려준다. */
+  const write = (text, x, y, room, step, most) => {
+    const lines = [""];
+    for (const word of String(text).split(" ").flatMap((w) => (c.measureText(w).width > room ? [...w] : [w + " "]))) {
+      if (c.measureText(lines.at(-1) + word.trimEnd()).width > room && lines.at(-1)) lines.push("");
+      lines[lines.length - 1] += word;
+    }
+    const shownLines = lines.slice(0, most).map((l) => l.trimEnd());
+    if (lines.length > most) { let l = shownLines[most - 1]; while (c.measureText(l + "…").width > room) l = l.slice(0, -1); shownLines[most - 1] = l + "…"; }
+    shownLines.forEach((l, i) => c.fillText(l, x, y + i * step));
+    return y + shownLines.length * step;
+  };
+  box(0, 0, W, H, INK.paper); box(0, 0, W, 660, INK.bench); box(0, 660, W, 18, INK.ink);
+  c.textBaseline = "top"; c.textAlign = "left"; c.fillStyle = INK.ink; title(72); c.fillText("형제 확인서", L, 62);
+  [[a, 178, INK.a], [b, 414, INK.b]].forEach(([x, y, tone]) => { // 두 제품의 쪽지
+    box(L, y, R - L, 218, INK.white, INK.line); box(L + 34, y + 36, 26, 26, tone);
+    c.fillStyle = INK.ink; sans(38); write(x.name, L + 76, y + 28, R - L - 110, 46, 1);
+    sans(33, 500); const end = write(x.text ? `“${x.text}”` : "이 제품을 소개한 AI 문장은 아직 자료에 없습니다.", L + 34, y + 86, R - L - 68, 42, 2);
+    if (x.src) { c.fillStyle = INK.soft; sans(24, 400); write(x.src, L + 34, end + 6, R - L - 68, 28, 1); }
+  });
+  c.fillStyle = INK.soft; sans(28, 500); c.fillText(what, L, 712);
+  if (/^\d{11}$/.test(key)) [764, 872].forEach((y, row) => [...key].forEach((n, i) => {
+    const w = (R - L + 8) / 11, x = L + i * w;
+    box(x, y, w - 8, 92, INK.sealbg); c.fillStyle = INK.seal; c.textAlign = "center"; sans(56, 800); c.fillText(n, x + (w - 8) / 2, y + 16);
+    if (!row) box(x + (w - 8) / 2 - 2, y + 92, 4, 16, INK.seal);
+  }));
+  else { box(L, 780, R - L, 150, INK.sealbg); c.fillStyle = INK.seal; sans(60, 800); c.textAlign = "center"; c.fillText(key, W / 2, 820); }
+  c.textAlign = "left"; c.fillStyle = INK.ink; title(40);
+  const y = /^\d{11}$/.test(key) ? write(maker ? `${maker}에 함께 올라 있습니다.` : "", L, write("번호 앞 11자리가 같습니다.", L, 1006, 640, 54, 1), 640, 54, 2) : write("두 제품의 상품고시에 같은 회사가 제조업자로 적혀 있습니다.", L, 1006, 640, 54, 3);
+  c.fillStyle = INK.soft; sans(26, 400); write("같은 곳에서 만들었다고 같은 제품은 아닙니다. 원료와 배합, 등급은 브랜드마다 다를 수 있습니다.", L, y + 10, 640, 38, 3);
+  c.save(); c.translate(760, 975); c.rotate(-.13); c.scale(2.05, 2.05); // 화면의 도장과 같은 윤곽선
+  const [edge, thin, word] = $$("path", bit("seal")).map((x) => new Path2D(x.getAttribute("d")));
+  c.strokeStyle = c.fillStyle = INK.seal; c.lineJoin = "round"; c.save(); c.fillStyle = INK.paper; c.fill(edge); c.restore(); c.lineWidth = 5.5; c.stroke(edge); c.lineWidth = 1.6; c.stroke(thin); c.fill(word); c.restore();
+  c.fillStyle = INK.ink; sans(27); c.fillText("출처: GenRank.com, 식품안전나라", L, 1254); c.fillStyle = INK.soft; sans(23, 400); c.fillText(`출생의 비밀. 놀이용이고 실제 증명서가 아닙니다. ${location.host}${BASE}/`, L, 1292, R - L); // 글꼴이 넓어도 가장자리를 넘지 않게
+  return cv;
+}
+function Paper(box, read) {
+  const fig = $("figure", box), told = $(".told", box), save = $(".save", box);
+  let file = null;
+  const clear = () => { fig.hidden = true; told.textContent = ""; file = null; };
+  $(".make", box).addEventListener("click", async () => {
+    const x = read();
+    try { await document.fonts.load("800 72px Title", "형제 확인서"); } catch { /* 제목 글꼴이 없으면 기기 글꼴로 그린다 */ }
+    drawPaper(x).toBlob((blob) => {
+      if (!blob) { told.textContent = "이 브라우저에서는 그림을 만들지 못했습니다. [결과 보내기]로 주소를 보내세요."; return; }
+      file = new File([blob], "형제확인서.png", { type: "image/png" });
+      const img = $("img", fig) || new Image();
+      if (img.src) URL.revokeObjectURL(img.src);
+      img.width = 1080; img.height = 1350; img.alt = `형제 확인서. ${x.a.name}, ${x.b.name}. ${x.what} ${x.key}. 출처: GenRank.com`;
+      img.src = save.href = URL.createObjectURL(blob);
+      if (!img.parentNode) fig.prepend(img);
+      fig.hidden = false; told.textContent = "그림을 만들었습니다. 보내거나 저장하세요.";
+    }, "image/png");
+  });
+  $(".send", box).addEventListener("click", async () => {
+    if (!navigator.canShare?.({ files: [file] })) { told.textContent = "이 브라우저는 그림을 바로 보내지 못합니다. [그림 저장하기]로 저장한 뒤 대화창에 붙이세요."; return; }
+    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== "AbortError") told.textContent = "보내지 못했습니다. [그림 저장하기]로 저장한 뒤 대화창에 붙이세요."; }
+  });
+  return clear;
+}
 
 /* ── 맞대는 자리: 끌면 --p가 0에서 1로 가고, 다 가면 도장이 찍힌다 */
 function Stage(box) {
   const packs = $(".packs", box);
-  let from = null, p = 0, met = false, drag = false;
+  let from = null, p = 0, met = false, drag = false, turn = 0;
   const set = (v) => { p = Math.max(0, Math.min(1, v)); box.style.setProperty("--p", p); };
   const finish = () => {
     if (met) return;
-    met = true; box.classList.add("snap"); set(1);
+    met = true; const p0 = p; box.classList.toggle("quick", p > .6); box.classList.add("snap", "met"); set(1);
+    const wide = matchMedia("(min-width: 56.25em)").matches, land = () => { box.classList.remove("turning"); box.classList.add("landed"); };
+    clearTimeout(turn); // 넓은 화면은 도장이 찍힐 때까지 AI가 한 말과 지금 하는 일을 옆에 남겨 둔다
+    if (wide && !CALM) { box.classList.add("turning"); turn = setTimeout(land, p0 > .6 ? 1350 : 2150); }
+    // 손으로 거의 다 돌렸으면 바로 번호부터 맞물린다
     setTimeout(() => {
-      box.classList.add("met");
-      const low = $(".todo li", box).getBoundingClientRect().bottom - innerHeight + 16, top = $(".digits", box).getBoundingClientRect().top - 60;
-      if (low > 0) scrollBy({ top: Math.min(low, top), behavior: CALM ? "auto" : "smooth" }); // 도장, 맞물린 번호, 결과, 할 일이 한 화면에 오게
+      const foot = wide ? 16 : $(".nav").offsetHeight + 12;
+      const low = $(".todo li", box).getBoundingClientRect().bottom - innerHeight + foot, top = (wide ? box : $(".digits", box)).getBoundingClientRect().top - (wide ? 0 : 30);
+      if (low > 0) scrollBy({ top: Math.min(low, Math.max(top, 0)), behavior: CALM ? "auto" : "smooth" }); // 맞물린 번호, 도장, 결과, 첫 할 일이 한 화면에 오게
       $(".verdict [tabindex]", box).focus({ preventScroll: true }); // 화면 읽기 프로그램이 결과부터 읽게
-      if (navigator.vibrate) { try { navigator.vibrate(18); } catch { /* 떨림이 없어도 된다 */ } }
-    }, CALM ? 0 : 480);
+    }, CALM ? 0 : !wide ? 500 : p0 > .6 ? 1400 : 2200);
+    if (navigator.vibrate && !CALM) setTimeout(() => { try { navigator.vibrate(18); } catch { /* 떨림이 없어도 된다 */ } }, box.classList.contains("quick") ? 1350 : 2150);
   };
-  const back = () => { met = false; $$("details[open]", box).forEach((x) => { x.open = false; }); box.classList.add("snap"); box.classList.remove("met"); set(0); };
+  const back = () => { met = false; $$("details[open]", box).forEach((x) => { x.open = false; }); box.classList.add("snap"); clearTimeout(turn); box.classList.remove("met", "quick", "turning", "landed"); set(0); };
   packs.addEventListener("pointerdown", (e) => {
     drag = false;
     if (met || e.target.closest("a")) return;
@@ -109,6 +196,7 @@ function Stage(box) {
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
   $(".meet", box).addEventListener("click", finish);
   $(".apart", box).addEventListener("click", () => { back(); box.scrollIntoView({ block: "nearest" }); $(".meet", box).focus({ preventScroll: true }); });
+  Paper($(".sheet", box), () => JSON.parse(box.dataset.paper));
   const keep = $(".watch", box), out = $("[role=status]", box), slug = keep.dataset.watch;
   const paint = () => { keep.textContent = Store.read().watch[slug] ? "담아 둠. 빼기" : "이 쌍 담아 두기"; };
   keep.addEventListener("click", () => {
@@ -181,7 +269,8 @@ function parse(raw) {
   });
   const good = all.filter((x, i) => !x.err && all.findIndex((y) => y.no === x.no && y.tail === x.tail) === i);
   if (good.length > 1) return { err: "two", list: good, d: good[0].d };
-  return good[0] || all[0] || { err: "empty" };
+  if (good[0] || all[0]) return good[0] || all[0];
+  return { err: !raw.trim() ? "empty" : DATES.some((re) => wide(raw).search(re) >= 0) ? "date" : "none" };
 }
 
 /** 두 번호의 사이. same: 전체가 같음, kin: 형제, cousin: 회사만 같음, apart: 번호로는 다른 곳 */
@@ -228,10 +317,16 @@ function checker() {
       return go;
     }));
   };
-  const hide = () => { result.hidden = price.hidden = true; };
+  const sheet = $("#sheet");
+  const wipePaper = Paper(sheet, () => {
+    const one = (s) => { const x = last[s].tail && saysFor(last[s])[0]; return { name: label(s), text: x ? x.text : "", src: x ? `${x.ai}, 측정 주 ${x.week}` : "" }; };
+    return { key: last.a.no, what: "번호 앞 11자리", maker: NOS[last.a.no]?.maker || REGS.makers[last.a.no] || "", a: one("a"), b: one("b") };
+  });
+  const hide = () => { result.hidden = price.hidden = sheet.hidden = true; };
   const place = (r) => {
     const items = REGS.items[r.no] || [], mine = regName(r);
-    const box = el("div"), k = NOS[r.no] || (items.length ? { maker: REGS.makers[r.no], members: [] } : null);
+    const box = el("div", "place"), k = NOS[r.no] || (items.length ? { maker: REGS.makers[r.no], members: [] } : null);
+    if (!k) box.append(el("h4", "", "아직 자료에 없는 번호"));
     box.append(el("b", "num", r.no), " ", k ? k.maker : "");
     if (mine) box.append(el("p", "", `등록 이름: ${mine}`));
     if (!k) {
@@ -239,14 +334,14 @@ function checker() {
       const a = $('#msgs [data-m="food"]').cloneNode(true); a.removeAttribute("data-m"); box.append(a);
     } else if (k.members.length) {
       const ul = el("ul");
-      k.members.forEach((m) => ul.append(el("li", "", m.n ? `${m.name} (AI 답 ${m.n}편에 나옴)` : `${m.name} (AI는 상표만 말함)`)));
+      k.members.forEach((m) => { const li = el("li", "", m.n ? `${m.name} (AI 답 ${m.n}편에 나옴) ` : `${m.name} (AI는 상표만 말함) `); li.append(brandLink(m)); ul.append(li); });
       box.append(el("p", "small", "여기에 올라 있는 AI 추천 제품"), ul);
     }
     return box;
   };
   const quote = (s) => {
-    const q = el("figure", "say"), c = el("figcaption", "", `${s.name}. ${s.ai}, 측정 주 ${s.week} · `), l = el("a", "gr", "GenRank 원문");
-    l.href = s.url; c.append(l); q.append(el("blockquote", "", `“${s.text}”`), c);
+    const q = el("figure", "say"), c = el("figcaption", "", `${s.name}. ${s.ai}, 측정 주 ${s.week}. `);
+    c.append(askLink(s.q)); q.append(el("blockquote", "", `“${s.text}”`), c);
     return q;
   };
   /** 뒤 번호까지 맞는 제품의 소개. 어느 손의 것인지 적는다. */
@@ -294,25 +389,21 @@ function checker() {
     }));
   };
   const draw = (a, b) => {
-    const kind = judge(a, b), box = [];
+    const kind = judge(a, b), vh = el("div", "vh"), box = [vh];
     if (kind === "kin") {
-      const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      s.setAttribute("viewBox", "0 0 120 120"); s.setAttribute("class", "seal"); s.setAttribute("aria-hidden", "true");
-      s.innerHTML = '<path d="M9 12 L58 8 L111 11 L113 60 L110 111 L61 113 L10 110 L7 59 Z" fill="none" stroke="currentColor" stroke-width="7"/><text x="60" y="78" text-anchor="middle" font-size="48" font-weight="900" fill="currentColor">형제</text>';
-      box.push(s);
+      vh.append(bit("seal"));
     }
-    const h = el("h3", "", TITLE[kind]); h.tabIndex = -1; box.push(h, ...mine(a, b));
-    const hf = health(a) && health(b) ? "-health" : "";
-    if (kind === "kin") { const t = $(`#msgs [data-m="todo${hf}"]`).cloneNode(true); t.removeAttribute("data-m"); box.push(t); }
-    else box.push(el("p", "now", say(kind === "same" ? "same" : kind === "apart" && !(known(a) && known(b)) ? "maybe" : kind + hf)));
-    box.push(...near(a, b));
+    const h = el("h3", "", TITLE[kind]); h.tabIndex = -1; vh.append(h);
     const dg = el("div", "digits"); dg.setAttribute("aria-hidden", "true");
     [["ra", a, b], ["rb", b, a]].forEach(([c, me, you]) => { const ol = el("ol", c); [...me.no].forEach((x, i) => ol.append(el("li", x === you.no[i] ? "same" : "diff", x))); dg.append(ol); });
     box.push(dg);
     if (a.no !== b.no) box.push(el("p", "", `앞에서 ${[...a.no].findIndex((x, i) => x !== b.no[i]) + 1}번째 자리에서 갈라졌습니다.` + (kind === "apart" ? " 한 회사가 번호를 여러 개 갖기도 합니다." : "")));
-    box.push(place(a)); if (a.no !== b.no) box.push(place(b));
+    const hf = health(a) && health(b) ? "-health" : "";
+    if (kind === "kin") { const t = $(`#msgs [data-m="todo${hf}"]`).cloneNode(true); t.removeAttribute("data-m"); box.push(t); }
+    else box.push(el("p", "now", say(kind === "same" ? "same" : kind === "apart" && !(known(a) && known(b)) ? "maybe" : kind + hf)));
+    box.push(...mine(a, b), ...near(a, b), place(a)); if (a.no !== b.no) box.push(place(b));
     if (kind !== "apart") box.push(el("p", "honest", say("honest")));
-    result.replaceChildren(...box); result.hidden = price.hidden = false;
+    result.replaceChildren(...box); result.hidden = price.hidden = false; sheet.hidden = kind !== "kin"; wipePaper();
     return { h, kind };
   };
   /** 뒤로 왔을 때 다시 보이게 이 화면의 기록(history.state)에만 남긴다. 주소에는 적지 않는다. */
@@ -436,11 +527,37 @@ function checker() {
     if (e.state?.kin) open(); else if (!location.hash) { inA.value = inB.value = ""; last = null; live(); hide(); err(inA, null); err(inB, null); }
   });
   addEventListener("hashchange", () => { if (location.hash.startsWith("#a=")) open(); });
-  // 등록 제품 이름은 뒤에서 받는다. 늦거나 못 받아도 맞대기, 값, 적기는 이미 된다
-  fetch(BASE + "/assets/regs.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((x) => {
-    REGS = x;
+  // 등록 제품 이름은 뒤에서 받는다. 늦거나 못 받아도 맞대기, 값, 적기는 이미 된다. 못 받으면 까닭과 [다시 불러오기]를 보인다
+  const fail = $("#regs-fail"), again = $("#regs-again");
+  const load = () => fetch(BASE + "/assets/regs.json", { signal: AbortSignal.timeout?.(15000) }).then((r) => (r.ok ? r.json().catch(() => Promise.reject("broken")) : Promise.reject(r.status))).then((x) => {
+    if (!x?.makers || !x?.items) return Promise.reject("broken");
+    REGS = x; fail.hidden = true;
     if (last && !result.hidden && !price.hidden) { const held = result.contains(document.activeElement), { h, kind } = draw(last.a, last.b); last.kind = kind; if (held) h.focus({ preventScroll: true }); }
-  }).catch(() => { /* 이름만 덜 나온다 */ });
+  }).catch((why) => {
+    $("#regs-why").textContent = typeof why === "number" ? say("regs-http", { n: why }) : say(why === "broken" ? "regs-broken" : "regs-net");
+    fail.hidden = false;
+  }).finally(() => { again.disabled = false; });
+  again.addEventListener("click", () => { again.disabled = true; load(); });
+  load();
+
+  /* 상표로 찾아보기 */
+  const word = $("#brand");
+  if (!word) return;
+  const flat = (x) => wide(x).toLowerCase().replace(/\s/g, ""), rows = $$("#brand-list li"), none = $("#brand-none");
+  word.addEventListener("input", () => {
+    const w = flat(word.value);
+    rows.forEach((x) => { x.hidden = !flat(x.dataset.name).includes(w); });
+    const found = rows.some((x) => !x.hidden);
+    none.hidden = found; none.textContent = found ? "" : say("nobrand", { word: word.value.trim() });
+    $("#brand-list").open = !!w && found;
+  });
+  $("#brand-list").addEventListener("click", (e) => { // 비어 있는 손부터 채운다
+    const a = e.target.closest(".put");
+    if (!a) return;
+    e.preventDefault();
+    const box = !inA.value ? inA : inB; box.value = a.hash.slice(3); touched = true; live(); hide(); err(box, null);
+    if (inA.value && inB.value) run(); else { form.scrollIntoView({ block: "start", behavior: CALM ? "auto" : "smooth" }); inB.focus({ preventScroll: true }); }
+  });
 }
 
 if (form) checker();
@@ -470,25 +587,40 @@ function book() {
     $("#changes").replaceChildren(el("b", "", "지난번 이후 달라진 것"), changeList(rows), ok);
   }
   $("#watching").replaceChildren(...(kept.length ? [el("h2", "", "담아 둔 쌍"), ...kept.map(([s]) => {
-    const p = KIN.pairs[s], m = el("p", "kept"), a = el("a", "", p.name), del = el("button", "link", "빼기");
+    const p = KIN.pairs[s], m = el("div", "kept"), a = el("a", "", p.name), del = el("button", "link", "빼기");
     a.href = `${BASE}/pair/${encodeURIComponent(s)}/`; del.type = "button"; del.setAttribute("aria-label", `${p.name} 빼기`);
     del.addEventListener("click", () => { const w = Store.read(); delete w.watch[s]; if (Store.write(w)) book(); });
-    m.append(a, el("span", "small", `함께 권한 답 지금까지 ${p.both}편, 이번 주 ${p.now}편`), del);
+    m.append(a, el("span", "small", `함께 권한 답 지금까지 ${p.both}편, 이번 주 ${p.now}편`), askLinks(p.qs), del);
     return m;
   })] : []));
   $("#wipe").hidden = !v.pairs.length && !kept.length;
+  $("#demo").hidden = !!(v.pairs.length || kept.length); document.body.classList.toggle("noted", !!v.pairs.length);
   if (!v.pairs.length) return;
   box.replaceChildren(...v.pairs.map((p, i) => {
-    const m = el("article", "memo");
-    m.append(el("h3", "", `${p.a.name}, ${p.b.name}`), el("p", "", `${KINDS[p.kind] || ""}. ${p.day}`), el("p", "small", `번호 ${full(p.a)}, ${full(p.b)}`));
-    [p.a, p.b].filter((x) => x.unit).forEach((x) => {
-      m.append(el("p", "", `${x.name}: ${PER[x.by]} ${won(x.unit)}${x.day === p.day ? "" : ` (${x.day}에 적은 값)`}`));
-      if (!x.was) return;
-      m.append(el("p", "small", `지난번 ${x.was.day}: ${PER[x.was.by]} ${won(x.was.unit)}`));
-      if (x.was.by === x.by && won(x.unit) !== won(x.was.unit)) m.append(el("p", x.unit > x.was.unit ? "up" : "down", `${x.name}: 지난번보다 ${gap(x.unit, x.was.unit)} ${x.unit > x.was.unit ? "올랐습니다" : "내렸습니다"}`)); // 같은 단위로 적었을 때만
-    });
-    const kin = [p.a, p.b].filter((x) => NOS[x.no]?.members.length).map((x) => `${x.no}: ${NOS[x.no].members.map((y) => y.name).join(", ")}`);
-    if (kin.length) m.append(el("p", "small", "이 번호에 올라 있는 AI 추천 제품. " + [...new Set(kin)].join(" / ")));
+    const m = el("article", "memo entry"), top = el("header");
+    top.append(el("h2", "", `${p.a.name}, ${p.b.name}`));
+    if (p.kind === "kin") { const s = bit("seal"); s.setAttribute("class", "mini"); top.append(s); }
+    m.append(top, el("p", "small", `${KINDS[p.kind] || ""}. ${p.day}`), el("p", "small", `번호 ${full(p.a)}, ${full(p.b)}`));
+    const paid = [["a", p.a], ["b", p.b]].filter(([, x]) => x.unit);
+    if (paid.length) {
+      const t = el("table"), head = el("tr"), rows = el("tbody"), th = el("thead");
+      head.append(...["제품", "지난번", "적은 값"].map((x) => el("th", "", x))); th.append(head); t.append(th, rows);
+      paid.forEach(([s, x]) => {
+        const tr = el("tr"), name = el("th", "", x.name), was = el("td"), now = el("td");
+        name.scope = "row"; name.prepend(el("i", "dot " + s));
+        if (x.was) was.append(el("span", "", `${PER[x.was.by]} ${won(x.was.unit)}`), el("span", "", x.was.day)); else was.append("없음");
+        now.append(el("span", "", PER[x.by]), el("b", "", won(x.unit)));
+        if (x.day !== p.day) now.append(el("span", "", `${x.day}에 적은 값`));
+        if (x.was && x.was.by === x.by && won(x.unit) !== won(x.was.unit)) now.append(el("span", x.unit > x.was.unit ? "up" : "down", `${gap(x.unit, x.was.unit)} ${x.unit > x.was.unit ? "올랐습니다" : "내렸습니다"}`)); // 같은 단위로 적었을 때만
+        tr.append(name, was, now); rows.append(tr);
+      });
+      m.append(t);
+    }
+    for (const no of new Set([p.a.no, p.b.no])) {
+      if (!NOS[no]?.members.length) continue;
+      const kin = el("p", "small", `${no}에 올라 있는 AI 추천 제품: `);
+      NOS[no].members.forEach((y) => kin.append(brandLink(y), " ")); m.append(kin);
+    }
     const row = el("p", "row"), go = el("a", "", "다시 맞대고 새 값 적기"), del = el("button", "link", "이 쌍 지우기");
     go.href = toCheck(p);
     del.type = "button"; del.setAttribute("aria-label", `${p.a.name}, ${p.b.name} 지우기`);
@@ -512,11 +644,13 @@ if ($("#again")) {
   if (rows.length || p) {
     const more = el("details"), a = el("a", "", "수첩 열기"), now = p?.day === today();
     a.href = BASE + "/note/";
-    more.append(el("summary", "", rows.length ? `달라진 것 ${rows.length}가지` : fresh ? "새 측정 주가 들어왔습니다" : p.a.unit || p.b.unit ? (now ? "오늘 적은 값" : "지난 장날 값") : "지난번에 맞댄 둘"));
+    const moved = p && [p.a, p.b].find((x) => x.was && x.was.by === x.by && won(x.unit) !== won(x.was.unit)); // 지난번보다 오르내린 것
+    const diff = moved && `지난번보다 ${gap(moved.unit, moved.was.unit)} ${moved.unit > moved.was.unit ? "올랐습니다" : "내렸습니다"}`;
+    more.append(el("summary", "", rows.length ? `달라진 것 ${rows.length}가지` : fresh ? "새 측정 주가 들어왔습니다" : diff ? diff : p.a.unit || p.b.unit ? (now ? "오늘 적은 값" : "지난 장날 값") : "지난번에 맞댄 둘"));
     if (rows.length) more.append(changeList(rows));
     if (p) {
       const said = [p.a, p.b].map((x) => x.name + (x.unit ? `: ${PER[x.by]} ${won(x.unit)}` : "")).join(", ");
-      more.append(el("p", "", `${now ? "오늘" : `지난 장날(${p.day})`} ${p.a.unit || p.b.unit ? "적은 값" : "맞댄 둘"}. ${said}`));
+      more.append(el("p", "", `${now ? "오늘" : `지난 장날(${p.day})`} ${p.a.unit || p.b.unit ? "적은 값" : "맞댄 둘"}. ${said}${diff ? `. ${moved.name}: ${diff}` : ""}`));
     }
     more.append(a); box.append(more);
     if (p) { const go = el("a", "btn", "오늘 값 넣기"); go.href = toCheck(p); box.append(go); }
@@ -524,8 +658,29 @@ if ($("#again")) {
   }
 }
 
+/* ── 직접 찍은 사진 크게 보기 */
+{
+  const look = $("#look"), links = $$("[data-look]");
+  if (look?.showModal) {
+    let at = 0;
+    const show = (i) => { at = (i + links.length) % links.length; $(".page", look).replaceChildren($(`template[data-look-for="${at}"]`).content.cloneNode(true)); look.scrollTop = 0; };
+    links.forEach((a, i) => a.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(i); look.showModal(); $("h2", look).focus({ preventScroll: true }); }));
+    look.addEventListener("click", (e) => { if (e.target === look || e.target.closest(".shut")) look.close(); else { const b = e.target.closest("[data-step]"); if (b) show(at + +b.dataset.step); } });
+    look.addEventListener("close", () => links[at].focus({ preventScroll: true }));
+  }
+}
+/* 머리의 이번 주 줄은 바깥을 누르거나 Esc를 누르면 접힌다 */
+{
+  const bar = $(".weekbar");
+  if (bar) { addEventListener("click", (e) => { if (bar.open && (!bar.contains(e.target) || e.target.closest('a[href^="#"]'))) bar.open = false; }); addEventListener("keydown", (e) => { if (e.key === "Escape" && bar.open) { bar.open = false; $("summary", bar).focus(); } }); }
+}
+
 /* ── 상태 띠와 오프라인 */
-if (Date.now() - Date.parse(WEEK) > 21 * 864e5) $("#old-week").hidden = false;
+/* 새 주는 일요일에 나오고 이 사이트는 월·화에 받는다. 열흘이 넘도록 새 주가 없으면 받지 못한 것이다 */
+{
+  const days = (Date.now() - Date.parse(WEEK)) / 864e5, w = $("#old-week");
+  if (days >= 10) { w.textContent = w.textContent.replace("{n}", Math.floor(days / 7)); w.hidden = false; }
+}
 const net = () => { $("#offline").hidden = navigator.onLine; };
 addEventListener("online", net); addEventListener("offline", net); net();
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register(BASE + "/sw.js").catch(() => { /* 못 켜도 화면은 그대로 된다 */ });

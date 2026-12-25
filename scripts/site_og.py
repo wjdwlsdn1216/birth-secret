@@ -1,98 +1,112 @@
-"""공유용 그림(og:image). 한 번 그린 것은 static/og/에 두고 다시 쓴다. 매주 바뀌는 숫자는 넣지 않는다. 사진은 직접 찍은 것만 쓴다."""
+"""공유용 그림(og:image). 화면과 같은 글꼴, 색, 봉지 그림으로 그려 static/og/에 두고 다시 쓴다. 매주 바뀌는 숫자는 넣지 않는다.
+
+그릴 때만 Playwright와 Pillow가 필요하다. 그림을 지우고 build_site.py를 돌리면 없는 것만 새로 그린다.
+"""
+import base64
+import io
 import shutil
 
-from site_core import NAME, OUT, ROOT, load
+from site_art import back, dot, front, ic, ring, seal, wordmark
+from site_core import OUT, ROOT, SRC, e, load
 
 STORE = ROOT / "static" / "og"
-PHOTOS = ROOT / "static" / "photos"
-DESK, PAPER, INK, A, B, SEAL = "#d9e5dc", "#ffffff", "#17211d", "#1d3f72", "#f0b51e", "#c3142d"
+LOOK = """html{font-size:16px}body{padding:0;width:1200px;height:630px;overflow:hidden;background:var(--paper)}
+.og{display:grid;grid-template-columns:650px 550px;height:630px}.og .l{padding:50px 20px 44px 60px;display:flex;flex-direction:column;min-width:0}.og .wm svg{height:46px;width:auto}
+.og .t{margin:auto 0}.og h1{font-size:60px;line-height:1.26;letter-spacing:-.04em;word-break:keep-all}.og h1.s{font-size:48px}.og h1.xs{font-size:40px}.og .p{font-size:27px;line-height:1.5;color:var(--soft);margin-top:16px;font-weight:500}
+.og .f{font-size:21px;color:var(--soft)}.og .r{background:var(--bench);position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:74px}.og .r::after{content:"";position:absolute;left:0;right:0;bottom:52px;height:24px;background:var(--ink)}
+.og .r>*{position:relative;z-index:1}.og .two{display:flex;gap:14px}.og .two>span{display:block;width:232px}.og .two>span:first-child{rotate:-1.5deg}.og .two>span:nth-child(2){rotate:1.5deg}.og .stamp{position:absolute;z-index:3;width:180px;left:50%;translate:-50% 0;bottom:14px;--slip:#FBFAF6;rotate:-8deg}
+.og .stamp svg{width:180px;height:180px}.og .digits{margin-top:26px;width:560px}.og .digits li{font-size:38px;padding:9px 0}.og .tags{margin-top:26px;width:560px}.og .tag{padding:14px 18px 16px}.og .nm{font-size:22px}.og .won{font-size:50px}.og .won small{font-size:22px}
+.og .shot{height:430px;width:auto;filter:drop-shadow(0 10px 10px #1f1b1630)}.og .big{align-self:center;margin-bottom:-20px;color:var(--ink)}.og .big .ic{width:250px;height:250px;stroke-width:1.1}
+.og .r.photo{padding:0;align-items:center}.og .r.photo::after{display:none}.og .r.photo .ph{width:500px}.og .r.photo .ring path{stroke-width:5}.og .plate{font-size:52px;padding:26px 34px;border-radius:6px 6px 0 0}.og .plate small{font-size:25px}"""
 
 
-def wanted():
-    """(파일, 첫 줄, 둘째 줄, 맞물리는 번호, 사진)"""
+def uri(path, kind):
+    return f"data:{kind};base64,{base64.b64encode(path.read_bytes()).decode()}"
+
+
+def text(h1, sub="", extra=""):
+    size = "" if len(h1.replace("<br>", "")) < 20 else "s" if len(h1) < 32 else "xs"
+    return f'<h1 class="{size}">{h1}</h1>{f"<p class=p>{sub}</p>" if sub else ""}{extra}'
+
+
+def digits(key):
+    row = "".join(f"<li>{c}</li>" for c in key)
+    return f'<div class="digits"><ol class="ra">{"".join(f"<li class=same>{c}</li>" for c in key)}</ol><ol class="rb">{row}</ol></div>'
+
+
+def scenes():
+    """(파일, 왼쪽 글, 오른쪽 그림, 오른쪽 꼴)"""
+    import site_pages as pages
     d = load()
     m = d["members"]
-    rows = [("home.png", "", "", "", ""), ("check.png", "내 손에 든 둘,", "형제인지 맞대기", "20180596498", ""), ("note.png", "내 형제 수첩", "맞대 본 쌍과 그때 값", "", ""), ("where.png", "번호는 뒷면", "이 줄에 있습니다", "", "yondu-sagol.webp"), ("market.png", "마트에서 직접", "뒤집어 봤습니다", "", "yondu-hanu.webp"), ("found.png", "AI 답과 뒷면 번호를", "맞대어 찾은 것", "", ""), ("about.png", "자료와 방법,", "그리고 모르는 것", "", ""), ("404.png", "이 주소로 등록된", "쪽이 없습니다", "", "")]
-    rows += [(f"family/{k}.png", "가족관계", fam["maker"], k if fam["number"] else "", "") for k, fam in d["families"].items()]
-    rows += [(f"f/{f['slug']}.png", f["name"], "형제 찾기" if f["pairs"] else "AI가 같은 수원지 이야기를 꺼냄", "", "matseon-hwangtae.webp" if f["id"] == "coin" else "") for f in d["fields"].values()]
-    rows += [(f"q/{q['slug']}.png", f"“{q['text']}”", "AI가 꺼낸 제품과 만든 곳", "", "") for q in d["questions"].values()]
-    rows += [(f"pair/{p['slug']}.png", m[p["a"]]["name"], m[p["b"]]["name"], p["key"], "") for p in d["pairs"].values()]
-    return rows
+
+    def two(p, turned=False, stamp=False):
+        shape = d["fields"][p["field"]]["shape"]
+        labels = ("등록 이름", "제조업소") if d["families"][p["key"]]["number"] else ("제품", "화장품제조업자")
+        one = lambda s: back(shape, s, p["reg_" + s]["reg_name"], p["reg_" + s]["maker"], labels) if turned else front(shape, s, *pages.brand_of(p, s))
+        return f'<div class="two"><span>{one("a")}</span><span>{one("b")}</span></div>{f"<div class=stamp>{seal()}</div>" if stamp else ""}'
+    shot = lambda name: f'<img class="shot" src="{uri(ROOT / "static/photos" / name, "image/webp")}">'
+    icon = lambda name: f'<div class="big">{ic(name)}</div>'
+    pairs = list(d["pairs"].values())
+    first = next(p for p in pairs if (p["a"], p["b"]) == ("yondu", "haetong"))
+    of = lambda fid: next((p for p in pairs if p["field"] == fid), None)
+    real = next(r for r in d["real"] if r["crop"] == "label-matseon-hwangtae.webp")
+    label = f'<div class="ph"><img src="{uri(ROOT / "static/photos" / real["crop"], "image/webp")}">{ring(real["box"])}</div>'
+    tags = "".join(f'<div class="tag"><p class="nm">{dot(s)}{e(n)}</p><p class="won">{won}<small>원/알</small></p></div>' for s, n, won in (("a", "샘표 연두", "279"), ("b", "해통령", "534")))
+    assert "279원" in first["hook"] and "534원" in first["hook"]  # 화면의 한 문장과 같은 값만 쓴다
+    yield "home.png", text("AI가 따로 권한 둘,<br>사기 전에 맞대 보세요", "", f'<div class="tags">{tags}</div><p class="p">{e(first["quote_a"]["ai"])}가 한 답에 적은 값, 측정 주 {first["quote_a"]["week"]}</p>'), two(first, stamp=True), ""
+    yield "check.png", text("손에 든 둘을<br>맞대 보세요", "뒷면 번호 앞 11자리", digits(first["key"])), two(first, turned=True, stamp=True), ""
+    yield "note.png", text("형제 수첩", "맞대 본 쌍과 그때 값을 적어 두면, 다음 장날 올랐는지 나옵니다."), icon("note"), ""
+    yield "where.png", text("번호는<br>뒷면에 있습니다", "작은 글씨 표의 ‘품목보고번호’ 줄"), label, "photo"
+    yield "market.png", text("마트에서 직접<br>뒤집어 봤습니다", "국물 제품의 앞면과 뒷면"), shot("yondu-hanu.webp"), ""
+    yield "found.png", text("AI 답과 뒷면 번호를<br>맞대어 찾은 것"), two(first, stamp=True), ""
+    yield "week.png", text("주마다<br>달라진 형제", "새 답이 나올 때마다 다시 셉니다."), icon("calendar"), ""
+    yield "about.png", text("자료와 방법,<br>그리고 모르는 것"), label, "photo"
+    yield "404.png", text("이 주소로 등록된<br>쪽이 없습니다"), f'<div class="two"><span>{back("coin", "b", "아직 모름", "아직 모름")}</span></div>', ""
+    for k, fam in d["families"].items():
+        kind = "번호 앞 11자리" if fam["number"] else "화장품제조업자"
+        yield f"family/{k}.png", text(f"{'번호' if fam['number'] else '제조업자'}가 같은 집", e(fam["maker"])), f'<div class="plate"><small>{kind}</small><b>{e(k)}</b></div>', ""
+    for f in d["fields"].values():
+        p = of(f["id"])
+        if p:
+            yield f"f/{f['slug']}.png", text(f"{e(f['name'])}<br>가족관계", "만든 곳이 같은 제품끼리"), shot("yondu-sagol.webp") if f["id"] == "coin" else two(p), ""
+        else:
+            yield f"f/{f['slug']}.png", text(e(f["name"]), "AI가 같은 수원지 이야기를 꺼냈습니다."), icon("bottle"), ""
+    for q in d["questions"].values():
+        p = of(q["field"])
+        yield f"q/{q['slug']}.png", text(f"“{e(q['text'])}”", "AI가 꺼낸 제품과 만든 곳"), two(p) if p else icon("bottle"), ""
+    for p in pairs:
+        a, b = (e(m[p[x]]["name"]) for x in "ab")
+        yield f"pair/{p['slug']}.png", text(f"{a},<br>{b}", "번호 앞 11자리가 같습니다." if len(p["key"]) == 11 and p["key"].isdigit() else f"제조업자가 모두 {e(p['maker'])}", digits(p["key"]) if p["key"].isdigit() else ""), two(p, stamp=True), ""
 
 
-def draw_home(path, Image, ImageDraw, font):
-    """첫 쌍의 인용 두 줄과 값, 누가 언제 적은 값인지, 맞물린 번호와 봉지의 대사."""
-    p = next(x for x in load()["pairs"].values() if (x["a"], x["b"]) == ("yondu", "haetong"))
-    im = Image.new("RGB", (1200, 630), DESK)
-    d = ImageDraw.Draw(im)
-    d.rectangle([40, 40, 1160, 590], fill=PAPER, outline=INK, width=4)
-    d.text((76, 62), "  ".join(NAME.replace(" ", "")), font=font(34), fill=SEAL)
-    q = p["quote_a"]
-    d.text((1124, 82), f"{q['ai']}가 한 답에 적은 값, 측정 주 {q['week']}", font=font(26, False), fill=INK, anchor="rm")
-    for i, (words, cost, bg, fg) in enumerate((("맛 균형 최고", "279원", A, PAPER), ("프리미엄이지만 비싼 편", "534원", B, INK))):
-        x = 76 + i * 532
-        assert words in p["hook"] and cost in p["hook"]  # 화면의 한 문장과 같은 말만 쓴다
-        d.rectangle([x, 122, x + 516, 312], fill=bg)
-        d.text((x + 26, 166), f"“{words}”", font=font(38), fill=fg, anchor="lm")
-        d.text((x + 26, 252), cost, font=font(82), fill=fg, anchor="lm")
-    w = 95
-    for i, c in enumerate(p["key"]):
-        x = 80 + i * w
-        d.rectangle([x, 338, x + w - 8, 438], outline=SEAL, width=5)
-        d.text((x + (w - 8) / 2, 388), c, font=font(56), fill=INK, anchor="mm")
-    d.text((76, 482), "번호 앞 11자리는 똑같네.", font=font(44), fill=INK, anchor="lm")
-    d.text((640, 482), "…형?", font=font(60), fill=SEAL, anchor="lm")
-    d.text((76, 552), "출처: GenRank.com · 식품안전나라. 같은 곳에서 만들었다고 같은 제품은 아닙니다.", font=font(26, False), fill=INK, anchor="lm")
-    im.quantize(64).save(path, optimize=True)
-
-
-def draw(path, one, two, key, shot, Image, ImageDraw, font):
-    im = Image.new("RGB", (1200, 630), DESK)
-    d = ImageDraw.Draw(im)
-    d.rectangle([40, 40, 1160, 590], fill=PAPER, outline=INK, width=4)
-    d.rectangle([52, 52, 1148, 578], outline=INK, width=1)
-    room = 660 if shot else 1000
-    if shot:
-        p = Image.open(PHOTOS / shot).convert("RGBA")
-        p.thumbnail((340, 460))
-        im.paste(p, (1130 - p.width, 80), p)
-    d.text((84, 76), "  ".join(NAME.replace(" ", "")), font=font(34), fill=SEAL)
-    for i, (t, bg, fg) in enumerate(((one, A, PAPER), (two, B, INK))):
-        size = 74
-        while d.textlength(t, font=font(size)) > room - 48:
-            size -= 2
-        y = 150 + i * 128
-        d.rectangle([84, y, 84 + d.textlength(t, font=font(size)) + 48, y + 112], fill=bg)
-        d.text((108, y + 56), t, font=font(size), fill=fg, anchor="lm")
-    if key:
-        w = 60 if shot else 74
-        for i, c in enumerate(key):
-            x = 84 + i * w
-            d.rectangle([x, 444, x + w - 8, 530], outline=SEAL, width=5)
-            d.text((x + (w - 8) / 2, 487), c, font=font(44), fill=INK, anchor="mm")
-    else:
-        d.text((84, 470), "출처: GenRank.com · 식품안전나라", font=font(32, False), fill=INK)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    im.quantize(128 if shot else 48).save(path, optimize=True)
+def draw(todo):
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    css = (SRC / "style.css").read_text(encoding="utf-8").replace("url(title.woff2)", f'url({uri(ROOT / "static/fonts/title.woff2", "font/woff2")})')
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        pg = b.new_page(viewport={"width": 1200, "height": 630}, reduced_motion="reduce")
+        for name, left, right, cls in todo:
+            pg.set_content(f'<!doctype html><html lang="ko"><style>{css}{LOOK}</style><body><div class="og"><div class="l"><div class="wm">{wordmark()}</div><div class="t">{left}</div><p class="f">출처: GenRank.com, 식품안전나라</p></div><div class="r {cls}">{right}</div></div>')
+            pg.evaluate("Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())])")
+            tall = pg.evaluate("(() => { const l = document.querySelector('.l'); return Math.max(l.scrollHeight - 630, l.scrollWidth - 650); })()")
+            if tall > 0:
+                print(f"공유 그림 {name}: 글이 {tall}px 넘침")
+            path = STORE / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            Image.open(io.BytesIO(pg.screenshot())).convert("RGB").quantize(160).save(path, optimize=True)
+        b.close()
 
 
 def og_images():
-    """보관해 둔 그림을 복사하고 없는 것만 새로 그린다. 글꼴이 없는 곳(리눅스)에서는 home.png로 대신한다."""
-    todo = [r for r in wanted() if not (STORE / r[0]).exists()]
+    """보관해 둔 그림을 복사하고 없는 것만 새로 그린다. 그릴 도구가 없는 곳(매주 도는 작업)에서는 home.png로 대신한다."""
+    todo = [r for r in scenes() if not (STORE / r[0]).exists()]
     if todo:
         try:
-            from functools import cache
-
-            from PIL import Image, ImageDraw, ImageFont
-
-            @cache
-            def font(size, bold=True):
-                return ImageFont.truetype("C:/Windows/Fonts/malgunbd.ttf" if bold else "C:/Windows/Fonts/malgun.ttf", size)
-            font(10)
-            for name, *rest in todo:
-                (draw_home(STORE / name, Image, ImageDraw, font) if name == "home.png" else draw(STORE / name, *rest, Image, ImageDraw, font))
+            draw(todo)
             print(f"공유 그림 {len(todo)}개를 새로 그림")
-        except (ImportError, OSError) as err:
+        except Exception as err:  # 도구가 없거나 브라우저가 안 뜬다
             print(f"새 공유 그림 {len(todo)}개를 그리지 못해 home.png로 대신함: {err}")
             for name, *_ in todo:
                 (OUT / "og" / name).parent.mkdir(parents=True, exist_ok=True)

@@ -1,62 +1,94 @@
 """photos_raw/(직접 찍은 원본, 저장소에 올리지 않음)에서 쓸 곳만 잘라 static/photos/에 작은 WebP로 둔다.
 
-앞면은 포장 윤곽만 따서 매대, 손, 가격표를 지운다. 뒷면은 번호 줄, 제조업소 줄, 소비기한 줄만 자른다. 사람 이름이 적힌 줄은 넣지 않는다.
-사진을 새로 넣을 때만 쓴다(Pillow 필요). 사이트를 만들 때는 static/photos/에 있는 것을 그대로 쓴다.
+앞면은 포장 윤곽만 따서 매대, 손, 가격표를 지운다. 손에 가렸거나 비닐이 우그러진 네 장은 윤곽 대신 앞면의 가운데를 반듯한 네모로 편다.
+뒷면은 번호가 있는 표, 제조업소 줄만 자르고 그늘을 걷어 바탕 밝기를 고르게 맞춘다. 사람 이름이 적힌 줄은 넣지 않는다.
+yondu-hanu, yondu-sagol의 앞면은 가장자리를 한 번 더 맞춘 파일이라 여기서 다시 만들지 않는다.
+date-yondu는 소비기한 바로 아래 줄에 찍힌 사람 이름을 빈 바탕으로 덮은 파일이다. 그 밖에는 글자나 그림을 덧그린 곳이 없다.
+사진을 새로 넣을 때만 쓴다(Pillow, OpenCV 필요). 사이트를 만들 때는 static/photos/에 있는 것을 그대로 쓴다.
 """
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW, OUT = ROOT / "photos_raw", ROOT / "static" / "photos"
-# 앞면 윤곽: 회전하기 전 사진을 가로 1000으로 줄였을 때의 점
+# 앞면: 원본, 바로 세우는 각도, 똑바로 세운 사진을 가로 1000으로 줄였을 때의 윤곽 점(점 사이는 매끈한 곡선으로 잇는다)
 FRONT = {
-    "yondu-hanu": ("sempio_yeonduring_hanu_front.jpg", [(190, 92), (400, 74), (600, 57), (800, 37), (866, 30), (884, 44), (913, 120), (938, 200), (957, 290), (968, 380), (968, 440), (956, 530), (942, 600), (940, 620), (900, 625), (790, 628), (700, 628), (600, 637), (480, 658), (350, 686), (240, 708), (168, 722), (120, 719), (106, 705), (92, 560), (83, 430), (76, 340), (55, 318), (32, 240), (22, 160), (27, 90), (47, 52), (80, 39), (120, 47), (155, 77), (178, 99)]),
-    "yondu-sagol": ("sempio_yeonduring_sagol_front.jpg", [(200, 87), (500, 93), (700, 98), (853, 94), (876, 107), (901, 200), (935, 320), (953, 410), (936, 500), (887, 600), (880, 622), (850, 634), (700, 648), (560, 671), (400, 691), (250, 714), (152, 723), (114, 718), (89, 698), (64, 560), (49, 440), (41, 380), (22, 366), (11, 300), (8, 200), (11, 100), (18, 52), (40, 32), (80, 38), (130, 58), (170, 90)]),
-    "matseon-hwangtae": ("chungjungone_hanal_hwangtae_front.jpg", [(41, 78), (52, 73), (100, 71), (290, 51), (500, 28), (700, 11), (838, 4), (871, 13), (886, 41), (911, 53), (936, 112), (960, 240), (980, 400), (980, 478), (960, 520), (950, 598), (928, 611), (800, 636), (670, 650), (600, 648), (540, 664), (345, 698), (200, 718), (112, 731), (93, 726), (86, 700), (74, 560), (59, 350), (49, 200)]),
-    "matseon-teabag": ("chungjungone_teabag_myeolchi_front.jpg", [(11, 63), (100, 48), (280, 41), (500, 40), (700, 33), (852, 30), (862, 52), (863, 82), (912, 84), (926, 107), (941, 200), (961, 350), (981, 500), (985, 588), (961, 622), (941, 686), (850, 696), (690, 718), (590, 716), (500, 742), (360, 748), (79, 748), (74, 700), (64, 500), (39, 300), (19, 150)]),
-    "baekseol-bajirak": ("beksul_1bunring_bajirak_front.jpg", [(72, 60), (90, 46), (200, 36), (330, 32), (400, 40), (470, 44), (560, 30), (700, 8), (830, 2), (890, 4), (912, 60), (930, 180), (924, 280), (934, 420), (955, 560), (968, 660), (962, 706), (940, 716), (800, 714), (600, 700), (560, 684), (500, 668), (440, 662), (408, 672), (404, 718), (300, 728), (160, 737), (130, 726), (116, 680), (100, 480), (80, 260)]),
-    "baekseol-sagol": ("beksul_1bunring_sagol_front.jpg", [(40, 100), (52, 84), (100, 70), (300, 45), (500, 25), (700, 5), (838, 0), (856, 20), (872, 90), (887, 150), (872, 220), (868, 300), (888, 440), (898, 560), (896, 660), (880, 690), (740, 692), (738, 660), (700, 612), (680, 610), (668, 640), (648, 690), (500, 694), (300, 704), (150, 714), (118, 706), (102, 670), (86, 520), (62, 300)]),
-    "baekseol-yachae": ("beksul_1bunring_yachae_front.jpg", [(45, 83), (53, 71), (80, 65), (200, 48), (400, 33), (600, 25), (760, 18), (817, 25), (831, 52), (880, 132), (890, 250), (900, 400), (913, 500), (900, 550), (881, 600), (876, 636), (858, 644), (700, 664), (600, 676), (470, 684), (300, 694), (200, 702), (152, 696), (129, 678), (116, 600), (89, 440), (64, 250)]),
+    "baekseol-yachae": ("beksul_1bunring_yachae_front.jpg", -6, [(66, 250), (80, 200), (94, 174), (124, 162), (300, 140), (500, 110), (700, 88), (884, 66), (904, 88), (921, 115), (941, 200), (954, 350), (962, 500), (968, 700), (970, 850), (970, 1000), (968, 1088), (956, 1104), (912, 1112), (876, 1127), (832, 1161), (800, 1176), (640, 1181), (450, 1201), (312, 1215), (285, 1208), (230, 1186), (152, 1163), (136, 1138), (124, 1060), (112, 960), (104, 870), (92, 700), (82, 560), (70, 400)])
 }
-# 뒷면: 똑바로 세운 사진에서 잘라 낼 네모(왼쪽, 위, 오른쪽, 아래)와 기울기 보정 각도
+# 앞면의 가운데: 원본과, 가로 1000으로 줄였을 때의 네 꼭짓점(왼쪽 위부터 시계 방향)
+FLAT = {
+    "baekseol-bajirak": ("beksul_1bunring_bajirak_front.jpg", [(100, 195), (899, 141), (907, 1017), (124, 1071)]),
+    "baekseol-sagol": ("beksul_1bunring_sagol_front.jpg", [(88, 176), (866, 111), (914, 823), (116, 885)]),
+    "matseon-hwangtae": ("chungjungone_hanal_hwangtae_front.jpg", [(78, 171), (877, 109), (932, 932), (174, 994)]),
+    "matseon-teabag": ("chungjungone_teabag_myeolchi_front.jpg", [(39, 155), (908, 85), (929, 1033), (109, 1087)]),
+}
+# 뒷면 표: 똑바로 세운 사진에서 잘라 낼 네모(왼쪽, 위, 오른쪽, 아래)와 기울기 보정 각도. 끝의 수는 그늘이 가파른 사진에서 바탕을 재는 칸의 크기
 BACK = {
-    "no-yondu-hanu": ("sempio_yeonduring_hanu_back.jpg", (530, 95, 1800, 215), 1.8),
-    "maker-yondu-hanu": ("sempio_yeonduring_hanu_back.jpg", (190, 465, 1460, 745), 2.6),
-    "date-yondu-hanu": ("sempio_yeonduring_hanu_back.jpg", (760, 1715, 1420, 1930), -1.6),
-    "no-yondu-sagol": ("sempio_yeonduring_sagol_back.jpg", (170, 778, 1200, 856), 0.4),
-    "no-matseon-hwangtae": ("chungjungone_hanal_hwangtae_back.jpg", (330, 1000, 1000, 1090), 0),
-    "maker-matseon-hwangtae": ("chungjungone_hanal_hwangtae_back.jpg", (330, 1390, 1512, 1590), 0),
-    "no-matseon-teabag": ("chungjungone_teabag_myeolchi_back.jpg", (250, 1090, 1040, 1190), 0),
-    "no-baekseol-yachae": ("beksul_1bunring_yachae_back.jpg", (120, 1050, 960, 1140), 0),
-    "no-baekseol-bajirak": ("beksul_1bunring_bajirak_back.jpg", (130, 1110, 1140, 1220), 0),
-    "no-baekseol-sagol": ("beksul_1bunring_sagol_back.jpg", (160, 1040, 1160, 1150), 0),
+    "label-yondu-hanu": ("sempio_yeonduring_hanu_back.jpg", (180, 60, 1830, 760), 2.4),
+    "label-yondu-sagol": ("sempio_yeonduring_sagol_back.jpg", (160, 720, 1220, 1100), 0),
+    "label-matseon-hwangtae": ("chungjungone_hanal_hwangtae_back.jpg", (330, 960, 1000, 1230), 0),
+    "label-matseon-teabag": ("chungjungone_teabag_myeolchi_back.jpg", (250, 990, 1150, 1330), 0),
+    "label-baekseol-bajirak": ("beksul_1bunring_bajirak_back.jpg", (110, 1020, 1120, 1400), 0, 41),
+    "label-baekseol-sagol": ("beksul_1bunring_sagol_back.jpg", (150, 950, 1160, 1236), 0, 41),
+    "label-baekseol-yachae": ("beksul_1bunring_yachae_back.jpg", (110, 960, 1010, 1300), 0, 37),
+    "table-matseon-hwangtae": ("chungjungone_hanal_hwangtae_back.jpg", (330, 960, 1500, 1600), 0),
+    "zoom-f1": ("sempio_yeonduring_hanu_back.jpg", (556, 86, 1300, 226), 2.4),
+    "zoom-f2": ("sempio_yeonduring_hanu_back.jpg", (1300, 70, 1812, 190), 1.2),
+    "maker-yondu": ("sempio_yeonduring_hanu_back.jpg", (190, 465, 1460, 745), 2.6),
 }
 
 
-def front(src, pts):
-    im = Image.open(RAW / src)
-    turn = {6: Image.Transpose.ROTATE_270, 8: Image.Transpose.ROTATE_90, 3: Image.Transpose.ROTATE_180}.get(im.getexif().get(274))
-    im = im.convert("RGB")
+def smooth(points, steps=8):
+    """점을 지나는 매끈한 곡선(캣멀롬)."""
+    n, out = len(points), []
+    for i in range(n):
+        a, b, c, d = (points[(i + j - 1) % n] for j in range(4))
+        for t in (s / steps for s in range(steps)):
+            out.append(tuple(.5 * (2 * b[z] + (c[z] - a[z]) * t + (2 * a[z] - 5 * b[z] + 4 * c[z] - d[z]) * t * t + (3 * b[z] - a[z] - 3 * c[z] + d[z]) * t ** 3) for z in (0, 1)))
+    return out
+
+
+def front(src, angle, points):
+    im = ImageOps.exif_transpose(Image.open(RAW / src)).convert("RGB")
     k = im.width / 1000
     mask = Image.new("L", im.size, 0)
-    ImageDraw.Draw(mask).polygon([(x * k, y * k) for x, y in pts], fill=255)
-    im.putalpha(mask.filter(ImageFilter.GaussianBlur(2)))
-    im = im.crop(mask.getbbox())
-    im = im.transpose(turn) if turn else im
-    im.thumbnail((640, 800))
+    ImageDraw.Draw(mask).polygon([(x * k, y * k) for x, y in smooth(points)], fill=255)
+    im = ImageEnhance.Brightness(im).enhance(1.12)  # 형광등 아래 회색 기운을 걷는다. 색은 그대로
+    im.putalpha(mask.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(2)))
+    im = im.rotate(angle, expand=True, resample=Image.Resampling.BICUBIC)
+    im = im.crop(im.getchannel("A").getbbox())
+    im.thumbnail((760, 960))
     return im
 
 
-def back(src, box, angle):
+def flat(src, corners):
+    im = ImageOps.exif_transpose(Image.open(RAW / src)).convert("RGB")
+    c = np.float32(corners) * im.width / 1000
+    w, h = np.linalg.norm(c[1] - c[0]), np.linalg.norm(c[3] - c[0])
+    w, h = 760, round(760 * h / w)
+    out = cv2.warpPerspective(np.array(im), cv2.getPerspectiveTransform(c, np.float32([(0, 0), (w, 0), (w, h), (0, h)])), (w, h), flags=cv2.INTER_AREA)
+    return ImageEnhance.Brightness(Image.fromarray(out)).enhance(1.12)
+
+
+def even(im, k=0):
+    """그늘을 걷는다. 자리마다 가장 밝은 바탕을 재어 그만큼 나눈다. 글자는 바탕과의 비율 그대로 남는다."""
+    a = np.array(im).astype(np.float32)
+    k = k or max(31, im.width // 9 | 1)
+    paper = np.dstack([cv2.GaussianBlur(cv2.dilate(cv2.medianBlur(a[..., i].astype(np.uint8), 5), np.ones((k, k), np.uint8)), (0, 0), k / 2.2).astype(np.float32) for i in range(3)])
+    return Image.fromarray(np.clip(a * np.minimum(238 / np.maximum(paper, 1), 2.6), 0, 255).astype(np.uint8))
+
+
+def back(src, box, angle, k=0):
     im = ImageOps.exif_transpose(Image.open(RAW / src)).convert("RGB")
     if angle:
-        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-        im = im.rotate(-angle, center=(cx, cy), resample=Image.Resampling.BICUBIC)
+        im = im.rotate(-angle, center=((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), resample=Image.Resampling.BICUBIC)
     im = im.crop(box)
-    im.thumbnail((900, 900))
-    return im
+    im.thumbnail((1200, 1200))
+    return even(im, k)
 
 
 def main():
@@ -64,10 +96,12 @@ def main():
         print("photos_raw/가 없습니다. 이미 잘라 둔 static/photos/를 그대로 쓰면 됩니다.", file=sys.stderr)
         return 1
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, (src, pts) in FRONT.items():
-        front(src, pts).save(OUT / f"{name}.webp", quality=82, method=6)
-    for name, (src, box, angle) in BACK.items():
-        back(src, box, angle).save(OUT / f"{name}.webp", quality=80, method=6)
+    for name, how in FRONT.items():
+        front(*how).save(OUT / f"{name}.webp", quality=84, method=6)
+    for name, how in FLAT.items():
+        flat(*how).save(OUT / f"{name}.webp", quality=84, method=6)
+    for name, how in BACK.items():
+        back(*how).save(OUT / f"{name}.webp", quality=82, method=6)
     for f in sorted(OUT.glob("*.webp")):
         print(f.name, Image.open(f).size, f"{f.stat().st_size // 1024}KB")
     return 0

@@ -15,7 +15,9 @@ from urllib.parse import quote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import htfs  # noqa: E402
 import site_pages as pages  # noqa: E402
+from site_art import wordmark  # noqa: E402
 from site_core import BASE, OUT, ROOT, SITE_URL, SRC, load  # noqa: E402
+from site_feed import calendar, feed  # noqa: E402
 from site_og import og_images  # noqa: E402
 
 PRIVATE = ["note/"]  # 이 기기에 적은 것을 보는 화면이라 sitemap에 넣지 않는다
@@ -28,8 +30,11 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "assets").mkdir(parents=True)
-    for f in ("style.css", "app.js", "icon.svg", "paper.svg"):
+    for f in ("style.css", "app.js", "icon.svg"):
         shutil.copy(SRC / f, OUT / "assets" / f)
+    for f in ("title.woff2", "OFL.txt"):
+        shutil.copy(ROOT / "static" / "fonts" / f, OUT / "assets" / f)
+    (OUT / "assets" / "wordmark.svg").write_text(wordmark(), encoding="utf-8", newline="\n")
     regs = {"makers": {}, "items": {}}  # 받은 건강기능식품 등록 제품. 맞대기 화면이 번호로 제품 이름을 찾는다
     for p in htfs.read("products.json", {"products": []})["products"]:
         regs["makers"][p["no"]] = p["maker"]
@@ -37,7 +42,7 @@ def main():
     (OUT / "assets" / "regs.json").write_text(json.dumps(regs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     shutil.copytree(ROOT / "static" / "photos", OUT / "photos")
     og_images()
-    for make in (pages.build_index, pages.build_check, pages.build_note, pages.build_where, pages.build_market, pages.build_found, pages.build_about, pages.build_404, pages.build_offline):
+    for make in (pages.build_index, pages.build_check, pages.build_note, pages.build_where, pages.build_market, pages.build_found, pages.build_week, pages.build_about, pages.build_404, pages.build_offline, feed, calendar):
         make()
     for f in d["fields"].values():
         pages.build_field(f)
@@ -47,7 +52,7 @@ def main():
         pages.build_question(q)
     for fam in d["families"].values():
         pages.build_family(fam)
-    paths = ["", "check/", "where/", "market/", "found/", "about/"] + [f"f/{f['slug']}/" for f in d["fields"].values()] + [f"pair/{s}/" for s in d["pairs"]] + [f"q/{q}/" for q in d["questions"]] + [f"family/{k}/" for k in d["families"]]
+    paths = ["", "check/", "where/", "market/", "found/", "week/", "about/"] + [f"f/{f['slug']}/" for f in d["fields"].values()] + [f"pair/{s}/" for s in d["pairs"]] + [f"q/{q}/" for q in d["questions"]] + [f"family/{k}/" for k in d["families"]]
     shots = sorted({p for x in ("index.html", "check/index.html", "note/index.html", "where/index.html") for p in re.findall(r'src="[^"]*(/photos/[^"]+)"', (OUT / x).read_text(encoding="utf-8"))})  # 오프라인에서도 보일 사진
     stamp = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(OUT.rglob("*")) if p.is_file())).hexdigest()[:10]  # 내용이 바뀌면 보관함도 새로 만든다
     sw = (SRC / "sw.js").read_text(encoding="utf-8")

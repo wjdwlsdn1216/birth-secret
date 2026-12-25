@@ -1,6 +1,6 @@
 // 매장 지하처럼 전파가 약한 곳에서도 맞대기가 열리게 한다. 새 것을 먼저 받되, 2.5초 안에 답이 없거나 끊겨 있으면 보관본을 쓴다. 보관본도 없으면 10초 뒤에 안내 쪽을 준다.
 const BASE = "__BASE__", KEEP = "kin-__BUILD__", WAIT = 2500, GIVE_UP = 10000;
-const CORE = ["/", "/check/", "/note/", "/where/", "/offline.html", "/assets/style.css", "/assets/app.js", "/assets/regs.json", "/assets/paper.svg", "/assets/icon.svg", "__PHOTOS__"].map((p) => BASE + p);
+const CORE = ["/", "/check/", "/note/", "/where/", "/offline.html", "/assets/style.css", "/assets/app.js", "/assets/regs.json", "/assets/title.woff2", "/assets/wordmark.svg", "/assets/icon.svg", "__PHOTOS__"].map((p) => BASE + p);
 self.addEventListener("install", (e) => e.waitUntil(caches.open(KEEP).then((c) => c.addAll(CORE.map((p) => new Request(p, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("kin-") && k !== KEEP).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 

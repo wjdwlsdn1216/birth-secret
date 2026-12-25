@@ -1,8 +1,10 @@
 """쪽을 휴대폰 폭으로 찍고 옆으로 넘치는 곳을 찾는다. Playwright 필요(개발할 때만).
 
-python scripts/capture.py          모든 쪽을 320·360·375·390·412·768·1280 폭으로 열어 넘침, 잘린 글, 작은 단추, 콘솔 오류를 센다
+python scripts/capture.py          모든 쪽을 여덟 폭(320~1440)에서 글자 100%와 200%로 열어 넘침, 잘린 글, 겹친 글, 낮은 단추와 링크, 누르는 자리끼리의 겹침, 콘솔 오류를 센다
 python scripts/capture.py 폴더     위에 더해 390 폭 화면을 폴더에 찍는다
+python scripts/capture.py --sizes  첫 화면에서 폭마다 달라지는 크기만 재어 data/screen_sizes.json에 적는다(docs/개발.md의 표)
 """
+import json
 import sys
 import threading
 from pathlib import Path
@@ -13,47 +15,86 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from serve import SITE, serve  # noqa: E402
 
-WIDTHS = (320, 360, 375, 390, 412, 768, 1280)
+WIDTHS = (320, 360, 390, 412, 768, 1024, 1280, 1440)
+BIG = ["--blink-settings=defaultFontSize=32"]  # 브라우저 설정에서 글자를 두 배로 키운 사람
 PROBE = """() => {
+  const tall = (n) => { const q = [...n.getClientRects()]; return Math.max(...q.map(x => x.bottom)) - Math.min(...q.map(x => x.top)); }; // 글 속 링크는 줄마다 네모가 따로라 합쳐서 잰다
   const bad = [], w = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > w) bad.push('쪽 넘침 ' + document.documentElement.scrollWidth);
   for (const n of document.querySelectorAll('main *, header *, footer *')) {
-    if (n.closest('svg, .scroll, .sr, .skip') || !n.checkVisibility()) continue;
+    if (n.closest('svg, .scroll, .sr, .skip') || !n.checkVisibility({ visibilityProperty: true })) continue;
     const r = n.getBoundingClientRect();
     if (r.width && !n.closest('.turn') && (r.right > w + 1 || r.left < -1)) bad.push('밖으로 나감 ' + n.tagName + '.' + n.className);
     if (n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX === 'hidden' && n.clientWidth) bad.push('잘림 ' + n.tagName + '.' + n.className);
-    if (n.matches('button, .btn, input:not([type=radio]), .units label, nav a, .chips a') && r.height < 44) bad.push('작은 단추 ' + n.textContent.slice(0, 12) + ' ' + Math.round(r.height));
-    if (n.childElementCount === 0 && n.textContent.trim() && parseFloat(getComputedStyle(n).fontSize) < 12.5) bad.push('작은 글자 ' + n.textContent.slice(0, 12));
+    if (n.matches('button, .btn, input:not([type=radio]), .units label, nav a, .chips a, summary, a') && tall(n) < 47.5) bad.push('작은 단추 ' + n.textContent.slice(0, 12) + ' ' + Math.round(tall(n)));
+    if (n.childElementCount === 0 && n.textContent.trim() && parseFloat(getComputedStyle(n).fontSize) < 13) bad.push('작은 글자 ' + n.textContent.slice(0, 12));
   }
   for (const i of document.images) if (i.complete && !i.naturalWidth) bad.push('그림 없음 ' + i.src);
+  // 누르는 자리끼리 겹치는 곳: 겹치면 엉뚱한 것이 눌린다
+  const taps = [...document.querySelectorAll('main a, main button, main summary, main input:not([type=radio]), footer a')].filter(n => !n.closest('.shelf, .weekbar, .drop, #again') && n.checkVisibility({ visibilityProperty: true })).map(n => [n, [...n.getClientRects()]]);
+  for (let i = 0; i < taps.length; i++) for (let k = i + 1; k < Math.min(taps.length, i + 12); k++) {
+    const [a, p] = taps[i], [b, q] = taps[k];
+    if (p.some(r => q.some(s => Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 2))) bad.push('누르는 자리 겹침 ' + a.textContent.trim().slice(0, 16) + ' / ' + b.textContent.trim().slice(0, 16));
+  }
   // 글끼리 겹치는 곳: 글을 바로 담은 칸들의 자리를 둘씩 견준다
-  const t = [...document.querySelectorAll('main *')].filter(n => !n.closest('svg, .packs, .act, .sr, .scroll') && n.checkVisibility() && [...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()) && getComputedStyle(n).display !== 'inline')
-    .map(n => [n, n.getBoundingClientRect()]);
+  const t = [...document.querySelectorAll('main *')].filter(n => !n.closest('svg, .packs, .act, .sr, .scroll') && n.checkVisibility({ visibilityProperty: true }) && [...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()) && getComputedStyle(n).display !== 'inline')
+    .map(n => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return [n, { left: r.left, right: r.right, top: r.top + parseFloat(s.paddingTop), bottom: r.bottom - parseFloat(s.paddingBottom) }]; }); // 링크의 누르는 여백은 빼고 글자리만
   for (let i = 0; i < t.length; i++) for (let k = i + 1; k < t.length; k++) {
     const [a, r] = t[i], [b, q] = t[k];
     if (a.contains(b) || b.contains(a)) continue;
     if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) bad.push('겹침 ' + a.textContent.slice(0, 14) + ' / ' + b.textContent.slice(0, 14));
   }
-  const seen = [...document.querySelectorAll('main *, header *, footer *')].filter(n => !n.closest('svg, .sr, .skip') && n.checkVisibility());
+  const seen = [...document.querySelectorAll('main *, header *, footer *')].filter(n => !n.closest('svg, .sr, .skip') && n.checkVisibility({ visibilityProperty: true }));
   const size = seen.filter(n => [...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim())).map(n => parseFloat(getComputedStyle(n).fontSize));
-  const tap = seen.filter(n => n.matches('button, .btn, nav a, .chips a, input:not([type=radio])')).map(n => n.getBoundingClientRect().height);
+  const tap = seen.filter(n => n.matches('button, .btn, a, summary, input:not([type=radio])')).map(tall);
   return { bad: [...new Set(bad)], font: Math.min(...size), tap: Math.min(...tap), over: document.documentElement.scrollWidth - w };
 }"""
 
 
+SIZES = """() => {
+  const box = (s) => document.querySelector(s).getBoundingClientRect(), px = (s) => Math.round(parseFloat(getComputedStyle(document.querySelector(s)).fontSize) * 10) / 10;
+  return { h1: px('.stage h1'), bag: document.querySelector('.pack.a .turn').offsetWidth, digit: Math.round(box('.digits .ra li').width), nav: Math.round(box('.top').height), side: parseFloat(getComputedStyle(document.querySelector('.top .wrap')).paddingLeft), seal: Math.round(document.querySelector('.packs .seal').clientWidth || parseFloat(getComputedStyle(document.querySelector('.packs .seal')).width)) };
+}"""
+NOTES = {320: "번호 11칸이 한 줄에 들어가는 가장 좁은 폭, 메뉴는 화면 아래", 360: "같은 배치에서 봉지와 번호가 커짐", 390: "한 화면에 제목, 두 봉지, 값 두 개, 단추가 다 들어옴", 412: "제목이 가장 커짐", 768: "단추가 글 길이만큼만 넓고 번호 위치 사진 옆에 글", 1024: "메뉴가 위로 가고, 왼쪽에 봉지와 번호, 오른쪽에 제목과 값", 1280: "같은 두 단에서 봉지가 가장 커짐", 1440: "글이 놓이는 폭은 그대로 두고 양옆을 비움"}
+
+
+def sizes():
+    """폭마다 첫 화면을 열어 실제 크기를 잰다. 배치를 바꾸면 다시 돌린다."""
+    srv = serve()
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    out = []
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        for w, note in NOTES.items():
+            pg = b.new_page(viewport={"width": w, "height": 844})
+            pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/")
+            first = pg.evaluate(SIZES)  # 제목과 봉지는 맞대기 전, 번호와 도장은 맞댄 뒤 크기
+            pg.locator(".meet").click()
+            pg.locator(".stage.met").wait_for()
+            out.append({"width": w, **pg.evaluate(SIZES), "h1": first["h1"], "bag": first["bag"], "note": note})
+            pg.close()
+        b.close()
+    srv.shutdown()
+    (SITE.parent / "data" / "screen_sizes.json").write_text(json.dumps({"about": "capture.py --sizes가 첫 화면에서 잰 값(px)", "rows": out}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(out)
+    return 0
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    if "--sizes" in sys.argv:
+        return sizes()
     shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     srv = serve()
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     root = f"http://127.0.0.1:{srv.server_address[1]}/"
     paths = sorted(p.relative_to(SITE).as_posix().removesuffix("index.html") for p in SITE.rglob("*.html"))
     wrong = seen = 0
-    print("| 폭 | 연 쪽 | 옆으로 넘침 | 가장 낮은 단추 | 가장 작은 글자 | 문제 있는 쪽 |\n|--:|--:|--:|--:|--:|--:|")
+    print("| 폭 | 연 쪽 | 옆으로 넘침 | 가장 낮은 누르는 곳 | 가장 작은 글자 | 문제 있는 쪽 |\n|--:|--:|--:|--:|--:|--:|")
     with sync_playwright() as pw:
-        b = pw.chromium.launch()
-        for w in WIDTHS:
-            c = b.new_context(viewport={"width": w, "height": 844}, device_scale_factor=2 if w == 390 else 1, service_workers="block")
+        browsers = [pw.chromium.launch(), pw.chromium.launch(args=BIG)]
+        for w, big in [(w, big) for big in (False, True) for w in WIDTHS]:
+            c = browsers[big].new_context(viewport={"width": w, "height": 844}, device_scale_factor=2 if w == 390 else 1, service_workers="block", reduced_motion="reduce")
             pg = c.new_page()
             logs, facts, before = [], [], wrong
 
@@ -69,6 +110,7 @@ def main():
                 if pg.locator(".meet").count():
                     pg.locator(".meet").first.click()
                     pg.locator(".stage.met").first.wait_for()
+                    pg.wait_for_timeout(60)  # 접힌 칸이 다 펴진 뒤에 잰다
                     bad += probe()
                 if pg.locator("details").count():  # 접힌 것도 모두 펼쳐서 다시 잰다
                     pg.evaluate("document.querySelectorAll('details').forEach(n => { n.open = true; })")
@@ -78,16 +120,17 @@ def main():
                 seen += 1
                 if bad:
                     wrong += 1
-                    print(w, p or "/", bad[:4])
-                if shots and w == 390:
+                    print(w, "200%" if big else "", p or "/", bad[:4])
+                if shots and w == 390 and not big:
                     shots.mkdir(parents=True, exist_ok=True)
                     pg.evaluate("Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => 0); }))")
                     pg.screenshot(path=shots / f"{(p.strip('/') or 'home').replace('/', '_')}.png", full_page=True)
-            print(f"| {w} | {len(paths)} | {max(x['over'] for x in facts)}px | {min(x['tap'] for x in facts):.0f}px | {min(x['font'] for x in facts):g}px | {wrong - before} |", flush=True)
+            print(f"| {w}{' 글자 200%' if big else ''} | {len(paths)} | {max(x['over'] for x in facts)}px | {min(x['tap'] for x in facts):.0f}px | {min(x['font'] for x in facts):g}px | {wrong - before} |", flush=True)
             c.close()
-        b.close()
+        for b in browsers:
+            b.close()
     srv.shutdown()
-    print(f"화면 {seen}개(쪽 {len(paths)} x 폭 {len(WIDTHS)}) 가운데 문제 있는 화면 {wrong}개")
+    print(f"화면 {seen}개(쪽 {len(paths)} x 폭 {len(WIDTHS)} x 글자 크기 2) 가운데 문제 있는 화면 {wrong}개")
     return 1 if wrong else 0
 
 

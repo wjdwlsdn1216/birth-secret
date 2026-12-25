@@ -234,6 +234,22 @@ class Site(unittest.TestCase):
         used = {m["gr"] for m in d["members"].values()} | {x["gr"] for f in d["families"].values() for x in f["members"]} | {t["slug"] for q in d["questions"].values() for t in q["top"]}
         self.assertEqual(used - real, set())
 
+    def test_every_genrank_number_has_a_link_beside_it(self):
+        link = '<a href="https://www.genrank.com/ko-kr/q/x">쪽</a>'
+        cell = '<span data-f="fields.coin.n">1</span>'
+        self.assertEqual(cs.check_links(self.page(f"<div data-gr>{cell}{link}</div>")), [])
+        self.assertTrue(cs.check_links(self.page(f"<div>{cell}{link}</div>")))  # 묶음이 아님
+        self.assertTrue(cs.check_links(self.page(f"<div data-gr>{link}<p data-gr>{cell}</p></div>")))  # 링크가 바깥 묶음에만 있음
+        self.assertTrue(cs.check_links(self.page('<div data-gr><blockquote>말</blockquote><a href="https://www.genrank.com/">첫 쪽</a></div>')))
+        self.assertEqual(cs.check_links(self.page('<span data-f="totals.real">1</span>')), [])  # 우리가 찍은 사진의 수
+
+    def test_common_looks_are_refused(self):
+        css = (ROOT / "src" / "style.css").read_text(encoding="utf-8")
+        self.assertEqual(cs.check_design(css), [])
+        for bad in ("a{background:linear-gradient(red,blue)}", "a{backdrop-filter:blur(4px)}", "a{border-left: 4px solid red}", "a{box-shadow: inset 5px 0 red}", "a{border-radius: 16px}", "a{color:#7c3aed}", "a{grid-template-columns: repeat(3, 1fr)}"):
+            self.assertEqual(len(cs.check_design(css + bad)), 1, bad)
+        self.assertTrue(cs.check_design(css.replace("--seal:#B8232F", "--seal:#B8232E")))  # 글로 적은 값과 달라짐
+
     def test_photo_belongs_to_pair(self):
         pg = self.page('<section data-pair="x"><div class="face front shot"><img src="/photos/a.webp" alt="a" width="1"></div></section>')
         self.assertEqual(pg.photos, [("x", "a.webp")])
@@ -250,6 +266,38 @@ class Site(unittest.TestCase):
         for f in files:
             w, h = core.webp_size(f)
             self.assertTrue(20 < w <= 1200 and 20 < h <= 1200, f.name)
+
+
+class Weeks(unittest.TestCase):
+    """주마다 달라진 것. 작은 자료로 세는 법을, 실제 자료로 따로 센 값을 본다."""
+    def small(self):
+        weeks = ["2026-01-04", "2026-01-11", "2026-01-18"]
+        rows = lambda *ws: {"field": "f", "rows": [{"week": w} for w in ws]}
+        fields = {"f": {"weeks": weeks, "by_week": {w: {"n": 3, "sib": 1} for w in weeks}}}
+        return bd.weekly(fields, {"가": rows(weeks[0], weeks[2]), "나": rows(weeks[0], weeks[1], weeks[1]), "다": rows(weeks[2])})
+
+    def test_kinds_of_change(self):
+        last, mid, first = self.small()
+        self.assertEqual((first["opened"], first["changed"]), (["가", "나"], 0))
+        self.assertEqual((mid["left"], mid["moves"]), (["가"], [{"slug": "나", "was": 1, "now": 2}]))
+        self.assertEqual((last["first"], last["again"], last["left"], last["changed"]), (["다"], ["가"], ["나"], 3))
+
+    def test_star_rests_a_week(self):
+        """지난주에 건 쌍은 다른 쌍이 있으면 쉬고, 편수가 같으면 덜 나온 쌍을 건다."""
+        self.assertEqual([w["star"] for w in self.small()], ["다", "나", "가"])
+
+    def test_real_weeks_match_another_count(self):
+        d = copy.deepcopy(core.load())
+        self.assertEqual(cs.check_weekly(d), [])
+        d["weekly"][0]["n_left"] += 1
+        self.assertTrue(cs.check_weekly(d))
+
+    def test_health_numbers_must_be_in_the_api_answer(self):
+        products = [{"no": "20040020008", "tail": "0001", "maker": "가회사"}]
+        m = lambda no, tail, maker: [{"name": "가", "regs": [{"no": no, "tail": tail, "maker": maker}]}]
+        self.assertEqual(bd.health_numbers(m("20040020008", "1", "가회사"), products), [])
+        self.assertTrue(bd.health_numbers(m("20040020008", "2", "가회사"), products))
+        self.assertTrue(bd.health_numbers(m("20040020008", "1", "나회사"), products))
 
 
 class Htfs(unittest.TestCase):
@@ -324,8 +372,20 @@ class Readme(unittest.TestCase):
         for f, n, name in refs:
             self.assertIn(name, (ROOT / f).read_text(encoding="utf-8").splitlines()[int(n) - 1], f"README의 {f}:{n}")
         css = (ROOT / "src" / "style.css").read_text(encoding="utf-8")
-        for line in re.search(r"```css\n(.*?)```", text, re.S)[1].splitlines():
-            self.assertIn(line, css)
+        from site_pages import LOOK
+        for name, _, wants in LOOK:  # 화면 모양마다 적은 줄에 그 값이 있는지
+            block = next(x for x in text.splitlines() if x.startswith(f"- **{name}:**"))
+            lines = [css.splitlines()[int(n) - 1] for n in re.findall(r"style\.css#L(\d+)", block)]
+            for want in wants:
+                self.assertTrue(any(want in x for x in lines), f"README의 {name}: {want}")
+
+
+    def test_first_part_says_what_and_how(self):
+        """앞 60줄만 읽어도 무엇인지, 돌리는 법, API 경로, 링크, 주소, 안 될 때의 문구를 알 수 있어야 한다."""
+        first = "\n".join((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:60])
+        at = [first.find(x) for x in ("279원과 534원", "## 찾은 것", "## 써 보는 순서", "python scripts/build_site.py", "GET /questions/{slug}/results", "GET /runs", "/ko-kr/q/{slug}", "/pair/샘표-연두-해통령/", "og:image", "아직 자료에 없는 번호입니다", "불러오지 못했습니다(응답 404)")]
+        self.assertNotIn(-1, at)
+        self.assertEqual(at, sorted(at))
 
 
 @unittest.skipUnless(bd.RESULTS.is_dir() and not os.environ.get("KIN_WEEKLY"), "AI 답 원문이 있는 컴퓨터에서만 돈다")
@@ -382,6 +442,17 @@ class Genrank(unittest.TestCase):
                 fg.get("/runs")
         self.assertNotIn("KEY123", str(c.exception))
         self.assertIn("language=ko", u.call_args[0][0].full_url)
+
+    def test_api_failure_keeps_last_week(self):
+        """GenRank API가 500을 주거나 깨진 답을 주면 실패로 끝나고, 사이트의 자료는 한 글자도 바뀌지 않는다."""
+        kept = ROOT / "data" / "siblings.json"
+        before = kept.read_bytes()
+        for answer in ({"side_effect": lambda *a, **k: (_ for _ in ()).throw(urllib.error.HTTPError("u", 500, "no", {}, io.BytesIO(b"")))}, {"side_effect": lambda *a, **k: io.BytesIO(b"{broken")}):
+            with self.subTest(), tempfile.TemporaryDirectory() as tmp, mock.patch.object(fg, "OUT", Path(tmp)), mock.patch.object(fg.time, "sleep"), mock.patch.dict(os.environ, {"GENRANK_API_KEY": "KEY123"}), mock.patch.object(fg.urllib.request, "urlopen", **answer), redirect_stderr(io.StringIO()) as err, redirect_stdout(io.StringIO()):
+                self.assertNotEqual(fg.main([]), 0)
+                self.assertNotIn("KEY123", err.getvalue())
+                self.assertEqual(list(Path(tmp).rglob("*.json")), [])
+        self.assertEqual(kept.read_bytes(), before)
 
 
 class Foods(unittest.TestCase):
