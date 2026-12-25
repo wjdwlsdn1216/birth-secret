@@ -1,6 +1,40 @@
 {
- "about": "손으로 적는 파일. 제품, 상표, 등록 업소, 번호 앞 11자리, 출처, 확인한 날과 수준. level: direct=식품안전나라 공개 조회 화면에서 확인, retail=판매 페이지의 상품고시에서 읽음, label=2026-12-24 마트에서 직접 찍은 실물 포장에서 읽음. 2차 자료뿐인 쌍은 pending에만 적고 세지 않는다.",
+ "about": "손으로 적는 파일. 제품, 상표, 등록 업소, 번호 앞 11자리, 출처, 확인한 날과 수준. level: direct=식품안전나라 공개 조회 화면에서 확인, retail=판매 페이지의 상품고시에서 읽음, label=2026-12-24 마트에서 직접 찍은 실물 포장에서 읽음. 컵커피와 단백질 음료는 2026-12-26에 조회했고 실물은 보지 않았다. 이 둘은 답마다 사람이 읽어 제품을 가린 data/judged.json으로 세고, exact는 그 뒤에 들어온 주의 추천 항목에서 제품을 가리는 규칙이다. behind가 참인 쌍은 목록 뒤에 둔다. aka는 이름 칸에서 함께 찾는 다른 표기이고, ml은 라벨이나 상품 정보에서 확인한 용량(뒤 번호: ml)이다. 확인하지 못한 용량은 적지 않는다. listing의 row는 그 화면에 적힌 칸 이름이다. 2차 자료뿐인 쌍은 pending에만 적고 세지 않는다.",
  "fields": [
+  {
+   "id": "coffee",
+   "slug": "컵커피",
+   "name": "컵커피",
+   "unit": "ml",
+   "rule": "number",
+   "shape": "cup",
+   "questions": [
+    "food-coffee-best-rtd-coffee"
+   ],
+   "label": "품목보고번호",
+   "where": "컵 옆면이나 바닥의 작은 글씨 표에서 ‘품목보고번호’ 또는 ‘품목제조보고번호’ 줄",
+   "since": "2026-10-25",
+   "by_product": false,
+   "judged": true,
+   "pack": "컵"
+  },
+  {
+   "id": "protein",
+   "slug": "단백질음료",
+   "name": "단백질 음료",
+   "unit": "ml",
+   "rule": "number",
+   "shape": "carton",
+   "questions": [
+    "health-sports-nutrition-best-protein-drink"
+   ],
+   "label": "품목보고번호",
+   "where": "팩 옆면의 작은 글씨 표에서 ‘품목보고번호’ 또는 ‘품목제조보고번호’ 줄",
+   "since": "2026-10-25",
+   "by_product": false,
+   "judged": true,
+   "pack": "팩"
+  },
   {
    "id": "coin",
    "slug": "코인육수",
@@ -90,7 +124,330 @@
  ],
  "members": [
   {
+   "id": "maxim",
+   "aka": ["티오피", "TOP", "탑", "맥심티오피", "maxim"],
+   "ml": {"160": 300},
+   "listing": {"name": "T.O.P", "what": "맥심 T.O.P 마일드 컵 300ml 라벨", "row": "제조원", "maker": "(주)서울에프엔비(강원도 횡성군)", "seller": "유통전문판매원이 동서식품, 판매원이 서울우유협동조합", "no": "20080395120-160", "source": "https://lottemartzetta.com/products/OS8801115381754/details", "checked": "2026-12-26", "note": "T.O.P는 2026년 8월 포장이 바뀌기 전 라벨을 확인했습니다."},
+   "field": "coffee",
+   "name": "맥심 T.O.P",
+   "brand": "맥심",
+   "entity": "T\\.?O\\.?P|티오피",
+   "exact": {
+    "20080395120": "너티 ?카라멜|볼드|마일드|트리플"
+   },
+   "exclude": "심플리|마스터즈|배럴",
+   "seller": "동서식품(주), 서울우유협동조합",
+   "seller_note": "유통전문판매원과 판매원. 2026-12-26에 본 온라인몰 상품 정보의 마일드 컵 라벨이고, 2026년 8월 포장이 바뀌기 전 것입니다",
+   "regs": [
+    {
+     "label": "맥심 T.O.P 마일드 에스프레소 라떼",
+     "reg_name": "Maxim 에스프레소 T.O.P 마일드 에스프레소 라떼",
+     "no": "20080395120",
+     "tail": "160",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "맥심 T.O.P 볼드 에스프레소 라떼",
+     "reg_name": "Maxim 에스프레소 T.O.P 볼드 에스프레소 라떼",
+     "no": "20080395120",
+     "tail": "159",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "맥심 T.O.P 너티 카라멜 에스프레소 라떼",
+     "reg_name": "Maxim 에스프레소 T.O.P 너티 카라멜 에스프레소 라떼",
+     "no": "20080395120",
+     "tail": "425",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "맥심 T.O.P 트리플 에스프레소 라떼",
+     "reg_name": "Maxim 에스프레소 T.O.P 트리플 에스프레소 라떼",
+     "no": "20080395120",
+     "tail": "236",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "id": "cofftown",
+   "aka": ["커피 타운", "coffeetown"],
+   "ml": {"774": 250},
+   "listing": {"name": "커피타운", "what": "서울우유 커피타운 딥브라운 모카 컵 250ml 상품 정보", "row": "생산자", "maker": "(주)서울에프엔비(강원특별자치도 횡성군)", "seller": "", "no": "", "source": "https://lottemartzetta.com/products/OS8801115140023/details", "checked": "2026-12-26", "note": ""},
+   "field": "coffee",
+   "name": "서울우유 커피타운",
+   "brand": "서울우유",
+   "entity": "커피타운",
+   "exact": {
+    "20080395120": "딥 ?브라운"
+   },
+   "exclude": "",
+   "seller": "서울우유",
+   "seller_note": "제품 이름의 상표와 온라인몰 상품 정보의 상담 번호. 판매원 줄은 보지 못했습니다",
+   "regs": [
+    {
+     "label": "서울우유 커피타운 딥브라운 모카",
+     "reg_name": "서울우유 커피타운 딥브라운 모카",
+     "no": "20080395120",
+     "tail": "774",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "id": "gangneung",
+   "aka": ["강릉 커피"],
+   "field": "coffee",
+   "name": "서울우유 강릉커피",
+   "brand": "서울우유",
+   "entity": "강릉 ?커피|강릉 라떼",
+   "exact": {
+    "20080395120": "아인슈페너|강릉커피 (?:라떼|바닐라)"
+   },
+   "exclude": "",
+   "seller": "",
+   "seller_note": "컵 뒷면을 아직 보지 못했습니다",
+   "regs": [
+    {
+     "label": "서울우유 강릉커피 아인슈페너",
+     "reg_name": "서울우유 강릉커피 아인슈페너",
+     "no": "20080395120",
+     "tail": "816",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "서울우유 강릉커피 라떼",
+     "reg_name": "서울우유 강릉커피 라떼",
+     "no": "20080395120",
+     "tail": "441",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "서울우유 강릉커피 바닐라라떼",
+     "reg_name": "서울우유 강릉커피 바닐라라떼",
+     "no": "20080395120",
+     "tail": "693",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "서울우유 강릉커피 라떼",
+     "reg_name": "서울우유 강릉커피 라떼",
+     "no": "19980364326",
+     "tail": "778",
+     "maker": "(주)가배온",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26",
+     "note": "원료가 식물성크림과 커피라 컵이 아니라 분말로 보임"
+    }
+   ]
+  },
+  {
+   "id": "coffeebean",
+   "aka": ["coffeebean", "커피 빈"],
+   "field": "coffee",
+   "name": "커피빈",
+   "brand": "커피빈",
+   "entity": "커피빈",
+   "exact": {
+    "20080395120": "카페 ?라떼"
+   },
+   "exclude": "",
+   "seller": "",
+   "seller_note": "컵 뒷면을 아직 보지 못했습니다",
+   "regs": [
+    {
+     "label": "커피빈 카페라떼",
+     "reg_name": "커피빈 카페라떼",
+     "no": "20080395120",
+     "tail": "150",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "커피빈 카페라떼",
+     "reg_name": "커피빈 카페라떼",
+     "no": "20080395120",
+     "tail": "701",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "커피빈 카페라떼",
+     "reg_name": "커피빈 카페라떼",
+     "no": "20200401439",
+     "tail": "192",
+     "maker": "(주)서울에프엔비",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "커피빈 카페라떼",
+     "reg_name": "커피빈 카페라떼",
+     "no": "20220780266",
+     "tail": "130",
+     "maker": "(주)에이트리에프앤비",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "커피빈 바닐라라떼",
+     "reg_name": "커피빈 바닐라라떼",
+     "no": "20080395120",
+     "tail": "292",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "커피빈 바닐라라떼",
+     "reg_name": "커피빈 바닐라 라떼",
+     "no": "20080395120",
+     "tail": "683",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "커피빈 바닐라라떼",
+     "reg_name": "커피빈 바닐라라떼",
+     "no": "20200401439",
+     "tail": "193",
+     "maker": "(주)서울에프엔비",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "커피빈 바닐라라떼",
+     "reg_name": "커피빈 바닐라라떼",
+     "no": "20070443110",
+     "tail": "703",
+     "maker": "(주)삼양패키징광혜원공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26",
+     "note": "컵이 아니라 병"
+    },
+    {
+     "label": "커피빈 바닐라라떼",
+     "reg_name": "커피빈 바닐라라떼",
+     "no": "20020445102",
+     "tail": "84",
+     "maker": "(주)제이에스푸드",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "커피빈 바닐라라떼",
+     "reg_name": "커피빈 바닐라라떼",
+     "no": "20220780266",
+     "tail": "133",
+     "maker": "(주)에이트리에프앤비",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "id": "starbucks",
+   "aka": ["스벅", "starbucks"],
+   "field": "coffee",
+   "name": "스타벅스 컵커피",
+   "brand": "스타벅스",
+   "entity": "스타벅스.*(?:카페 ?라떼|컵 ?커피)",
+   "exact": {
+    "20080395120": "카페 ?라떼"
+   },
+   "exclude": "프라푸치노",
+   "seller": "",
+   "seller_note": "컵 뒷면을 아직 보지 못했습니다",
+   "regs": [
+    {
+     "label": "스타벅스 카페 라떼",
+     "reg_name": "STARBUCKS 카페 라떼",
+     "no": "20080395120",
+     "tail": "596",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "스타벅스 카페 라떼",
+     "reg_name": "STARBUCKS 카페 라떼",
+     "no": "20060624012",
+     "tail": "18",
+     "maker": "서울우유협동조합거창공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "id": "pascucci",
+   "aka": ["파스쿠치", "pascucci"],
+   "field": "coffee",
+   "name": "파스쿠찌",
+   "brand": "파스쿠찌",
+   "entity": "파스쿠찌",
+   "exact": {
+    "20080395120": "돌체 ?라떼"
+   },
+   "exclude": "",
+   "seller": "",
+   "seller_note": "컵 뒷면을 아직 보지 못했습니다",
+   "regs": [
+    {
+     "label": "파스쿠찌 돌체라떼",
+     "reg_name": "파스쿠찌 돌체라떼",
+     "no": "20080395120",
+     "tail": "623",
+     "maker": "(주)서울에프엔비 횡성지점",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
    "id": "haetong",
+   "aka": ["해통령육수", "육수한알"],
    "field": "coin",
    "name": "해통령",
    "brand": "해통령",
@@ -155,6 +512,7 @@
   },
   {
    "id": "yondu",
+   "aka": ["연두링", "yondu"],
    "field": "coin",
    "name": "샘표 연두",
    "brand": "샘표 연두",
@@ -316,6 +674,7 @@
   },
   {
    "id": "secret",
+   "aka": ["시크릿 코인", "secretcoin"],
    "field": "coin",
    "name": "시크릿코인",
    "brand": "시크릿코인",
@@ -508,6 +867,7 @@
   },
   {
    "id": "matseon",
+   "aka": ["맛 선생"],
    "field": "coin",
    "name": "청정원 맛선생",
    "brand": "청정원 맛선생",
@@ -545,6 +905,7 @@
   },
   {
    "id": "baekseol",
+   "aka": ["1분링", "일분링"],
    "field": "coin",
    "name": "백설 1분링",
    "brand": "백설 1분링",
@@ -689,7 +1050,271 @@
    ]
   },
   {
+   "id": "selex",
+   "aka": ["selex", "셀랙스"],
+   "ml": {"38": 250},
+   "field": "protein",
+   "name": "매일 셀렉스 프로핏",
+   "brand": "매일 셀렉스",
+   "entity": "셀렉스.*프로핏",
+   "exact": {
+    "20220683129": "밀크 ?바닐라|모카 ?초콜릿|바나나"
+   },
+   "exclude": "",
+   "seller": "매일헬스뉴트리션(주)",
+   "seller_note": "판매 정보에 적힌 유통전문판매원",
+   "regs": [
+    {
+     "label": "매일 셀렉스 프로핏 밀크 바닐라",
+     "reg_name": "셀렉스 프로핏 밀크 바닐라",
+     "no": "20220683129",
+     "tail": "38",
+     "maker": "(주)함소아제약 익산공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "매일 셀렉스 프로핏 모카 초콜릿",
+     "reg_name": "셀렉스 프로핏 모카 초콜릿",
+     "no": "20220683129",
+     "tail": "37",
+     "maker": "(주)함소아제약 익산공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "매일 셀렉스 프로핏 바나나",
+     "reg_name": "셀렉스 프로핏 바나나",
+     "no": "20220683129",
+     "tail": "87",
+     "maker": "(주)함소아제약 익산공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "매일 셀렉스 프로핏 SPORTS 초콜릿",
+     "reg_name": "셀렉스 프로핏 SPORTS 초콜릿",
+     "no": "20220683129",
+     "tail": "44",
+     "maker": "(주)함소아제약 익산공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "매일 셀렉스 프로핏 SPORTS 초콜릿",
+     "reg_name": "셀렉스 프로핏 SPORTS 초콜릿",
+     "no": "19810227007",
+     "tail": "491",
+     "maker": "매일유업(주)광주공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "매일 셀렉스 프로핏 SPORTS 초콜릿",
+     "reg_name": "셀렉스 프로핏 SPORTS 초콜릿",
+     "no": "19810308046",
+     "tail": "182",
+     "maker": "매일유업(주)평택공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "id": "takefit",
+   "aka": ["takefit", "테이크 핏"],
+   "field": "protein",
+   "name": "남양 테이크핏 맥스",
+   "brand": "남양 테이크핏",
+   "entity": "테이크핏 ?맥스",
+   "exact": {
+    "20220683129": "맥스(?: ?(?:초코|고소한)맛?)?$",
+    "20200401439": "맥스(?: ?(?:초코|고소한)맛?)?$"
+   },
+   "exclude": "",
+   "seller": "남양유업",
+   "seller_note": "제품 이름의 상표",
+   "regs": [
+    {
+     "label": "남양 테이크핏 맥스 고소한맛",
+     "reg_name": "테이크핏 맥스 고소한맛",
+     "no": "20220683129",
+     "tail": "40",
+     "maker": "(주)함소아제약 익산공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "남양 테이크핏 맥스 초코맛",
+     "reg_name": "테이크핏 맥스 초코맛",
+     "no": "20220683129",
+     "tail": "39",
+     "maker": "(주)함소아제약 익산공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "남양 테이크핏 맥스 고소한맛",
+     "reg_name": "테이크핏 맥스 고소한맛",
+     "no": "20200401439",
+     "tail": "109",
+     "maker": "(주)서울에프엔비",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "남양 테이크핏 맥스 초코맛",
+     "reg_name": "테이크핏 맥스 초코맛",
+     "no": "20200401439",
+     "tail": "110",
+     "maker": "(주)서울에프엔비",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "id": "doctoru",
+   "aka": ["닥터u", "닥터 유", "dr.you"],
+   "field": "protein",
+   "name": "오리온 닥터유 프로",
+   "brand": "오리온 닥터유",
+   "entity": "닥터유 ?(?:프로|PRO)",
+   "exact": {
+    "20200401439": "드링크.*초코"
+   },
+   "exclude": "",
+   "seller": "오리온",
+   "seller_note": "제품 이름의 상표",
+   "regs": [
+    {
+     "label": "오리온 닥터유 프로 단백질 드링크 초코",
+     "reg_name": "닥터유 프로 단백질 드링크 초코",
+     "no": "20200401439",
+     "tail": "91",
+     "maker": "(주)서울에프엔비",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "오리온 닥터유 프로 단백질 드링크 40 g 초코",
+     "reg_name": "닥터유 프로 단백질 드링크 40 g 초코",
+     "no": "20200401439",
+     "tail": "245",
+     "maker": "(주)서울에프엔비",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "id": "hymune",
+   "aka": ["hymune", "하이문"],
+   "field": "protein",
+   "name": "일동후디스 하이뮨 액티브",
+   "brand": "일동후디스 하이뮨",
+   "entity": "하이뮨.*액티브(?! ?(?:버라이어티|대용량))",
+   "exact": {
+    "20200401439": "액티브$"
+   },
+   "exclude": "",
+   "seller": "일동후디스",
+   "seller_note": "제품 이름의 상표",
+   "regs": [
+    {
+     "label": "일동후디스 하이뮨 프로틴 밸런스 액티브",
+     "reg_name": "하이뮨 프로틴 밸런스 액티브",
+     "no": "20200401439",
+     "tail": "116",
+     "maker": "(주)서울에프엔비",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "일동후디스 하이뮨 프로틴 밸런스 액티브",
+     "reg_name": "하이뮨 프로틴 밸런스 액티브",
+     "no": "20080380239",
+     "tail": "209",
+     "maker": "일동후디스(주)",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
+   "id": "dodan",
+   "aka": ["더:단백", "더 단백"],
+   "field": "protein",
+   "name": "빙그레 더단백 커피",
+   "brand": "빙그레 더단백",
+   "entity": "더 ?:? ?단백.*커피",
+   "named": "더 ?:? ?단백",
+   "exact": {
+    "20200401439": "커피"
+   },
+   "exclude": "워터",
+   "seller": "빙그레",
+   "seller_note": "제품 이름의 상표",
+   "regs": [
+    {
+     "label": "빙그레 더단백 드링크 커피",
+     "reg_name": "더단백드링크 커피",
+     "no": "20200401439",
+     "tail": "134",
+     "maker": "(주)서울에프엔비",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "빙그레 더단백 드링크 커피",
+     "reg_name": "더단백드링크 커피",
+     "no": "20220683129",
+     "tail": "21",
+     "maker": "(주)함소아제약 익산공장",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "빙그레 더단백 드링크 커피",
+     "reg_name": "더단백드링크 커피",
+     "no": "20010515081",
+     "tail": "482",
+     "maker": "(주)자연과사람들",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    },
+    {
+     "label": "빙그레 더단백 드링크 커피",
+     "reg_name": "더단백드링크 커피",
+     "no": "19820607004",
+     "tail": "101",
+     "maker": "(주)빙그레",
+     "level": "direct",
+     "source": "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815",
+     "checked": "2026-12-26"
+    }
+   ]
+  },
+  {
    "id": "ever",
+   "aka": ["에버 콜라겐", "evercollagen"],
    "field": "collagen",
    "name": "뉴트리 에버콜라겐",
    "brand": "뉴트리 에버콜라겐",
@@ -852,6 +1477,7 @@
   },
   {
    "id": "lactofit",
+   "aka": ["락토핏", "lactofit"],
    "field": "probiotics",
    "name": "종근당건강 락토핏 골드",
    "brand": "종근당건강 락토핏 골드",
@@ -984,6 +1610,453 @@
   }
  ],
  "faces": [
+  {
+   "a": "maxim",
+   "b": "cofftown",
+   "key": "20080395120",
+   "quote_a": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-12-06",
+    "ai": "Google AI Overviews",
+    "text": "진한 커피 향과 깔끔한 마무리를 원할 때 자주 선택하는 컵커피입니다"
+   },
+   "quote_b": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-12-06",
+    "ai": "Google AI Overviews",
+    "text": "코코아의 은은한 단맛과 커피의 조합을 좋아하는 분들에게 잘 맞습니다"
+   },
+   "line_a": "내 컵 뒷면에 ‘서울우유’라고 적혀 있던데.",
+   "line_b": "…형?",
+   "line_note": "2026년 8월 포장 변경 전 T.O.P 라벨의 판매원 줄에서 봄",
+   "tail_a": "160",
+   "tail_b": "774",
+   "said_a": "맥심 티오피 마일드 에스프레소라떼",
+   "said_b": "커피타운 딥브라운 모카",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “진한 커피 향과 깔끔한 마무리”, 하나는 “코코아의 은은한 단맛”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "maxim",
+   "b": "gangneung",
+   "key": "20080395120",
+   "quote_a": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-10-25",
+    "ai": "Claude Haiku 5.5",
+    "text": "한 블로거는 컵 제품 중에서 너티카라멜과 볼드 두 가지를 추천했어요"
+   },
+   "quote_b": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-10-25",
+    "ai": "Claude Haiku 5.5",
+    "text": "유크림의 단맛과 진한 아메리카노가 잘 어울린다는 평이 있어요"
+   },
+   "line_a": "나는 너티 카라멜.",
+   "line_b": "나는 아인슈페너. 번호 앞자리는 같네.",
+   "tail_a": "425",
+   "tail_b": "816",
+   "said_a": "너티카라멜",
+   "said_b": "강릉커피 아인슈페너",
+   "gap_a": "한 가지 맛만 말한 것은 아닙니다. 견준 것은 그 가운데 하나입니다.",
+   "gap_b": "",
+   "hook": "하나는 “너티카라멜과 볼드”, 하나는 “유크림의 단맛과 진한 아메리카노”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "coffeebean",
+   "b": "gangneung",
+   "key": "20080395120",
+   "quote_a": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-11-22",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "바닐라 특유의 풍부하고 달달한 향이 입안 가득 퍼지는 제품입니다"
+   },
+   "quote_b": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-11-22",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "커피 본연의 쌉싸름하고 진한 풍미와 서울우유 특유의 고소한 우유 맛이 조화를 이룹니다"
+   },
+   "line_a": "나는 달달한 바닐라 향.",
+   "line_b": "나는 쌉싸름한 쪽. 번호 앞자리는 같네.",
+   "tail_a": "292",
+   "tail_b": "441",
+   "said_a": "커피빈 바닐라라떼",
+   "said_b": "강릉커피 라떼",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “풍부하고 달달한 향”, 하나는 “쌉싸름하고 진한 풍미”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "maxim",
+   "b": "coffeebean",
+   "key": "20080395120",
+   "quote_a": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-12-06",
+    "ai": "Google AI Overviews",
+    "text": "진한 커피 향과 깔끔한 마무리를 원할 때 자주 선택하는 컵커피입니다"
+   },
+   "quote_b": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-12-06",
+    "ai": "Google AI Overviews",
+    "text": "부드럽고 적당한 단맛에 고소한 향이 더해져 카페 라떼 느낌을 내기 좋습니다"
+   },
+   "line_a": "나는 진한 커피 향이래.",
+   "line_b": "나는 고소한 향. 나는 여러 곳에 올라 있어.",
+   "tail_a": "160",
+   "tail_b": "150",
+   "said_a": "맥심 티오피 마일드 에스프레소라떼",
+   "said_b": "커피빈 카페라떼 컵커피",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “진한 커피 향과 깔끔한 마무리”, 하나는 “적당한 단맛에 고소한 향”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "coffeebean",
+   "b": "cofftown",
+   "key": "20080395120",
+   "quote_a": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-12-06",
+    "ai": "Google AI Overviews",
+    "text": "부드럽고 적당한 단맛에 고소한 향이 더해져 카페 라떼 느낌을 내기 좋습니다"
+   },
+   "quote_b": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-12-06",
+    "ai": "Google AI Overviews",
+    "text": "코코아의 은은한 단맛과 커피의 조합을 좋아하는 분들에게 잘 맞습니다"
+   },
+   "line_a": "나는 카페 라떼 느낌이래.",
+   "line_b": "나는 코코아. 번호 앞자리는 같네.",
+   "tail_a": "150",
+   "tail_b": "774",
+   "said_a": "커피빈 카페라떼 컵커피",
+   "said_b": "커피타운 딥브라운 모카",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “카페 라떼 느낌”, 하나는 “코코아의 은은한 단맛”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "pascucci",
+   "b": "gangneung",
+   "key": "20080395120",
+   "quote_a": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-11-29",
+    "ai": "Google AI Mode",
+    "text": "연유나 카라멜 향이 확 돌면서"
+   },
+   "quote_b": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-11-29",
+    "ai": "Google AI Mode",
+    "text": "우유 풍미가 엄청 부드럽고 진함"
+   },
+   "line_a": "나는 연유 향이 난대.",
+   "line_b": "나는 우유 풍미래. 번호 앞자리는 같네.",
+   "tail_a": "623",
+   "tail_b": "441",
+   "said_a": "파스쿠찌 돌체라떼",
+   "said_b": "강릉커피 라떼",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “연유나 카라멜 향”, 하나는 “우유 풍미가 엄청 부드럽고 진함”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "starbucks",
+   "b": "gangneung",
+   "key": "20080395120",
+   "quote_a": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-11-08",
+    "ai": "GPT-6 Luna",
+    "text": "무난한 라떼가 좋으면: 스타벅스 컵커피 카페라떼"
+   },
+   "quote_b": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-11-08",
+    "ai": "GPT-6 Luna",
+    "text": "달달하고 크리미한 게 당기면: 서울우유 강릉커피 아인슈페너"
+   },
+   "line_a": "나는 무난한 라떼 쪽.",
+   "line_b": "나는 크리미한 쪽. 번호 앞자리는 같네.",
+   "tail_a": "596",
+   "tail_b": "816",
+   "said_a": "스타벅스 컵커피 카페라떼",
+   "said_b": "강릉커피 아인슈페너",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “무난한 라떼가 좋으면”, 하나는 “달달하고 크리미한 게 당기면”. 번호 앞 11자리는 같습니다.",
+   "behind": true
+  },
+  {
+   "a": "starbucks",
+   "b": "cofftown",
+   "key": "20080395120",
+   "quote_a": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-11-22",
+    "ai": "Microsoft Copilot",
+    "text": "진한 라떼 맛과 높은 만족도 평가가 특징"
+   },
+   "quote_b": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-11-22",
+    "ai": "Microsoft Copilot",
+    "text": "모카 특유의 부드러운 단맛이 강점"
+   },
+   "line_a": "나는 진한 라떼 맛.",
+   "line_b": "나는 부드러운 모카. 번호 앞자리는 같네.",
+   "tail_a": "596",
+   "tail_b": "774",
+   "said_a": "스타벅스 카페 라떼(270ml)",
+   "said_b": "커피타운 딥브라운모카",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “진한 라떼 맛”, 하나는 “모카 특유의 부드러운 단맛”. 번호 앞 11자리는 같습니다.",
+   "behind": true
+  },
+  {
+   "a": "starbucks",
+   "b": "maxim",
+   "key": "20080395120",
+   "quote_a": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-12-20",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "호불호 없이 깔끔하고 고급스러운 맛을 원할 때"
+   },
+   "quote_b": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-12-20",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "견과류의 고소함이나 카라멜 특유의 풍미를 잘 살려서"
+   },
+   "line_a": "나는 깔끔한 쪽.",
+   "line_b": "나는 카라멜 풍미. 번호 앞자리는 같네.",
+   "tail_a": "596",
+   "tail_b": "425",
+   "said_a": "스타벅스 컵커피 (카페 라떼 / 돌체 라떼)",
+   "said_b": "너티 카라멜 에스프레소 라떼",
+   "gap_a": "한 가지 맛만 말한 것은 아닙니다. 견준 것은 그 가운데 하나입니다.",
+   "gap_b": "",
+   "hook": "하나는 “깔끔하고 고급스러운 맛”, 하나는 “카라멜 특유의 풍미”. 번호 앞 11자리는 같습니다.",
+   "behind": true
+  },
+  {
+   "a": "starbucks",
+   "b": "pascucci",
+   "key": "20080395120",
+   "quote_a": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-11-29",
+    "ai": "Google AI Mode",
+    "text": "카페에서 먹는 라떼와 가장 근접한 향을 냄"
+   },
+   "quote_b": {
+    "q": "food-coffee-best-rtd-coffee",
+    "week": "2026-11-29",
+    "ai": "Google AI Mode",
+    "text": "연유나 카라멜 향이 확 돌면서"
+   },
+   "line_a": "나는 카페 라떼 향.",
+   "line_b": "나는 연유 향. 번호 앞자리는 같네.",
+   "tail_a": "596",
+   "tail_b": "623",
+   "said_a": "카페 라떼 혹은 돌체 라떼",
+   "said_b": "파스쿠찌 돌체라떼",
+   "gap_a": "한 가지 맛만 말한 것은 아닙니다. 견준 것은 그 가운데 하나입니다.",
+   "gap_b": "",
+   "hook": "하나는 “카페에서 먹는 라떼”, 하나는 “연유나 카라멜 향”. 번호 앞 11자리는 같습니다.",
+   "behind": true
+  },
+  {
+   "a": "selex",
+   "b": "takefit",
+   "key": "20220683129",
+   "quote_a": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-11-29",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "밀크바닐라맛은 달달한 자판기 우유나 유가 사탕 같은 부드러운 맛이 나서"
+   },
+   "quote_b": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-11-29",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "율무차나 미숫가루처럼 고소하고 달달해서 프로틴 느낌이 거의 나지 않아"
+   },
+   "line_a": "나는 자판기 우유 맛.",
+   "line_b": "나는 미숫가루 맛. 번호 앞 11자리는 같네.",
+   "tail_a": "38",
+   "tail_b": "40",
+   "said_a": "밀크바닐라",
+   "said_b": "테이크핏 맥스",
+   "gap_a": "매일유업 셀렉스 프로핏의 맛으로 말했습니다.",
+   "gap_b": "‘고소한맛’과 초코를 함께 권했습니다. 견준 것은 고소한맛입니다.",
+   "hook": "하나는 “달달한 자판기 우유”, 하나는 “율무차나 미숫가루처럼 고소하고 달달해서”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "takefit",
+   "b": "dodan",
+   "key": "20200401439",
+   "quote_a": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-12-13",
+    "ai": "Google AI Overviews",
+    "text": "달달한 초코나 커피 맛이 질릴 때 마시기 좋은 미숫가루·곡물 라떼 풍미의 음료로"
+   },
+   "quote_b": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-12-13",
+    "ai": "Google AI Overviews",
+    "text": "빙그레 특유의 달콤한 커피우유 맛을 잘 살려"
+   },
+   "line_a": "나는 미숫가루 풍미.",
+   "line_b": "나는 커피우유 맛. 번호 앞자리는 같네.",
+   "tail_a": "109",
+   "tail_b": "134",
+   "said_a": "테이크핏 맥스 고소한맛",
+   "said_b": "더:단백 드링크 커피",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “미숫가루·곡물 라떼 풍미”, 하나는 “달콤한 커피우유 맛”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "takefit",
+   "b": "doctoru",
+   "key": "20200401439",
+   "quote_a": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-12-13",
+    "ai": "Google AI Overviews",
+    "text": "달달한 초코나 커피 맛이 질릴 때 마시기 좋은 미숫가루·곡물 라떼 풍미의 음료로"
+   },
+   "quote_b": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-12-13",
+    "ai": "Google AI Overviews",
+    "text": "진한 초코우유에 가장 가까운 맛으로 평가받으며"
+   },
+   "line_a": "나는 미숫가루 풍미.",
+   "line_b": "나는 초코우유 맛. 번호 앞자리는 같네.",
+   "tail_a": "109",
+   "tail_b": "91",
+   "said_a": "테이크핏 맥스 고소한맛",
+   "said_b": "닥터유 프로 단백질 드링크 초코",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “미숫가루·곡물 라떼 풍미”, 하나는 “진한 초코우유에 가장 가까운 맛”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "doctoru",
+   "b": "dodan",
+   "key": "20200401439",
+   "quote_a": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-12-13",
+    "ai": "Google AI Overviews",
+    "text": "진한 초코우유에 가장 가까운 맛으로 평가받으며"
+   },
+   "quote_b": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-12-13",
+    "ai": "Google AI Overviews",
+    "text": "빙그레 특유의 달콤한 커피우유 맛을 잘 살려"
+   },
+   "line_a": "나는 초코우유 맛.",
+   "line_b": "나는 커피우유 맛. 번호 앞자리는 같네.",
+   "tail_a": "91",
+   "tail_b": "134",
+   "said_a": "닥터유 프로 단백질 드링크 초코",
+   "said_b": "더:단백 드링크 커피",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “진한 초코우유에 가장 가까운 맛”, 하나는 “달콤한 커피우유 맛”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "hymune",
+   "b": "dodan",
+   "key": "20200401439",
+   "quote_a": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-10-25",
+    "ai": "Google AI Overviews",
+    "text": "자판기 우유나 밀크쉐이크처럼 고소하고 달달한 풍미가 강합니다"
+   },
+   "quote_b": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-10-25",
+    "ai": "Google AI Overviews",
+    "text": "커피맛은 깔끔한 더치커피 라떼 느낌입니다"
+   },
+   "line_a": "나는 밀크쉐이크 풍미.",
+   "line_b": "나는 더치커피 라떼. 번호 앞자리는 같네.",
+   "tail_a": "116",
+   "tail_b": "134",
+   "said_a": "하이뮨 프로틴 밸런스 액티브",
+   "said_b": "더단백 드링크 (초코/커피)",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “밀크쉐이크처럼 고소하고 달달한 풍미”, 하나는 “더치커피 라떼 느낌”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "takefit",
+   "b": "hymune",
+   "key": "20200401439",
+   "quote_a": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-12-06",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "누룽지나 미숫가루처럼 고소한 곡물 맛을 좋아하신다면 추천합니다"
+   },
+   "quote_b": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-12-06",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "목넘김이 부드럽고 든든한 포만감을 줍니다"
+   },
+   "line_a": "나는 누룽지 맛.",
+   "line_b": "나는 든든한 포만감. 번호 앞자리는 같네.",
+   "tail_a": "109",
+   "tail_b": "116",
+   "said_a": "테이크핏 맥스 (고소한맛",
+   "said_b": "하이뮨 프로틴 밸런스 액티브",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “누룽지나 미숫가루처럼 고소한 곡물 맛”, 하나는 “든든한 포만감”. 번호 앞 11자리는 같습니다."
+  },
+  {
+   "a": "doctoru",
+   "b": "hymune",
+   "key": "20200401439",
+   "quote_a": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-12-06",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "진하고 달달한 초코 맛으로 유명하며"
+   },
+   "quote_b": {
+    "q": "health-sports-nutrition-best-protein-drink",
+    "week": "2026-12-06",
+    "ai": "Gemini 3.5 Flash-Lite",
+    "text": "목넘김이 부드럽고 든든한 포만감을 줍니다"
+   },
+   "line_a": "나는 진한 초코 맛.",
+   "line_b": "나는 든든한 포만감. 번호 앞자리는 같네.",
+   "tail_a": "91",
+   "tail_b": "116",
+   "said_a": "닥터유 프로 단백질 드링크 (초코)",
+   "said_b": "하이뮨 프로틴 밸런스 액티브",
+   "gap_a": "",
+   "gap_b": "",
+   "hook": "하나는 “진하고 달달한 초코 맛”, 하나는 “든든한 포만감”. 번호 앞 11자리는 같습니다."
+  },
   {
    "a": "yondu",
    "b": "haetong",
@@ -1249,6 +2322,9 @@
   "20250565377": "놀이터컴퍼니",
   "20040020008": "노바렉스",
   "20060020008": "노바렉스",
+  "20080395120": "서울에프엔비",
+  "20200401439": "서울에프엔비",
+  "20220683129": "함소아제약",
   "20260930104": "빅마마씨푸드"
  },
  "extra_numbers": {
@@ -1413,6 +2489,252 @@
   }
  ],
  "says": [
+  {
+   "member": "maxim",
+   "on": {
+    "20080395120": [
+     "160"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-12-06",
+   "ai": "Google AI Overviews",
+   "text": "맥심 티오피 마일드 에스프레소라떼: 진한 커피 향과 깔끔한 마무리를 원할 때 자주 선택하는 컵커피입니다"
+  },
+  {
+   "member": "maxim",
+   "on": {
+    "20080395120": [
+     "159",
+     "425",
+     "236"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-12-20",
+   "ai": "Gemini 3.5 Flash-Lite",
+   "text": "T.O.P 컵커피 시리즈는 견과류의 고소함이나 카라멜 특유의 풍미를 잘 살려서"
+  },
+  {
+   "member": "cofftown",
+   "on": {
+    "20080395120": [
+     "774"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-12-06",
+   "ai": "Google AI Overviews",
+   "text": "서울우유 커피타운 딥브라운 모카: 코코아의 은은한 단맛과 커피의 조합을 좋아하는 분들에게 잘 맞습니다"
+  },
+  {
+   "member": "gangneung",
+   "on": {
+    "20080395120": [
+     "816"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-11-08",
+   "ai": "GPT-6 Luna",
+   "text": "달달하고 크리미한 게 당기면: 서울우유 강릉커피 아인슈페너"
+  },
+  {
+   "member": "gangneung",
+   "on": {
+    "20080395120": [
+     "441",
+     "693"
+    ],
+    "19980364326": [
+     "778"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-10-25",
+   "ai": "Google AI Overviews",
+   "text": "강릉커피 라떼 / 바닐라라떼"
+  },
+  {
+   "member": "coffeebean",
+   "on": {
+    "20080395120": [
+     "150",
+     "701"
+    ],
+    "20200401439": [
+     "192"
+    ],
+    "20220780266": [
+     "130"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-12-06",
+   "ai": "Google AI Overviews",
+   "text": "커피빈 카페라떼 컵커피: 부드럽고 적당한 단맛에 고소한 향이 더해져 카페 라떼 느낌을 내기 좋습니다"
+  },
+  {
+   "member": "coffeebean",
+   "on": {
+    "20080395120": [
+     "292",
+     "683"
+    ],
+    "20200401439": [
+     "193"
+    ],
+    "20070443110": [
+     "703"
+    ],
+    "20020445102": [
+     "84"
+    ],
+    "20220780266": [
+     "133"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-11-01",
+   "ai": "Google AI Overviews",
+   "text": "바닐라 향이 진하게 나고 적당히 달달해서 카페에서 먹던 바닐라라떼 맛을 잘 구현했다는 평을 받습니다"
+  },
+  {
+   "member": "starbucks",
+   "on": {
+    "20080395120": [
+     "596"
+    ],
+    "20060624012": [
+     "18"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-11-08",
+   "ai": "GPT-6 Luna",
+   "text": "무난한 라떼가 좋으면: 스타벅스 컵커피 카페라떼"
+  },
+  {
+   "member": "pascucci",
+   "on": {
+    "20080395120": [
+     "623"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-11-29",
+   "ai": "Google AI Mode",
+   "text": "연유나 카라멜 향이 확 돌면서"
+  },
+  {
+   "member": "selex",
+   "on": {
+    "20220683129": [
+     "38"
+    ]
+   },
+   "q": "health-sports-nutrition-best-protein-drink",
+   "week": "2026-11-29",
+   "ai": "Gemini 3.5 Flash-Lite",
+   "text": "밀크바닐라맛은 달달한 자판기 우유나 유가 사탕 같은 부드러운 맛이 나서"
+  },
+  {
+   "member": "selex",
+   "on": {
+    "20220683129": [
+     "37"
+    ]
+   },
+   "q": "health-sports-nutrition-best-protein-drink",
+   "week": "2026-11-08",
+   "ai": "GPT-6 Luna",
+   "text": "커피·모카 느낌을 원하면: 셀렉스 프로핏 모카초콜릿"
+  },
+  {
+   "member": "selex",
+   "on": {
+    "20220683129": [
+     "87",
+     "44"
+    ],
+    "19810227007": [
+     "491"
+    ],
+    "19810308046": [
+     "182"
+    ]
+   },
+   "q": "health-sports-nutrition-best-protein-drink",
+   "week": "2026-12-06",
+   "ai": "Google AI Overviews",
+   "text": "밀크 바닐라나 바나나맛 등 달콤하고 가벼운 목넘김이 특징입니다"
+  },
+  {
+   "member": "takefit",
+   "on": {
+    "20220683129": [
+     "40",
+     "39"
+    ],
+    "20200401439": [
+     "109",
+     "110"
+    ]
+   },
+   "q": "health-sports-nutrition-best-protein-drink",
+   "week": "2026-12-06",
+   "ai": "Google AI Overviews",
+   "text": "진한 초코우유 맛과 고소한 맛이 잘 구현되어 입문자도 부담 없이 마실 수 있습니다"
+  },
+  {
+   "member": "doctoru",
+   "on": {
+    "20200401439": [
+     "91",
+     "245"
+    ]
+   },
+   "q": "health-sports-nutrition-best-protein-drink",
+   "week": "2026-12-13",
+   "ai": "Google AI Overviews",
+   "text": "닥터유 프로 단백질 드링크 초코 : 진한 초코우유에 가장 가까운 맛으로 평가받으며"
+  },
+  {
+   "member": "hymune",
+   "on": {
+    "20200401439": [
+     "116"
+    ],
+    "20080380239": [
+     "209"
+    ]
+   },
+   "q": "health-sports-nutrition-best-protein-drink",
+   "week": "2026-10-25",
+   "ai": "Google AI Overviews",
+   "text": "자판기 우유나 밀크쉐이크처럼 고소하고 달달한 풍미가 강합니다"
+  },
+  {
+   "member": "dodan",
+   "on": {
+    "20200401439": [
+     "134"
+    ],
+    "20220683129": [
+     "21"
+    ],
+    "20010515081": [
+     "482"
+    ],
+    "19820607004": [
+     "101"
+    ]
+   },
+   "q": "health-sports-nutrition-best-protein-drink",
+   "week": "2026-12-13",
+   "ai": "Google AI Overviews",
+   "text": "빙그레 더:단백 드링크 커피 : 빙그레 특유의 달콤한 커피우유 맛을 잘 살려"
+  },
   {
    "member": "yondu",
    "on": {

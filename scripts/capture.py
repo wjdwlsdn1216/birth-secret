@@ -2,6 +2,7 @@
 
 python scripts/capture.py          모든 쪽을 여덟 폭(320~1440)에서 글자 100%와 200%로 열어 넘침, 잘린 글, 겹친 글, 낮은 단추와 링크, 누르는 자리끼리의 겹침, 콘솔 오류를 센다
 python scripts/capture.py 폴더     위에 더해 390 폭 화면을 폴더에 찍는다
+python scripts/capture.py --screens  README에 넣는 휴대폰 화면(390 폭)과 넓은 화면을 docs/screens/에 찍는다(Pillow 필요)
 python scripts/capture.py --sizes  첫 화면에서 폭마다 달라지는 크기만 재어 data/screen_sizes.json에 적는다(docs/개발.md의 표)
 """
 import json
@@ -56,7 +57,7 @@ SIZES = """() => {
   const box = (s) => document.querySelector(s).getBoundingClientRect(), px = (s) => Math.round(parseFloat(getComputedStyle(document.querySelector(s)).fontSize) * 10) / 10;
   return { h1: px('.stage h1'), bag: document.querySelector('.pack.a .turn').offsetWidth, digit: Math.round(box('.digits .ra li').width), nav: Math.round(box('.top').height), side: parseFloat(getComputedStyle(document.querySelector('.top .wrap')).paddingLeft), seal: Math.round(document.querySelector('.packs .seal').clientWidth || parseFloat(getComputedStyle(document.querySelector('.packs .seal')).width)) };
 }"""
-NOTES = {320: "번호 11칸이 한 줄에 들어가는 가장 좁은 폭, 메뉴는 화면 아래", 360: "같은 배치에서 봉지와 번호가 커짐", 390: "한 화면에 제목, 두 봉지, 값 두 개, 단추가 다 들어옴", 412: "제목이 가장 커짐", 768: "단추가 글 길이만큼만 넓고 번호 위치 사진 옆에 글", 1024: "메뉴가 위로 가고, 왼쪽에 봉지와 번호, 오른쪽에 제목과 값", 1280: "같은 두 단에서 봉지가 가장 커짐", 1440: "글이 놓이는 폭은 그대로 두고 양옆을 비움"}
+NOTES = {320: "번호 11칸이 한 줄에 들어가는 가장 좁은 폭, 메뉴는 화면 아래", 360: "같은 배치에서 컵과 번호가 커짐", 390: "한 화면에 제목, 두 컵, AI의 소개, 단추가 다 들어옴", 412: "제목과 컵이 조금 더 커짐", 768: "단추가 글 길이만큼만 넓고 번호 위치 사진 옆에 글", 1024: "메뉴가 위로 가고, 왼쪽에 컵과 번호, 오른쪽에 제목과 소개", 1280: "같은 두 단에서 컵이 가장 커짐", 1440: "글이 놓이는 폭은 그대로 두고 양옆을 비움"}
 
 
 def sizes():
@@ -81,8 +82,67 @@ def sizes():
     return 0
 
 
+def screens():
+    """README의 휴대폰 화면. 실제로 눌러 가며 여섯 장면을 찍고, 색 수를 줄여 가볍게 저장한다."""
+    import io
+    from PIL import Image
+    folder = SITE.parent / "docs" / "screens"
+    folder.mkdir(parents=True, exist_ok=True)
+    srv = serve()
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    root = f"http://127.0.0.1:{srv.server_address[1]}/"
+
+    def save(pg, name):
+        pg.wait_for_timeout(400)
+        Image.open(io.BytesIO(pg.screenshot())).convert("RGB").quantize(128).save(folder / f"{name}.png", optimize=True)
+        print(f"{name}.png {(folder / f'{name}.png').stat().st_size // 1024}KB")
+    top = "([s, gap]) => scrollTo(0, document.querySelector(s).getBoundingClientRect().top + scrollY - gap)"
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        for w, h, tag in ((390, 844, "390"), (1280, 800, "1280")):
+            c = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if w < 900 else 1, has_touch=w < 900, is_mobile=w < 900, service_workers="block", reduced_motion="reduce")
+            pg = c.new_page()
+            pg.goto(root)
+            save(pg, f"first-{tag}")
+            pg.locator(".meet").click()
+            pg.locator(".stage.met").wait_for()
+            pg.wait_for_timeout(500)
+            pg.evaluate(top, [".stage .bench", 0])
+            save(pg, f"stamp-{tag}")
+            if w > 900:
+                break
+            for n, v in (("pa", "2960"), ("ca", "300"), ("pb", "2400"), ("cb", "250")):  # 시연하려고 넣은 값
+                pg.locator(f".buy [data-n={n}]").fill(v)
+            pg.locator(".buy .ask label").last.click()
+            pg.locator(".buy .watch").click()
+            pg.evaluate("document.activeElement.blur()")
+            pg.evaluate(top, [".buy", 60])
+            save(pg, "todo-390")
+            pg.goto(root + "check/#a=20080395120-160&b=20080395120-774")
+            pg.locator("#result").wait_for()
+            for n, v in (("pa", "2960"), ("ca", "300"), ("pb", "2400"), ("cb", "250")):
+                pg.locator(f"#price [name={n}]").fill(v)
+            pg.locator("#keep").click()
+            pg.evaluate("document.activeElement.blur()")
+            pg.evaluate(top, ["#result", 20])
+            save(pg, "check-390")
+            pg.goto(root + "note/")
+            pg.evaluate(top, ["#book", 20])
+            save(pg, "note-390")
+            pg.evaluate("""() => { const v = JSON.parse(localStorage.getItem('kin:book')), week = KIN.weeks.at(-2); v.seen = week; v.last = week; v.pairs = []; for (const s in v.watch) { v.watch[s].week = week; if (v.watch[s].paid) v.watch[s].paid.day = week; } localStorage.setItem('kin:book', JSON.stringify(v)); }""")
+            pg.goto(root)
+            pg.locator("#again > details > summary").click()
+            save(pg, "again-390")
+            c.close()
+        b.close()
+    srv.shutdown()
+    return 0
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    if "--screens" in sys.argv:
+        return screens()
     if "--sizes" in sys.argv:
         return sizes()
     shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None

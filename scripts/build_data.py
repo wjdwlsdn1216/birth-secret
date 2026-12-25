@@ -5,6 +5,8 @@
 - "함께 권했다" = GenRank가 답마다 뽑아 둔 추천 항목(entities)에 두 제품이 다 있다. 쇼핑 링크 제목에만 있는 이름은 세지 않는다.
 - 형제 = 상표가 다르고, 등록된 번호 앞 11자리가 같다(식품·건강기능식품). 화장품은 번호가 없어 제조업자 회사 이름이 같은지만 본다.
 - 주마다 달라진 것 = 그 주에 함께 불린 쌍을 바로 앞 주와 견준다(weekly).
+- 컵커피와 단백질 음료(judged)는 추천 항목의 이름만으로 맛을 알 수 없어, 사람이 답 본문을 읽고 가린 data/judged.json으로 센다. 적힌 글이 본문에 없으면 멈춘다.
+- 상표 편수도 쌍 편수와 같은 판정으로 센다(called). 그래서 쌍 편수가 그 두 상표의 편수보다 클 수 없다.
 - "그 말을 했다" = 제조원, 위탁 생산, OEM, 같은 공장·수원지 같은 말이 답에 있다(SAID).
 화면의 숫자는 모두 여기서 나온 값이다. data/siblings.json은 손으로 고치지 않는다.
 """
@@ -23,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "data" / "genrank" / "results"
 OUT = ROOT / "data" / "siblings.json"
 SAME = re.compile(r"(?:같은|동일(?:한)?) ?(?:공장|수원지|제조|물[을이])")
-SAID = re.compile(r"제조원|제조업소|OEM|ODM|위탁 ?(?:생산|제조)|(?:같은|동일(?:한)?) ?(?:공장|수원지|제조|회사|물[을이])|한국콜마|코스맥스|노바렉스|빅마마씨푸드|놀이터컴퍼니")
+SAID = re.compile(r"제조원|제조업소|OEM|ODM|위탁 ?(?:생산|제조)|(?:같은|동일(?:한)?) ?(?:공장|수원지|제조|회사|물[을이])|한국콜마|코스맥스|노바렉스|빅마마씨푸드|놀이터컴퍼니|에프엔비|함소아|같은 ?(?:업체|업소)")
 SOURCE_TALK = re.compile(r"수원지|취수원|제조원|OEM|제조사|공장")
 
 
@@ -49,6 +51,11 @@ def load_answers(slug):
     return out
 
 
+def blanks(slug):
+    """받았지만 글이 비어 있어 세지 않은 답의 수."""
+    return sum(not body(r).strip() for f in (RESULTS / slug).glob("*.json") for r in json.loads(f.read_text(encoding="utf-8"))["responses"])
+
+
 def hits(member, answer):
     """이 답이 추천 항목으로 꺼낸 그 제품의 항목들. exclude에 걸리는 이름(다른 곳에서 만드는 갈래)은 뺀다."""
     return [x for x in answer["ents"] if re.search(member["entity"], x["name"]) and not (member["exclude"] and re.search(member["exclude"], x["name"]))]
@@ -68,6 +75,60 @@ def shared(a, b):
 def flavor(member, reg_name):
     """제품 줄 이름(연두링, 연두 비법육수링)과 띄어쓰기를 뗀 맛 이름. 줄 이름만 다른 같은 맛의 등록을 찾는 데 쓴다."""
     return re.sub(r"[^0-9A-Za-z가-힣+]", "", re.sub(member.get("lines") or r"(?!)", "", reg_name))
+
+
+def read_judged(answers):
+    """사람이 가린 기록을 답 본문과 맞대어 읽는다. said: {(질문, 주, AI): {번호 앞 11자리: {상표: 뒤 번호들}}}, alone: 그 제품만 말한 답, unsure: 가리지 못한 답, talk: 제조사를 말한 답. 본문에 없는 글이나 등록 근거(tails)가 없는 줄이 하나라도 있으면 멈춘다."""
+    book = json.loads((ROOT / "data" / "judged.json").read_text(encoding="utf-8"))
+    text = {(a["q"], a["week"], a["ai"]): a["body"].replace("\\", "") for v in answers.values() for a in v}
+    where, said, alone, unsure, talk = lambda r: (r["q"], r["week"], r["ai"]), {}, set(), set(), set()
+    for r in book["rows"] + book["alone"] + book["maker_talk"]:
+        bits = [t for s in r.get("say", {}).values() for t in s["text"]] + r.get("unsure", []) + ([r["text"]] if "text" in r else [])
+        lost = [t for t in bits if t not in text.get(where(r), "")]
+        if lost:
+            raise SystemExit(f"사람이 가린 글이 답 원문에 없습니다: {where(r)} {lost}")
+        bare = [m for m, s in r.get("say", {}).items() if not s["tails"]]
+        if bare:
+            raise SystemExit(f"등록 근거(뒤 번호)가 없는 판정입니다: {where(r)} {bare}")
+        if "say" in r:
+            said.setdefault(where(r), {})[r["key"]] = {m: s["tails"] for m, s in r["say"].items()}
+        elif "member" in r:
+            alone.add((*where(r), r["member"]))
+        else:
+            (unsure if "unsure" in r else talk).add(where(r))
+    return {"through": book["through"], "said": said, "alone": alone, "unsure": unsure, "talk": talk}
+
+
+def loosely(member, answer):
+    """제품 이름의 추천 항목. 없으면 상표만 적힌 항목(빙그레 - 더단백)."""
+    return hits(member, answer) or hits({"entity": member.get("named", member["entity"]), "exclude": member["exclude"]}, answer)
+
+
+def called(book, member, answer):
+    """이 답이 그 상표를 꺼낸 추천 항목. 상표만 적힌 항목은 사람이 본문을 읽고 그 제품이라고 가린 답에서만 센다."""
+    at = (answer["q"], answer["week"], answer["ai"])
+    read = (*at, member["id"]) in book["alone"] or any(member["id"] in s for s in book["said"].get(at, {}).values())
+    return loosely(member, answer) if read else hits(member, answer)
+
+
+def judged_item(book, member, key, answer):
+    """이 답이 그 번호의 제품으로 꺼낸 추천 항목. 사람이 읽은 주까지는 judged.json을, 그 뒤 주는 항목 이름이 제품까지 또렷할 때(exact)만 따른다."""
+    clear = [x for x in hits(member, answer) if re.search(member["exact"].get(key, r"(?!)"), x["name"])]
+    if answer["week"] > book["through"]:
+        return clear
+    if member["id"] not in book["said"].get((answer["q"], answer["week"], answer["ai"]), {}).get(key, {}):
+        return []
+    found = clear or loosely(member, answer)
+    if not found:
+        raise SystemExit(f"사람이 가린 제품의 추천 항목이 없습니다: {member['name']} {answer['week']} {answer['ai']}")
+    return found
+
+
+def one_place(book, member, key, answer):
+    """그 답이 말한 제품이 이 번호 한 곳에만 올라 있는지."""
+    tails = book["said"].get((answer["q"], answer["week"], answer["ai"]), {}).get(key, {}).get(member["id"], [])
+    taste = {r["taste"] for r in member["regs"] if r["no"] == key and r["tail"] in tails}
+    return bool(taste) and all(r["no"] == key for r in member["regs"] if r["taste"] in taste)
 
 
 def places(member, name):
@@ -134,7 +195,7 @@ def weekly(fields, pairs):
         past = {s for x in weeks[:i] for s in count[x]}
         fresh = [s for s in now if s not in was]
         opened = [s for s in fresh if fields[pairs[s]["field"]]["weeks"][0] == w]
-        rest = [s for s in now if not out or s != out[-1]["star"]] or list(now)
+        rest = [s for s in now if not pairs[s].get("behind") and (not out or s != out[-1]["star"])] or list(now)
         total = lambda s: sum(count[x][s] for x in weeks[:i + 1])
         out.append({
             "week": w, "before": weeks[i - 1] if i else "", "n": sum(f["by_week"][w]["n"] for f in fields.values() if w in f["by_week"]), "sib": sum(f["by_week"][w]["sib"] for f in fields.values() if w in f["by_week"]),
@@ -171,6 +232,7 @@ def build(makers):
             r["taste"] = flavor(m, r["reg_name"])
     answers = {q: load_answers(q) for f in makers["fields"] for q in f["questions"]}
     faces = {frozenset((x["a"], x["b"])): x for x in makers["faces"]}
+    book = read_judged(answers)
     latest = max(a["week"] for v in answers.values() for a in v)
     store = htfs.read("products.json", {"products": [], "fetched": ""})
     lost = health_numbers([m for f in makers["fields"] if f["by_product"] for m in makers["members"] if m["field"] == f["id"]], store["products"])
@@ -183,14 +245,18 @@ def build(makers):
         ans = [a for q in f["questions"] for a in answers[q]]
         mine = [m for m in makers["members"] if m["field"] == f["id"]]
         for m in mine:
-            found = [(a, hits(m, a)) for a in ans]
+            found = [(a, called(book, m, a)) for a in ans]
             found = [(a, h) for a, h in found if h]
             names = Counter((x["slug"], x["name"]) for _, h in found for x in h)
-            data["members"][m["id"]] = {**{k: m[k] for k in ("id", "field", "name", "brand", "seller", "seller_note", "regs")}, "n": len(found), "ais": len({a["ai"] for a, _ in found}), "gr": names.most_common(1)[0][0][0] if names else "", "photo": m.get("photo")}
+            data["members"][m["id"]] = {**{k: m[k] for k in ("id", "field", "name", "brand", "seller", "seller_note", "regs")}, "n": len(found), "ais": len({a["ai"] for a, _ in found}), "gr": names.most_common(1)[0][0][0] if names else "", "photo": m.get("photo"), "listing": m.get("listing"), "aka": m.get("aka", []), "ml": m.get("ml", {})}
         together, slugs, sole = set(), [], set()
-        for a, b in combinations(mine, 2):
-            k = shared(a, b)
-            if not k or a["brand"] == b["brand"]:
+        judged = f.get("judged")
+        if judged:  # 번호를 둘 넘게 함께 가진 상표가 있어, 견줄 번호를 인용과 함께 적어 둔다
+            todo = [(members[x["a"]], members[x["b"]], x["key"]) for x in makers["faces"] if members[x["a"]]["field"] == f["id"]]
+        else:
+            todo = [(a, b, shared(a, b)) for a, b in combinations(mine, 2) if a["brand"] != b["brand"]]
+        for a, b, k in todo:
+            if not k:
                 continue
             face = faces.get(frozenset((a["id"], b["id"])))
             if face is None:
@@ -198,11 +264,13 @@ def build(makers):
             left, right = members[face["a"]], members[face["b"]]
             if f["by_product"]:  # 상표가 아니라 제품으로: 말한 이름이 둘 다 이 번호의 제품으로 가려질 때만
                 named = lambda m, x: [h for h in hits(m, x) if judge(m, h["name"]) == ("product", k)]
+            elif judged:
+                named = lambda m, x: judged_item(book, m, k, x)
             else:
                 named = hits
             both = [i for i, x in enumerate(ans) if named(left, x) and named(right, x)]
             together |= set(both)
-            sole |= {i for i in both if all(places(m, h["name"]) == {k} for m, h in ((left, named(left, ans[i])[0]), (right, named(right, ans[i])[0])))}
+            sole |= {i for i in both if one_place(book, left, k, ans[i]) and one_place(book, right, k, ans[i])} if judged else {i for i in both if all(places(m, h["name"]) == {k} for m, h in ((left, named(left, ans[i])[0]), (right, named(right, ans[i])[0])))}
             rows = [{"q": ans[i]["q"], "week": ans[i]["week"], "ai": ans[i]["ai"], "a": named(left, ans[i])[0], "b": named(right, ans[i])[0]} for i in both]
             for r in rows:
                 for s in "ab":
@@ -230,18 +298,25 @@ def build(makers):
                 q = quotes[s]
                 if not any(face["said_" + s] in plain(x["body"]) for x in answers[q["q"]] if x["week"] == q["week"] and x["ai"] == q["ai"]):
                     raise SystemExit(f"AI가 말한 이름이 원문에 없습니다: {face['said_' + s]}")
-            data["pairs"][slug] = {"slug": slug, "field": f["id"], "a": left["id"], "b": right["id"], "key": k, "maker": pick(left, face["tail_a"])["maker"], "reg_a": pick(left, face["tail_a"]), "reg_b": pick(right, face["tail_b"]), **{x + s: face[x + s] for x in ("said_", "gap_") for s in "ab"}, "quote_a": quotes["a"], "quote_b": quotes["b"], "one_answer": one, "hook": face["hook"], "price_note": face.get("price_note", ""), "line_a": face["line_a"], "line_b": face["line_b"], "both": len(both), "said": sum(bool(SAID.search(ans[i]["body"])) for i in both), "now": sum(r["week"] == latest for r in rows), "rows": rows, "weeks": sorted({r["week"] for r in rows}), "ais": len({r["ai"] for r in rows})}
+            data["pairs"][slug] = {"slug": slug, "field": f["id"], "a": left["id"], "b": right["id"], "key": k, "maker": pick(left, face["tail_a"])["maker"], "reg_a": pick(left, face["tail_a"]), "reg_b": pick(right, face["tail_b"]), **{x + s: face[x + s] for x in ("said_", "gap_") for s in "ab"}, "quote_a": quotes["a"], "quote_b": quotes["b"], "one_answer": one, "hook": face["hook"], "price_note": face.get("price_note", ""), "line_a": face["line_a"], "line_b": face["line_b"], "line_note": face.get("line_note", ""), "behind": face.get("behind", False), "both": len(both), "said": sum(bool(SAID.search(ans[i]["body"])) for i in both), "now": sum(r["week"] == latest for r in rows), "rows": rows, "weeks": sorted({r["week"] for r in rows}), "ais": len({r["ai"] for r in rows})}
         loose = {"brand_only": 0, "unlinked": 0}
         if f["by_product"]:
             for x in ans:
                 states = [s for s in ({judge(m, h["name"])[0] for h in hits({"entity": m.get("named", m["entity"]), "exclude": ""}, x)} for m in mine) if s]
                 loose["brand_only"] += any(s == {"brand"} for s in states)
                 loose["unlinked"] += any("product" not in s and "unknown" in s for s in states)
+        if judged:
+            at_ = lambda a: (a["q"], a["week"], a["ai"])
+            every, sure = {at_(a) for a in ans}, {at_(ans[i]) for i in together}
+            lost = {x for x, keys in book["said"].items() if x in every and any(len(s) > 1 for s in keys.values())} - sure
+            if lost:
+                raise SystemExit(f"사람이 가린 답인데 쌍의 인용(faces)이 없어 세지 못했습니다: {sorted(lost)}")
+            loose.update(through=book["through"], unsure=len(book["unsure"] & every - sure), maker_talk=len(book["talk"] & every), front=len({at_(r) for s in slugs if not data["pairs"][s]["behind"] for r in data["pairs"][s]["rows"]}))
         weeks = sorted({a["week"] for a in ans})
         per = Counter(a["week"] for a in ans)
         sib = Counter(ans[i]["week"] for i in together)
         per_ai = {w: len({a["ai"] for a in ans if a["week"] == w}) for w in weeks}
-        data["fields"][f["id"]] = {**f, **loose, "n": len(ans), "weeks": weeks, "week_count": len(weeks), "ais": len({a["ai"] for a in ans}), "ai_min": min(per_ai.values()), "ai_max": max(per_ai.values()), "sib": len(together), "sole": len(sole), "sib_ais": len({ans[i]["ai"] for i in together}), "sib_weeks": len(sib), "said": sum(bool(SAID.search(ans[i]["body"])) for i in together), "said_all": sum(bool(SAID.search(a["body"])) for a in ans), "same_all": sum(bool(SAME.search(a["body"])) for a in ans), "source_all": sum(bool(SOURCE_TALK.search(a["body"])) for a in ans), "by_week": {w: {"n": per[w], "sib": sib[w]} for w in weeks}, "pairs": sorted(slugs, key=lambda s: -data["pairs"][s]["both"]), "pair_count": len(slugs), "pair_together": sum(data["pairs"][s]["both"] > 0 for s in slugs)}
+        data["fields"][f["id"]] = {**f, **loose, "n": len(ans), "blank": sum(blanks(q) for q in f["questions"]), "weeks": weeks, "week_count": len(weeks), "ais": len({a["ai"] for a in ans}), "ai_min": min(per_ai.values()), "ai_max": max(per_ai.values()), "sib": len(together), "sole": len(sole), "sib_ais": len({ans[i]["ai"] for i in together}), "sib_weeks": len(sib), "said": sum(bool(SAID.search(ans[i]["body"])) for i in together), "said_all": sum(bool(SAID.search(a["body"])) for a in ans), "same_all": sum(bool(SAME.search(a["body"])) for a in ans), "source_all": sum(bool(SOURCE_TALK.search(a["body"])) for a in ans), "by_week": {w: {"n": per[w], "sib": sib[w]} for w in weeks}, "pairs": sorted(slugs, key=lambda s: (data["pairs"][s]["behind"], -data["pairs"][s]["both"])), "pair_count": len(slugs), "pair_together": sum(data["pairs"][s]["both"] > 0 for s in slugs)}
 
         known_keys = {key_of(r) for m in mine for r in m["regs"]}
 
@@ -255,7 +330,7 @@ def build(makers):
             for a in qa:
                 seen = set()
                 for x in a["ents"]:
-                    m = next((m for m in mine if hits(m, {"ents": [x]})), None)
+                    m = next((m for m in mine if x in called(book, m, a)), None)
                     seen.add((m["id"] if m else "", m["name"] if m else x["name"], "" if m else x["slug"], "" if m else place(x)))
                 names.update(seen)
             top = [{"member": k[0], "name": k[1], "slug": k[2] or data["members"][k[0]]["gr"], "n": n, "place": k[3]} for k, n in sorted(names.items(), key=lambda t: (-t[1], t[0][1]))]
@@ -303,6 +378,7 @@ def build(makers):
             else:
                 x.update(n=data["members"][m["id"]]["n"], name=m["name"], gr=data["members"][m["id"]]["gr"])
             x["labels"] = labels
+        fam["together"] = len({(r["q"], r["week"], r["ai"]) for p in data["pairs"].values() if p["key"] == k for r in p["rows"]})  # 이 번호의 형제를 한 답에서 함께 권한 답
         fam["size"] = len({data["members"][x["id"]]["brand"] for x in fam["members"]})
 
     now = [s for s, p in data["pairs"].items() if latest in p["weeks"]]

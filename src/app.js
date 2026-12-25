@@ -8,11 +8,47 @@ const bit = (c) => $("#bits").content.querySelector("." + c).cloneNode(true);
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const KINDS = { same: "같은 제품", kin: "형제", cousin: "사촌", apart: "다른 곳" };
-const PER = { 개: "하나에", g: "1g에", ml: "1ml에" };
+const PER = { 개: "하나에", g: "1g에", ml: "100ml에", 일: "하루에" };
 const shown = (x) => (x < 1 ? +x.toPrecision(2) : x < 100 ? Math.round(x * 10) / 10 : Math.round(x)); // 화면에 보이는 만큼만 남긴 값
-const won = (x) => (x ? shown(x).toLocaleString("ko", { maximumFractionDigits: 6 }) + "원" : "");
-const gap = (a, b) => (+Math.abs(shown(a) - shown(b)).toPrecision(9)).toLocaleString("ko", { maximumFractionDigits: 6 }) + "원"; // 보이는 두 값을 빼면 그대로 나오게
+const many = (by) => (by === "ml" ? 100 : 1); // 음료는 100ml 값으로 보인다. 적어 두는 값은 1ml의 값 그대로다
+const won = (x, by) => (x ? shown(x * many(by)).toLocaleString("ko", { maximumFractionDigits: 6 }) + "원" : "");
+const gap = (a, b, by) => (+Math.abs(shown(a * many(by)) - shown(b * many(by))).toPrecision(9)).toLocaleString("ko", { maximumFractionDigits: 6 }) + "원"; // 보이는 두 값을 빼면 그대로 나오게
 const today = () => new Date().toLocaleDateString("sv");
+
+/* ── 값과 양 읽기, 어느 쪽이 얼마 싼지, 그래서 무엇을 고를지. 첫 화면과 맞대기 화면이 함께 쓴다 */
+const wide = (raw) => raw.normalize("NFKC"); // 전각 숫자와 글자를 보통 것으로
+const UNITS = { 개: /(?:개|알|정|캡슐|포|봉지|봉|팩|묶음|스틱|링|병|매|입|ea)+$/i, g: /(?:kg|g|그램|그람|킬로)$/i, ml: /(?:ml|l|cc|밀리리터|밀리|리터)$/i, 일: /(?:일치|일분|일)$/ };
+const STRIP = { ...UNITS, g: /(?:g|그램|그람)$/i, ml: /(?:ml|cc|밀리리터|밀리)$/i }; // kg과 L는 1000배라 떼지 않고 되묻는다
+const COUNT = { 개: "개수", 일: "며칠 치" };
+const flatNum = (raw) => wide(raw).replace(/[,\s]/g, "");
+const kindOf = (raw) => Object.keys(UNITS).find((k) => UNITS[k].test(flatNum(raw))); // 숫자 뒤에 적힌 단위가 무엇을 세는 말인가
+const toNum = (raw, by) => { const t = flatNum(raw).replace(by ? STRIP[by] : /^[₩\\]|원$/g, ""); return /^\d*\.?\d+$/.test(t) ? parseFloat(t) : NaN; };
+/** 칸 넷(pa, ca, pb, cb)의 글에서 하나에 얼마인지 센다. text는 화면에 적을 답, cheap은 싼 쪽(a, b, 같으면 same). 값만 있으면 포장값만 견준다. */
+function tally(raw, by, who) {
+  if (["ca", "cb"].some((n) => (kindOf(raw[n]) || by) !== by)) return { bad: "mixed", text: "" };
+  if (["pa", "ca", "pb", "cb"].some((n) => raw[n].trim() && !(toNum(raw[n], n[0] === "c" && by) > 0))) return { bad: "price", text: "" };
+  const v = { text: "", cheap: "" }, p = { a: toNum(raw.pa), b: toNum(raw.pb) };
+  for (const s of ["a", "b"]) { const c = toNum(raw["c" + s], by); if (p[s] > 0 && c > 0) v[s] = p[s] / c; }
+  const less = (x, per) => `${x.a < x.b ? who.a : who.b} 쪽이 ${gap(x.a, x.b, per)} 쌉니다.`;
+  if (v.a && v.b) {
+    v.cheap = won(v.a, by) === won(v.b, by) ? "same" : v.a < v.b ? "a" : "b"; v.gap = gap(v.a, v.b, by);
+    v.text = `${PER[by]} ${who.a} ${won(v.a, by)}, ${who.b} ${won(v.b, by)}. ` + (v.cheap === "same" ? "같은 값입니다." : less(v, by));
+  } else if (p.a > 0 && p.b > 0) v.text = `포장값은 ${won(p.a) === won(p.b) ? "같습니다." : less(p)} ${COUNT[by] || by} 칸까지 넣으면 ${PER[by]} 얼마인지 나옵니다.`;
+  return v;
+}
+const FRONT = { food: "원재료명 앞쪽이", health: "기능성분의 하루 양이", cosmetic: "전성분 앞쪽이" };
+/** 그래서 무엇을 고를지 한 문장. 사이(kind), 견준 답(like: yes, no, 빈 값), 싼 쪽에 따라 다르다. 품질을 말하지 않고 넣은 것만 가지고 말한다. */
+function decide({ kind, front, like, v, who, by }) {
+  const cheap = v.cheap === "same" ? "" : who[v.cheap], tie = v.cheap === "same", what = FRONT[front] || FRONT.food;
+  if (kind === "same") return cheap ? `같은 제품이니 ${cheap} 쪽을 고르고, 소비기한만 한 번 보세요.` : tie ? "같은 제품이고 값도 같습니다. 소비기한이 더 남은 쪽을 고르세요." : "";
+  if (kind === "maybe") return like === "yes" ? `회사가 같습니다. 원재료명 앞쪽까지 비슷하면 ${cheap ? `${cheap} 쪽을` : "싼 쪽을"} 고르세요.` : like === "no" ? "회사도 다릅니다. 원재료를 먼저 보고, 비슷할 때만 값으로 고르세요." : cheap ? "값은 나왔습니다. 제조업소 이름도 견줘 위에서 눌러 주세요." : "";
+  const near = { kin: "같은 곳에 올라 있고", cousin: "회사가 같고", apart: "만든 곳은 달라도" }[kind];
+  if (like === "yes") return `${near} ${what} 비슷합니다. ${cheap ? `${cheap} 쪽을 고르면 됩니다.` : tie ? "값도 같으니 소비기한이 더 남은 쪽을 고르세요." : "이제 값을 넣으면 고를 쪽이 나옵니다."}`;
+  if (like === "no") return `${what} 다릅니다. ${cheap ? `${PER[by]} ${v.gap} 더 낼 만한지 보고 ` : "값보다 "}${front === "health" ? "필요한 양에" : front === "cosmetic" ? "차단 지수와 바르는 느낌에" : "입맛에"} 맞는 쪽을 고르세요.`;
+  return cheap ? `${what} 비슷하면 ${cheap} 쪽입니다. 견준 답을 위에서 눌러 주세요.` : "";
+}
+/** 수첩에 남길 말: 견준 답. */
+const likeText = (front, like) => (!like ? "" : front === "firm" ? `제조업소 이름이 ${like === "yes" ? "같음" : "다름"}` : `${FRONT[front]} ${like === "yes" ? "비슷함" : "다름"}`);
 
 /* ── 저장: 막혀 있거나 가득 차도 화면은 그대로 돌고, 까닭을 띠로 알린다 */
 const KEY = "kin:book";
@@ -28,19 +64,18 @@ const Store = {
       const pairs = (Array.isArray(v?.pairs) ? v.pairs : []).filter((p) => p && good(p.a) && good(p.b)).map((p) => {
         const a = one(p.a, p), b = one(p.b, p);
         [a, b].forEach((x) => { if (!x.tail || full(a) === full(b)) x.typed ||= x.name; }); // 이름으로 가리는 쌍은 이름이 비어 있으면 안 된다
-        return { a, b, kind: KINDS[p.kind] ? p.kind : "", by: PER[p.by] ? p.by : "개", day: typeof p.day === "string" ? p.day : "" };
+        return { a, b, said: typeof p.said === "string" ? p.said : "", kind: KINDS[p.kind] ? p.kind : "", by: PER[p.by] ? p.by : "개", day: typeof p.day === "string" ? p.day : "" };
       });
-      return { pairs, seen: typeof v?.seen === "string" ? v.seen : "", watch: some(v?.watch, (w) => w && typeof w.week === "string" && Number.isFinite(w.both)), kin: some(v?.kin, Array.isArray) };
-    } catch { return { pairs: [], seen: "", watch: {}, kin: {} }; }
+      return { pairs, seen: typeof v?.seen === "string" ? v.seen : "", last: typeof v?.last === "string" ? v.last : "", watch: some(v?.watch, (w) => w && typeof w.week === "string" && Number.isFinite(w.both)), kin: some(v?.kin, Array.isArray) };
+    } catch { return { pairs: [], seen: "", last: "", watch: {}, kin: {} }; }
   },
-  write(v) {
+  write(v, quiet) {
     try { localStorage.setItem(KEY, JSON.stringify(v)); return true; }
-    catch { const w = $("#store-warning"); w.textContent = w.dataset.fail; w.hidden = false; w.scrollIntoView({ block: "nearest" }); return false; }
+    catch { if (quiet) return false; const w = $("#store-warning"); w.textContent = w.dataset.fail; w.hidden = false; w.scrollIntoView({ block: "nearest" }); return false; }
   },
 };
 
 /* ── 적어 둔 쌍 가리기: 뒤 번호가 있으면 번호가 곧 그 제품이다. 뒤 번호가 없거나 두 번호가 똑같으면 적은 이름까지 같아야 같은 제품으로 본다 */
-const wide = (raw) => raw.normalize("NFKC"); // 전각 숫자와 글자를 보통 것으로
 function full(x) { return x.no + (x.tail && "-" + x.tail); }
 const byName = (x, y) => !x.tail || full(x) === full(y);
 const keyOf = (x, y) => full(x) + (byName(x, y) ? "~" + wide(x.typed).replace(/\s/g, "").toLowerCase() : "");
@@ -49,7 +84,7 @@ const idOf = (a, b) => [keyOf(a, b), keyOf(b, a)].sort().join("|");
 const toCheck = (p) => `${BASE}/check/#${new URLSearchParams({ a: full(p.a), b: full(p.b), na: p.a.typed, nb: p.b.typed })}`;
 
 /* ── 번호표(쪽 안에 들어 있다)와, 지난번에 본 뒤로 달라진 것 */
-const KIN = $("#kin") ? JSON.parse($("#kin").textContent) : { nos: {}, pairs: {} };
+const KIN = $("#kin") ? JSON.parse($("#kin").textContent) : { nos: {}, pairs: {}, weeks: [] };
 const NOS = KIN.nos;
 /** 자료 옆에 붙이는 GenRank.com 링크. 글에 어디로 가는지 적는다. */
 const goTo = (url, text) => { const cut = text.lastIndexOf(" ") + 1, a = el("a", "gr", text.slice(0, cut)), end = el("span", "nb", text.slice(cut)); a.href = url; end.append(bit("out")); a.append(end); return a; };
@@ -70,10 +105,10 @@ function changes(v) {
   for (const [slug, was] of Object.entries(v.watch)) {
     const now = KIN.pairs[slug];
     if (!now || !(was.week < WEEK)) continue;
-    const add = (text) => out.push({ text, from: () => [askLinks(now.qs)] });
+    const add = (text) => out.push({ slug, text, from: () => [askLinks(now.qs)] });
     if (now.both > was.both) add(`${now.name}: 함께 권한 답이 ${was.both}편에서 ${now.both}편이 됐습니다.`);
     else if (now.both < was.both) add(`${now.name}: 다시 세어 함께 권한 답을 ${was.both}편에서 ${now.both}편으로 고쳤습니다.`);
-    else if (!now.now) add(`${now.name}: 새 측정 주에는 함께 불리지 않았습니다.`);
+    else if (!now.now && now.w[KIN.weeks.indexOf(was.week)] > 0) add(`${now.name}: 새 측정 주에는 함께 불리지 않았습니다.`); // 그때도 0편이었으면 달라진 것이 아니다
   }
   for (const [no, was] of Object.entries(v.kin)) {
     const fresh = Array.isArray(was) ? names(no).filter((n) => !was.includes(n)) : [];
@@ -81,12 +116,50 @@ function changes(v) {
   }
   return out;
 }
-const changeList = (rows) => { const ul = el("ul"); rows.forEach((x) => { const li = el("li", "", x.text); li.append(" ", ...x.from()); ul.append(li); }); return ul; };
+/** 담아 두지 않은 쌍까지: 마지막으로 본 측정 주(v.seen)와 이번 주를 저장된 주별 기록으로 견준다. */
+function since(v) {
+  if (!v.seen || !(v.seen < WEEK)) return { rows: [], note: "" };
+  const at = Math.max(0, KIN.weeks.findLastIndex((w) => w <= v.seen)), from = KIN.weeks[at], rows = [];
+  for (const [slug, p] of Object.entries(KIN.pairs)) {
+    const was = p.w[at], now = p.w.at(-1);
+    if (v.watch[slug] || was == null || now == null || !was === !now) continue; // 담아 둔 쌍은 changes가 말하고, 그때 세지 않던 분야는 견줄 것이 없다
+    rows.push({ slug, came: !!now, name: p.name.replace(", ", " × "), qs: p.qs });
+  }
+  return { rows, note: from === v.seen ? `마지막으로 보신 ${from} 주와 이번 ${WEEK} 주를 견줬습니다.` : `${v.seen} 주의 자료는 저장된 것이 없어 ${from} 주와 견줬습니다.` };
+}
+/** 본 것으로 친다. 담아 둔 쌍의 편수와 이름도 이번 주 것으로 맞춘다. */
+function seenAll() {
+  const w = Store.read(); w.seen = WEEK;
+  for (const s in w.watch) if (KIN.pairs[s]) w.watch[s] = { ...w.watch[s], week: WEEK, both: KIN.pairs[s].both };
+  for (const no in w.kin) if (NOS[no]) w.kin[no] = names(no);
+  return Store.write(w);
+}
+/** 주별 기록 한 줄: 붉은 칸은 AI가 둘을 한 답에서 함께 권한 주, 빈 칸은 없던 주, 줄은 세지 않아 자료가 없는 주. */
+function record(p) {
+  const box = el("div", "record"), days = el("div", "marks days"), row = el("div", "marks"), weeks = KIN.weeks.slice(-9), w = p.w.slice(-9), word = (n) => (n == null ? "세지 않음" : n ? "함께 권함" : "없음");
+  days.setAttribute("aria-hidden", "true"); row.setAttribute("role", "img"); row.setAttribute("aria-label", weeks.map((x, i) => `${x} ${word(w[i])}`).join(", "));
+  weeks.forEach((x, i) => { days.append(el("span", "", `${+x.slice(5, 7)}/${+x.slice(8)}`)); row.append(el("i", w[i] == null ? "na" : w[i] ? "yes" : "off")); });
+  box.append(el("p", "", p.state), days, row, askLinks(p.qs));
+  return box;
+}
+/** 수첩의 번호 쌍이 AI가 함께 권한 형제 쌍이면 그 쌍. 앞 11자리와 두 상표가 모두 맞을 때만. */
+const kinPair = ({ a, b }) => { const who = [a, b].map((x) => NOS[x.no]?.regs[x.tail]?.[1]); return a.no === b.no && who[0] && who[1] && Object.values(KIN.pairs).find((p) => p.key === a.no && (p.name === who.join(", ") || p.name === who.slice().reverse().join(", "))); };
+/** 담아 둔 것은 한 줄씩, 나머지 쌍은 새로 권함과 빠짐으로 묶어 적는다. */
+const changeList = (rows) => {
+  const ul = el("ul");
+  rows.filter((x) => x.text).forEach((x) => { const li = el("li", "", x.text); li.append(" ", ...x.from()); ul.append(li); });
+  for (const [came, what] of [[true, "그때는 없었고 이번 주에는 함께 권한 쌍"], [false, "그때는 있었고 이번 주에는 빠진 쌍"]]) {
+    const got = rows.filter((x) => x.came === came);
+    if (!got.length) continue;
+    const li = el("li"); li.append(el("b", "", `${what} ${got.length}쌍`), el("p", "", got.map((x) => x.name).join(", ")), askLinks([...new Set(got.flatMap((x) => x.qs))])); ul.append(li);
+  }
+  return ul;
+};
 
 /* ── 형제 확인서: 맞댄 결과를 한 장 그림으로. 이 기기 안에서 그리고 서버로 보내지 않는다 */
 const INK = { bench: "#F1ECE0", paper: "#FBFAF6", white: "#FFFEFB", ink: "#1F1B16", soft: "#625A4E", line: "#DAD1C0", a: "#3F5C5A", b: "#D6B27A", seal: "#B8232F", sealbg: "#FBE9E5" };
-function drawPaper({ key, what, maker, a, b }) {
-  const W = 1080, H = 1350, L = 90, R = W - 90, cv = document.createElement("canvas"), c = cv.getContext("2d");
+function drawPaper({ key, what, maker, care, a, b }) {
+  const W = 1080, H = 1440, L = 90, R = W - 90, cv = document.createElement("canvas"), c = cv.getContext("2d");
   cv.width = W; cv.height = H;
   const sans = (px, weight = 700) => { c.font = `${weight} ${px}px "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`; };
   const title = (px) => { c.font = `800 ${px}px Title, "Noto Serif KR", "Apple Myungjo", Batang, serif`; };
@@ -107,7 +180,9 @@ function drawPaper({ key, what, maker, a, b }) {
   c.textBaseline = "top"; c.textAlign = "left"; c.fillStyle = INK.ink; title(72); c.fillText("형제 확인서", L, 62);
   [[a, 178, INK.a], [b, 414, INK.b]].forEach(([x, y, tone]) => { // 두 제품의 쪽지
     box(L, y, R - L, 218, INK.white, INK.line); box(L + 34, y + 36, 26, 26, tone);
-    c.fillStyle = INK.ink; sans(38); write(x.name, L + 76, y + 28, R - L - 110, 46, 1);
+    let room = R - L - 110;
+    if (x.cost) { c.fillStyle = INK.ink; sans(34, 800); c.textAlign = "right"; c.fillText(x.cost, R - 34, y + 31); room -= c.measureText(x.cost).width + 24; c.textAlign = "left"; } // 쓰는 사람이 넣은 오늘 값
+    c.fillStyle = INK.ink; sans(38); write(x.name, L + 76, y + 28, room, 46, 1);
     sans(33, 500); const end = write(x.text ? `“${x.text}”` : "이 제품을 소개한 AI 문장은 아직 자료에 없습니다.", L + 34, y + 86, R - L - 68, 42, 2);
     if (x.src) { c.fillStyle = INK.soft; sans(24, 400); write(x.src, L + 34, end + 6, R - L - 68, 28, 1); }
   });
@@ -120,11 +195,12 @@ function drawPaper({ key, what, maker, a, b }) {
   else { box(L, 780, R - L, 150, INK.sealbg); c.fillStyle = INK.seal; sans(60, 800); c.textAlign = "center"; c.fillText(key, W / 2, 820); }
   c.textAlign = "left"; c.fillStyle = INK.ink; title(40);
   const y = /^\d{11}$/.test(key) ? write(maker ? `${maker}에 함께 올라 있습니다.` : "", L, write("번호 앞 11자리가 같습니다.", L, 1006, 640, 54, 1), 640, 54, 2) : write("두 제품의 상품고시에 같은 회사가 제조업자로 적혀 있습니다.", L, 1006, 640, 54, 3);
-  c.fillStyle = INK.soft; sans(26, 400); write("같은 곳에서 만들었다고 같은 제품은 아닙니다. 원료와 배합, 등급은 브랜드마다 다를 수 있습니다.", L, y + 10, 640, 38, 3);
+  c.fillStyle = INK.soft; sans(25, 400); const low = write("같은 곳에 올라 있다고 같은 제품은 아닙니다. 원료와 배합은 브랜드마다 다를 수 있습니다.", L, y + 10, 640, 36, 3);
+  if (care) write(care, L, Math.max(low + 8, 1244), R - L, 36, 2); // 무엇을 보고 견줬는지와 확인한 날
   c.save(); c.translate(760, 975); c.rotate(-.13); c.scale(2.05, 2.05); // 화면의 도장과 같은 윤곽선
   const [edge, thin, word] = $$("path", bit("seal")).map((x) => new Path2D(x.getAttribute("d")));
   c.strokeStyle = c.fillStyle = INK.seal; c.lineJoin = "round"; c.save(); c.fillStyle = INK.paper; c.fill(edge); c.restore(); c.lineWidth = 5.5; c.stroke(edge); c.lineWidth = 1.6; c.stroke(thin); c.fill(word); c.restore();
-  c.fillStyle = INK.ink; sans(27); c.fillText("출처: GenRank.com, 식품안전나라", L, 1254); c.fillStyle = INK.soft; sans(23, 400); c.fillText(`출생의 비밀. 놀이용이고 실제 증명서가 아닙니다. ${location.host}${BASE}/`, L, 1292, R - L); // 글꼴이 넓어도 가장자리를 넘지 않게
+  c.fillStyle = INK.ink; sans(27); c.fillText("출처: GenRank.com, 식품안전나라", L, 1344); c.fillStyle = INK.soft; sans(23, 400); c.fillText(`출생의 비밀. 놀이용이고 실제 증명서가 아닙니다. ${location.host}${BASE}/`, L, 1382, R - L); // 글꼴이 넓어도 가장자리를 넘지 않게
   return cv;
 }
 function Paper(box, read) {
@@ -139,7 +215,7 @@ function Paper(box, read) {
       file = new File([blob], "형제확인서.png", { type: "image/png" });
       const img = $("img", fig) || new Image();
       if (img.src) URL.revokeObjectURL(img.src);
-      img.width = 1080; img.height = 1350; img.alt = `형제 확인서. ${x.a.name}, ${x.b.name}. ${x.what} ${x.key}. 출처: GenRank.com`;
+      img.width = 1080; img.height = 1440; img.alt = `형제 확인서. ${x.a.name}, ${x.b.name}. ${x.what} ${x.key}. 출처: GenRank.com`;
       img.src = save.href = URL.createObjectURL(blob);
       if (!img.parentNode) fig.prepend(img);
       fig.hidden = false; told.textContent = "그림을 만들었습니다. 보내거나 저장하세요.";
@@ -166,13 +242,13 @@ function Stage(box) {
     // 손으로 거의 다 돌렸으면 바로 번호부터 맞물린다
     setTimeout(() => {
       const foot = wide ? 16 : $(".nav").offsetHeight + 12;
-      const low = (wide ? $(".make", box) : $(".todo li", box)).getBoundingClientRect().bottom - innerHeight + foot, top = (wide ? box : $(".lock .who", box)).getBoundingClientRect().top - (wide ? 0 : 46);
+      const low = (wide ? $(".watch", box) : $(".todo li", box)).getBoundingClientRect().bottom - innerHeight + foot, top = (wide ? box : $(".lock .who", box)).getBoundingClientRect().top - (wide ? 0 : 46);
       if (low > 0) scrollBy({ top: Math.min(low, Math.max(top, 0)), behavior: CALM ? "auto" : "smooth" }); // 맞물린 번호, 도장, 결과, 첫 할 일이 한 화면에 오게
       $(".verdict [tabindex]", box).focus({ preventScroll: true }); // 화면 읽기 프로그램이 결과부터 읽게
-    }, CALM ? 0 : !wide ? 500 : p0 > .6 ? 1400 : 2200);
+    }, CALM ? 0 : p0 > .6 ? 1500 : 2300); // 뒤집히고 번호가 맞물리고 도장이 찍히는 동안에는 쪽을 움직이지 않는다
     if (navigator.vibrate && !CALM) setTimeout(() => { try { navigator.vibrate(18); } catch { /* 떨림이 없어도 된다 */ } }, box.classList.contains("quick") ? 1350 : 2150);
   };
-  const back = () => { met = false; $$("details[open]", box).forEach((x) => { x.open = false; }); box.classList.add("snap"); clearTimeout(turn); box.classList.remove("met", "quick", "turning", "landed"); set(0); };
+  const back = () => { met = false; $$("details[open]", box).forEach((x) => { x.open = false; }); box.classList.add("snap"); clearTimeout(turn); box.classList.remove("met", "quick", "turning", "landed", "still"); set(0); };
   packs.addEventListener("pointerdown", (e) => {
     drag = false;
     if (met || e.target.closest("a")) return;
@@ -196,18 +272,65 @@ function Stage(box) {
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
   $(".meet", box).addEventListener("click", finish);
   $(".apart", box).addEventListener("click", () => { back(); box.scrollIntoView({ block: "nearest" }); $(".meet", box).focus({ preventScroll: true }); });
-  Paper($(".sheet", box), () => JSON.parse(box.dataset.paper));
-  const keep = $(".watch", box), out = $(".kept", box), slug = keep.dataset.watch;
-  const paint = () => { keep.textContent = Store.read().watch[slug] ? "담아 둠. 빼기" : "이 쌍 담아 두기"; };
-  keep.addEventListener("click", () => {
-    const v = Store.read(), on = !v.watch[slug];
-    if (on) v.watch[slug] = { week: WEEK, both: +keep.dataset.both }; else delete v.watch[slug];
-    if (!Store.write(v)) return;
-    paint(); out.textContent = on ? "수첩에 담았습니다. 새 측정 주에 달라지면 첫 화면 맨 위에서 알려 드립니다." : "수첩에서 뺐습니다.";
+  const cost = Buy($(".buy", box)), wipe = Paper($(".sheet", box), () => { const x = JSON.parse(box.dataset.paper), c = cost(); ["a", "b"].forEach((s) => { x[s].cost = c[s]; }); return x; });
+  $(".buy", box).addEventListener("input", wipe); // 값을 고치면 앞서 만든 확인서를 거둔다
+  if (location.hash === "#today" && !box.closest("#stage-box")) { // 수첩과 첫 화면의 [오늘 값 넣기]로 왔다. 이미 본 도장은 건너뛰고 값 칸부터 편다
+    met = true; box.classList.add("met", "landed", "still"); set(1);
+    const cell = $("[data-n=pa]", box); cell.focus({ preventScroll: true }); cell.closest("fieldset").scrollIntoView({ block: "center" });
+  }
+}
+
+/* ── 쌍 담아 두기: 누르는 곳이 여럿이라도 한 가지로. 담을 때 넣어 둔 값과 견준 답도 함께 남긴다 */
+function paintWatch() {
+  const { watch } = Store.read();
+  $$("[data-watch]").forEach((x) => { const on = !!watch[x.dataset.watch], few = "short" in x.dataset; if (!few) { x.classList.toggle("go", !on); x.classList.toggle("ghost", on); } x.textContent = on ? (few ? "빼기" : "담아 둠. 빼기") : few ? "담기" : "이 쌍 담아 두기"; if (few) x.setAttribute("aria-label", `${KIN.pairs[x.dataset.watch]?.name || ""} ${on ? "빼기" : "담아 두기"}`); });
+}
+const paidNow = (x, was) => ({ a: x.a, b: x.b, by: x.by, ca: x.ca, cb: x.cb, day: today(), was: was?.day && was.day !== today() ? { ...was, was: null } : was?.was || null });
+/** 담아 둔 쌍에 적힌 값. 깨졌거나 없으면 null. was는 그보다 앞서 적은 값. */
+const paidOf = (w) => { const good = (x) => x && x.a > 0 && x.b > 0 && PER[x.by] && typeof x.day === "string", x = w?.paid; return good(x) ? { ...x, was: good(x.was) && x.was.by === x.by ? x.was : null } : null; };
+const priceGo = (slug) => `${BASE}/pair/${encodeURIComponent(slug)}/#today`;
+function toggleWatch(slug, both, out, extra) {
+  const v = Store.read(), on = !v.watch[slug];
+  if (on) v.watch[slug] = { week: WEEK, both, ...extra }; else delete v.watch[slug];
+  if (!Store.write(v)) return;
+  paintWatch();
+  const link = el("a", "", "수첩 열기"); link.href = BASE + "/note/";
+  out.replaceChildren(...(on ? [`수첩에 담았습니다. ${extra?.paid ? "넣은 값도 함께 적었습니다. " : ""}새 측정 주에 달라지면 첫 화면 맨 위에서 알려 드립니다. `, link] : ["수첩에서 뺐습니다."]));
+}
+/** 도장 아래에서 바로 하는 일: 견준 답과 값을 넣으면 고를 쪽이 나오고, 그대로 담는다. 돌려주는 것은 확인서에 적을 두 값. */
+function Buy(box) {
+  const by = box.dataset.by, sum = $(".unit", box), pick = $(".pick", box), out = $(".kept", box), keep = $(".watch", box), first = sum.textContent, slug = keep.dataset.watch;
+  const who = Object.fromEntries(["a", "b"].map((s) => [s, $(`.cost .${s} b`, box).textContent])), front = $(".ask", box).dataset.ask;
+  const read = () => { const raw = Object.fromEntries($$("[data-n]", box).map((x) => [x.dataset.n, x.value])); return { raw, v: tally(raw, by, who), like: $("[name=like]:checked", box)?.value || "" }; };
+  const BAD = { mixed: `두 쪽 모두 ${COUNT[by] || by} 숫자로 넣어 주세요.`, price: "값과 양은 0보다 큰 숫자로 넣어 주세요." + (by === "ml" ? " 0.3L는 300으로 넣습니다." : "") };
+  const win = $(".win", box), then = $(".then", box), old = paidOf(Store.read().watch[slug]);
+  if (old) for (const n of ["ca", "cb"]) { const x = $(`[data-n=${n}]`, box); if (old[n]) x.value = old[n]; } // 지난번에 넣은 양은 채워 두고 값만 고치게 한다
+  const show = () => {
+    const { raw, v, like } = read(), blank = !raw.pa.trim() && !raw.pb.trim(), had = paidOf(Store.read().watch[slug]), past = had && (had.day === today() ? had.was : had);
+    sum.textContent = v.bad ? BAD[v.bad] : v.text || (blank ? first : "");
+    pick.textContent = v.bad ? "" : decide({ kind: "kin", front, like, v, who, by });
+    out.textContent = "";
+    win.hidden = !v[v.cheap]; if (v[v.cheap]) win.replaceChildren($(`.pack.${v.cheap} .front`, box.closest(".stage")).firstElementChild.cloneNode(true)); // 싼 쪽의 포장을 답 옆에 세운다
+    then.textContent = !past ? "" : `지난번(${past.day}) ${PER[by]} ${who.a} ${won(past.a, by)}, ${who.b} ${won(past.b, by)}.` + (v.a && v.b ? ["a", "b"].map((s) => ` ${who[s]} ${won(v[s], by) === won(past[s], by) ? "그대로입니다." : `${gap(v[s], past[s], by)} ${v[s] > past[s] ? "올랐습니다" : "내렸습니다"}.`}`).join("") : "");
+    return { raw, v, like };
+  };
+  box.addEventListener("input", () => { // 담아 둔 뒤에 고친 값은 그대로 이어 적는다
+    const { raw, v, like } = show(), book = Store.read(), had = book.watch[slug];
+    if (!had || v.bad || !((v.a && v.b) || like)) return;
+    book.watch[slug] = { ...had, ...(like && { said: likeText(front, like) }), ...(v.a && v.b && { paid: paidNow({ a: v.a, b: v.b, by, ca: raw.ca, cb: raw.cb }, had.paid) }) };
+    if (Store.write(book)) out.textContent = v.a && v.b ? "담아 둔 쌍에 이어 적었습니다." : had.paid ? "견준 답만 적었습니다. 값은 전에 적은 그대로입니다." : "견준 답을 이어 적었습니다.";
   });
-  paint();
+  box.addEventListener("submit", (e) => e.preventDefault());
+  keep.addEventListener("click", () => {
+    const { raw, v, like } = read();
+    toggleWatch(slug, +keep.dataset.both, out, { ...(like && { said: likeText(front, like) }), ...(v.a && v.b && { paid: paidNow({ a: v.a, b: v.b, by, ca: raw.ca, cb: raw.cb }) }) });
+  });
+  show();
+  return () => { const { v } = read(); return v.a && v.b ? { a: `${PER[by]} ${won(v.a, by)}`, b: `${PER[by]} ${won(v.b, by)}` } : {}; };
 }
 $$(".stage").forEach(Stage);
+$$(".roll .watch").forEach((x) => x.addEventListener("click", () => toggleWatch(x.dataset.watch, +x.dataset.both, $("#roll-told"))));
+paintWatch();
 
 const Tab = { get() { try { return sessionStorage.getItem("kin:stage"); } catch { return null; } }, set(v) { try { sessionStorage.setItem("kin:stage", v); } catch { /* 못 적어도 된다 */ } } };
 function putStage(a, move) {
@@ -215,7 +338,7 @@ function putStage(a, move) {
   if (!t) return false;
   $("#stage-box").replaceChildren(t.content.cloneNode(true));
   $$("#chips a").forEach((x) => (x === a ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current")));
-  Stage($("#stage-box .stage"));
+  Stage($("#stage-box .stage")); paintWatch();
   if (move) $("#stage-box").scrollIntoView({ block: "start", behavior: CALM ? "auto" : "smooth" });
   return true;
 }
@@ -269,6 +392,7 @@ function parse(raw) {
   });
   const good = all.filter((x, i) => !x.err && all.findIndex((y) => y.no === x.no && y.tail === x.tail) === i);
   if (good.length > 1) return { err: "two", list: good, d: good[0].d };
+  if (!good.length && /\d[oO]|[oO]\d/.test(wide(raw)) && parse(wide(raw).replace(/[oO]/g, "0")).no) return { err: "letter", d: all[0]?.d }; // 2OO80395120
   if (good[0] || all[0]) return good[0] || all[0];
   return { err: !raw.trim() ? "empty" : DATES.some((re) => wide(raw).search(re) >= 0) ? "date" : "none" };
 }
@@ -284,6 +408,7 @@ const TITLE = {
   kin: "형제입니다. 같은 곳에 올라 있습니다",
   cousin: "사촌입니다. 회사는 같고 등록된 곳이 다릅니다",
   apart: "번호로는 다른 곳입니다",
+  maybe: "번호가 다릅니다. 회사는 아직 모릅니다",
 };
 
 /** 번호에 딸린 AI의 소개 문장. 뒤 번호가 있으면 바로 그 제품의 것만, 없으면 앞 11자리에 올라 있는 것 모두. */
@@ -297,7 +422,7 @@ const known = (r) => !!(NOS[r.no] || REGS.makers[r.no]);
 const health = (r) => (NOS[r.no] ? NOS[r.no].hf : !!REGS.makers[r.no]); // 콜라겐, 유산균 같은 건강기능식품의 번호인가
 
 const form = $("#check");
-let last = null, picked = false; // picked: 번호를 이름으로 골라 넣었는가
+let last = null, picked = false, named = false; // picked: 번호를 이름으로 골라 넣었는가, named: 왼손·오른손 대신 이름으로 부를까(이름으로 골랐거나 수첩에서 왔을 때)
 function checker() {
   const inA = $("#no-a"), inB = $("#no-b"), result = $("#result"), price = $("#price"), F = price.elements;
   const live = () => {
@@ -317,12 +442,13 @@ function checker() {
       return go;
     }));
   };
-  const sheet = $("#sheet");
+  const sheet = $("#sheet"), proof = $("#proof"), then = $("#then");
   const wipePaper = Paper(sheet, () => {
     const one = (s) => { const x = last[s].tail && saysFor(last[s])[0]; return { name: label(s), text: x ? x.text : "", src: x ? `${x.ai}, 측정 주 ${x.week}` : "" }; };
-    return { key: last.a.no, what: "번호 앞 11자리", maker: NOS[last.a.no]?.maker || REGS.makers[last.a.no] || "", a: one("a"), b: one("b") };
+    const v = tally(raws(), by(), who()), cost = (s) => (v.a && v.b ? `${PER[by()]} ${won(v[s], by())}` : ""), pair = kinPair(last);
+    return { care: pair ? pair.paper : say("care"), key: last.a.no, what: "번호 앞 11자리", maker: NOS[last.a.no]?.maker || REGS.makers[last.a.no] || "", a: { ...one("a"), cost: cost("a") }, b: { ...one("b"), cost: cost("b") } };
   });
-  const hide = () => { result.hidden = price.hidden = sheet.hidden = true; };
+  const hide = () => { result.hidden = price.hidden = sheet.hidden = proof.hidden = true; };
   const place = (r) => {
     const items = REGS.items[r.no] || [], mine = regName(r);
     const box = el("div", "place"), k = NOS[r.no] || (items.length ? { maker: REGS.makers[r.no], members: [] } : null);
@@ -346,10 +472,10 @@ function checker() {
   };
   /** 뒤 번호까지 맞는 제품의 소개. 어느 손의 것인지 적는다. */
   const mine = (...rs) => {
-    const got = rs.map((r, i) => ({ r, who: rs.length < 2 ? "이 제품" : full(rs[0]) === full(rs[1]) ? "두 제품" : i ? "오른손 제품" : "왼손 제품", s: saysFor(r)[0] })).filter((x) => x.r.tail && NOS[x.r.no]?.members.length);
-    return got.filter((x, i) => got.findIndex((y) => full(y.r) === full(x.r)) === i).map(({ who, s }) => {
+    const got = rs.map((r, i) => ({ r, right: i > 0, who: rs.length < 2 ? "이 제품" : full(rs[0]) === full(rs[1]) ? "두 제품" : named ? regName(r) || (i ? "오른손 제품" : "왼손 제품") : i ? "오른손 제품" : "왼손 제품", s: saysFor(r)[0] })).filter((x) => x.r.tail && NOS[x.r.no]?.members.length);
+    return got.filter((x, i) => got.findIndex((y) => full(y.r) === full(x.r)) === i).map(({ who, s, right }) => {
       if (!s) return el("p", "small", say("nosay", { who }));
-      const q = quote(s); if (who.startsWith("오른손")) q.classList.add("right"); q.prepend(el("p", "small", say("mine", { who }))); return q;
+      const q = quote(s); if (right) q.classList.add("right"); q.prepend(el("p", "small", say("mine", { who }))); return q;
     });
   };
   /** 앞 11자리만 알 때: 그 번호에 올라 있는 제품 가운데 AI가 권한 것을 상표별로. */
@@ -388,37 +514,60 @@ function checker() {
       return go;
     }));
   };
+  let plan = { kind: "", front: "" };
+  const HANDS = { a: "왼손", b: "오른손" };
+  /** 결과에서 두 제품을 부르는 말. 이름으로 골랐으면 그 이름, 번호로 넣었으면 왼손과 오른손. 상표가 같으면 등록 이름까지 쓴다. */
+  const who = () => {
+    if (!named || !last) return HANDS;
+    const own = { a: label("a"), b: label("b") }, reg = { a: regName(last.a), b: regName(last.b) };
+    const fit = [own, reg].find((x) => x.a && x.b && x.a !== x.b);
+    return fit && !fit.a.startsWith("왼손") && !fit.b.startsWith("오른손") ? fit : HANDS;
+  };
   const draw = (a, b) => {
     const kind = judge(a, b), vh = el("div", "vh"), box = [vh];
     if (kind === "kin") {
       vh.append(bit("seal"));
     }
-    const h = el("h3", "", TITLE[kind]); h.tabIndex = -1; vh.append(h);
+    const way = kind === "apart" && !(known(a) && known(b)) ? "maybe" : kind;
+    const h = el("h3", "", TITLE[way]); h.tabIndex = -1; vh.append(h);
     const dg = el("div", "digits"); dg.setAttribute("aria-hidden", "true");
     [["ra", a, b], ["rb", b, a]].forEach(([c, me, you]) => { const ol = el("ol", c); [...me.no].forEach((x, i) => ol.append(el("li", x === you.no[i] ? "same" : "diff", x))); dg.append(ol); });
     box.push(dg); if (picked) box.push(el("p", "small", say("byname")));
     if (a.no !== b.no) box.push(el("p", "", `앞에서 ${[...a.no].findIndex((x, i) => x !== b.no[i]) + 1}번째 자리에서 갈라졌습니다.` + (kind === "apart" ? " 한 회사가 번호를 여러 개 갖기도 합니다." : "")));
     const hf = health(a) && health(b) ? "-health" : "";
-    if (kind === "kin") { const t = $(`#msgs [data-m="todo${hf}"]`).cloneNode(true); t.removeAttribute("data-m"); box.push(t); }
-    else box.push(el("p", "now", say(kind === "same" ? "same" : kind === "apart" && !(known(a) && known(b)) ? "maybe" : kind + hf)));
-    box.push(...mine(a, b), ...near(a, b), place(a)); if (a.no !== b.no) box.push(place(b));
-    if (kind !== "apart") box.push(el("p", "honest", say("honest")));
-    result.replaceChildren(...box); result.hidden = price.hidden = false; sheet.hidden = kind !== "kin"; wipePaper();
+    const pair = kind === "kin" && kinPair({ a, b });
+    if (kind !== "apart") box.push(el("p", "honest", say("honest")), el("p", "small caveat", (pair && pair.care) || say("care")));
+    // 바로 아래 할 일: 사이마다 다르다
+    const tail = way === "same" || way === "maybe" ? way : way + hf;
+    $("#plan").textContent = say("plan-" + tail); $("#how").textContent = say(tail);
+    const front = way === "same" ? "" : way === "maybe" ? "firm" : hf ? "health" : "food";
+    if ((front === "firm") !== (plan.front === "firm")) $$("[name=like]", price).forEach((x) => { x.checked = false; }); // 묻는 것이 달라지면 앞 답을 거둔다
+    plan = { kind: way, front };
+    $$(".ask", price).forEach((x) => { x.hidden = x.dataset.ask !== front; });
+    $('[name=by][value="일"]', price).parentNode.hidden = !hf;
+    then.replaceChildren(...(way === "maybe" ? [["왼손", a, inA], ["오른손", b, inB]].filter(([, r]) => !known(r)).map(([side, , box]) => { const go = el("button", "link", say("retype", { side })); go.type = "button"; go.addEventListener("click", () => { box.focus({ preventScroll: true }); box.select(); box.scrollIntoView({ block: "center" }); }); return go; })
+      : way === "cousin" || way === "apart" ? [["왼손", a], ["오른손", b]].filter(([, r]) => names(r.no).length > 1).map(([side, r]) => { const go = el("a", "", say("others", { side })); go.href = `${BASE}/family/${r.no}/`; return go; }) : []));
+    if (way === "maybe") { const a = $('#msgs [data-m="food"]').cloneNode(true); a.removeAttribute("data-m"); then.append(a); $("#how").after(then); } else $("#kept").after(then); // 모르는 번호는 번호부터 다시 본다
+    then.hidden = !then.children.length;
+    const more = [...mine(a, b), ...near(a, b), place(a)];
+    if (a.no !== b.no) more.push(place(b));
+    if (pair) more.unshift(el("h4", "", "이번 주에도 AI가 둘을 따로 권했나"), record(pair));
+    result.replaceChildren(...box); proof.replaceChildren(...more); result.hidden = price.hidden = proof.hidden = false; sheet.hidden = kind !== "kin"; wipePaper();
     return { h, kind };
   };
   /** 뒤로 왔을 때 다시 보이게 이 화면의 기록(history.state)에만 남긴다. 주소에는 적지 않는다. */
-  const FIELDS = ["na", "pa", "ca", "nb", "pb", "cb", "by"];
-  const remember = () => history.replaceState({ kin: { a: full(last.a), b: full(last.b), f: Object.fromEntries(FIELDS.map((n) => [n, F[n].value])) } }, "", location.pathname + (location.hash.startsWith("#a=") ? "" : location.hash));
+  const FIELDS = ["na", "pa", "ca", "nb", "pb", "cb", "by", "like"];
+  const remember = () => history.replaceState({ kin: { a: full(last.a), b: full(last.b), named, picked, f: Object.fromEntries(FIELDS.map((n) => [n, F[n].value])) } }, "", location.pathname + (location.hash.startsWith("#a=") ? "" : location.hash));
   const show = (a, b, f) => {
     const { h, kind } = draw(a, b), moved = !last || full(last.a) !== full(a) || full(last.b) !== full(b);
     last = { a, b, kind };
     if (moved || (touched && (needName("a") || needName("b")))) { // 다른 쌍이면 앞 쌍의 이름과 값을 비운다. 앞 11자리뿐이면 번호가 같아도 다른 봉지일 수 있다
-      price.reset(); amounts(); joined = null;
+      price.reset(); if (health(a) && health(b)) F.by.value = "일"; else if (NOS[a.no]?.ml && NOS[b.no]?.ml) F.by.value = "ml"; amounts(); joined = null;
       if (f) { ["na", "nb"].forEach((n) => { F[n].value = f[n] || ""; }); }
       const p = saved(); // 수첩에 있던 이름과 단위를 채운다
       if (p) { ["a", "b"].forEach((s) => { F["n" + s].value ||= p[side(p, s)].typed; }); F.by.value = p.by; }
-      if (f) FIELDS.slice().reverse().forEach((n) => { if (f[n] && (n !== "by" || PER[f[n]])) F[n].value = f[n]; });
-      amounts();
+      if (f) FIELDS.slice().reverse().forEach((n) => { if (f[n] && (n !== "by" || (PER[f[n]] && (f[n] !== "일" || (health(a) && health(b)))))) F[n].value = f[n]; });
+      amounts(); sizes();
     }
     touched = false;
     unit(); remember();
@@ -440,33 +589,31 @@ function checker() {
 
   /* 하나에 얼마 */
   const by = () => F.by.value;
-  const amounts = () => $$(".amount", price).forEach((x) => { x.textContent = by() === "개" ? "개수" : by(); });
-  const UNITS = { 개: /(?:개|알|정|캡슐|포|봉지|봉|팩|묶음|스틱|링|병|매|입|ea)+$/i, g: /(?:kg|g|그램|그람|킬로)$/i, ml: /(?:ml|l|cc|밀리리터|밀리|리터)$/i };
-  const kindOf = (t) => Object.keys(UNITS).find((k) => UNITS[k].test(t)); // 숫자 뒤에 적힌 단위가 무엇을 세는 말인가
-  const text = (n) => wide(F[n].value).replace(/[,\s]/g, "");
-  const num = (n) => { const t = text(n).replace(n[0] === "p" ? /^[₩\\]|원$/g : by() === "g" ? /(?:g|그램|그람)$/i : by() === "ml" ? /(?:ml|cc|밀리리터|밀리)$/i : UNITS.개, ""); return /^\d*\.?\d+$/.test(t) ? parseFloat(t) : NaN; };
-  const mixed = () => ["ca", "cb"].some((n) => (kindOf(text(n)) || by()) !== by());
+  const amounts = () => $$(".amount", price).forEach((x) => { x.textContent = COUNT[by()] || by(); });
+  /** 라벨이나 상품 정보에서 확인한 용량(ml). 모르면 빈칸으로 둔다. */
+  const sizeOf = (s) => (by() === "ml" && last && NOS[last[s].no]?.regs[last[s].tail]?.[2]) || "";
+  const sizes = () => { let got = false; for (const s of ["a", "b"]) if (sizeOf(s)) { F["c" + s].value ||= sizeOf(s); got = true; } $("#filled").hidden = !got; };
+  const raws = () => Object.fromEntries(["pa", "ca", "pb", "cb"].map((n) => [n, F[n].value]));
+  const num = (n) => toNum(F[n].value, n[0] === "c" && by());
   const unit = () => {
-    const v = {}, out = $("#unit"), was = $("#was"), p = saved();
+    const call = who(), v = tally(raws(), by(), call), out = $("#unit"), was = $("#was"), p = saved();
     which();
+    for (const s of ["a", "b"]) $(`.fss .${s} legend span`).textContent = call[s];
     $("#over").textContent = p ? say(![p.a, p.b].some((x) => x.unit) ? "overblank" : [p.a, p.b].some((x) => x.unit && x.day === today()) ? "overday" : "over", { day: [p.a, p.b].filter((x) => x.unit).map((x) => x.day).sort().at(-1) }) : nameless() ? say("needname") : "";
-    ["a", "b"].forEach((s) => { const p = num("p" + s), c = num("c" + s); if (p > 0 && c > 0) v[s] = p / c; });
-    const bad = ["pa", "ca", "pb", "cb"].some((n) => F[n].value.trim() && !(num(n) > 0));
-    if (mixed()) { out.textContent = say("mixed", { by: by() }); return { bad: true }; } // 한쪽은 g, 한쪽은 개수면 견주지 않는다
-    if (bad) { out.textContent = say("price"); return { bad: true }; }
-    out.textContent = v.a && v.b
-      ? `${PER[by()]} 왼손 ${won(v.a)}, 오른손 ${won(v.b)}. ` + (won(v.a) === won(v.b) ? "같은 값입니다." : `${v.a < v.b ? "왼손" : "오른손"} 쪽이 ${gap(v.a, v.b)} 쌉니다.`) : "";
+    out.textContent = v.bad ? say(v.bad, { by: by() === "일" ? "며칠 치" : by() }) : v.text; // 한쪽은 g, 한쪽은 개수면 견주지 않는다
+    $("#pick").textContent = v.bad ? "" : decide({ ...plan, like: F.like.value, v, who: call, by: by() });
+    if (v.bad) return v;
     const rows = !p ? [] : ["a", "b"].map((s) => {
       const x = p[side(p, s)], then = x.day === today() ? x.was : x, now = v[s];
       if (!then?.unit || then.by !== by()) return ""; // 같은 단위로 적었을 때만 견준다
-      return `${s === "a" ? "왼손" : "오른손"}: 지난번(${then.day}) ${PER[by()]} ${won(then.unit)}.` + (now ? ` 오늘 ${won(now)}, ` + (won(now) === won(then.unit) ? "그대로입니다." : `${gap(now, then.unit)} ${now > then.unit ? "올랐습니다" : "내렸습니다"}.`) : "");
+      return `${call[s]}: 지난번(${then.day}) ${PER[by()]} ${won(then.unit, by())}.` + (now ? ` 오늘 ${won(now, by())}, ` + (won(now, by()) === won(then.unit, by()) ? "그대로입니다." : `${gap(now, then.unit, by())} ${now > then.unit ? "올랐습니다" : "내렸습니다"}.`) : "");
     }).filter(Boolean);
     was.replaceChildren(...rows.map((x) => el("span", "", x))); was.hidden = !rows.length;
     return v;
   };
   price.addEventListener("input", (e) => {
-    if (e.target.name === "by") { amounts(); ["ca", "cb"].forEach((n) => { F[n].value = ""; }); }
-    $("#kept").textContent = "";
+    if (e.target.name === "by") { amounts(); ["ca", "cb"].forEach((n) => { F[n].value = ""; }); sizes(); }
+    $("#kept").textContent = ""; wipePaper();
     unit(); remember();
   });
   price.addEventListener("submit", (e) => e.preventDefault());
@@ -480,8 +627,8 @@ function checker() {
     if (v.bad) { $("#kept").textContent = say("fix"); (["pa", "ca", "pb", "cb"].map((n) => F[n]).find((x) => x.value.trim() && !(num(x.name) > 0)) || F.pa).focus(); return; }
     const stop = (m, box) => { $("#kept").textContent = say(m); box.focus(); };
     for (const s of ["a", "b"]) { // 값과 양 가운데 하나만 넣었으면 적은 척하지 않는다
-      const lack = F["p" + s].value.trim() ? !F["c" + s].value.trim() && "c" : F["c" + s].value.trim() && "p";
-      if (lack) { $("#kept").textContent = say("half", { side: s === "a" ? "왼손" : "오른손", what: lack === "p" ? "값이" : by() === "개" ? "개수가" : `${by()} 칸이` }); F[lack + s].focus(); return; }
+      const lack = F["p" + s].value.trim() ? !F["c" + s].value.trim() && "c" : F["c" + s].value.trim() && F["c" + s].value.trim() !== String(sizeOf(s)) && "p"; // 미리 채운 용량만 있으면 아직 아무것도 안 넣은 것이다
+      if (lack) { $("#kept").textContent = say("half", { side: who()[s], what: lack === "p" ? "값이" : by() === "개" ? "개수가" : `${COUNT[by()] || by()} 칸이` }); F[lack + s].focus(); return; }
     }
     if (nameless()) return stop("name", F["n" + nameless()]); // 번호만으로는 어느 봉지인지 모른다
     if (keyOf(hand("a"), hand("b")) === keyOf(hand("b"), hand("a"))) return stop("samename", F.nb);
@@ -492,9 +639,9 @@ function checker() {
       if (!v[s]) return { ...x, unit, by: per, day: then, was }; // 비워 두면 적어 둔 값을 그대로 둔다
       return { ...x, unit: v[s], by: by(), day, was: unit && then !== day ? { unit, by: per, day: then } : was }; // 같은 날 고쳐 적으면 지난번은 그대로 둔다
     };
-    const now = { a: one("a"), b: one("b"), kind: last.kind, by: v.a || v.b || !old ? by() : old.by, day: v.a || v.b || !old ? day : old.day };
+    const now = { a: one("a"), b: one("b"), said: likeText(plan.front, F.like.value) || old?.said || "", kind: last.kind, by: v.a || v.b || !old ? by() : old.by, day: v.a || v.b || !old ? day : old.day };
     book.pairs = [now, ...book.pairs.filter((p) => !old || idOf(p.a, p.b) !== idOf(old.a, old.b))];
-    book.seen = WEEK;
+    book.seen ||= WEEK;
     [now.a.no, now.b.no].forEach((no) => { if (names(no).length && !book.kin[no]) book.kin[no] = names(no); });
     if (!Store.write(book)) return;
     const k = $("#kept"), link = el("a", "", "수첩 열기"); link.href = BASE + "/note/";
@@ -505,16 +652,17 @@ function checker() {
   });
   $("#share").addEventListener("click", () => {
     const link = `${location.origin}${BASE}/check/#a=${full(last.a)}&b=${full(last.b)}`, v = unit();
-    send(`${label("a")}, ${label("b")}: ${TITLE[last.kind]}. ${v.bad ? "" : $("#unit").textContent}`.trim(), link, $("#kept"));
+    send(`${label("a")}, ${label("b")}: ${TITLE[plan.kind]}. ${v.bad ? "" : `${$("#unit").textContent} ${$("#pick").textContent}`}`.trim(), link, $("#kept"));
   });
 
   form.addEventListener("submit", (e) => { e.preventDefault(); run(); });
-  form.addEventListener("input", (e) => { touched = true; picked = false; live(); hide(); if ($("#err-" + e.target.dataset.side).textContent) err(e.target, null); }); // 번호를 고치면 앞 결과를 거둔다
-  $$("[data-ex]").forEach((x) => x.addEventListener("click", () => { [inA.value, inB.value] = x.dataset.ex.split(" "); live(); run(); }));
+  form.addEventListener("input", (e) => { touched = true; picked = named = false; live(); hide(); if ($("#err-" + e.target.dataset.side).textContent) err(e.target, null); }); // 번호를 고치면 앞 결과를 거둔다
+  $$("[data-ex]").forEach((x) => x.addEventListener("click", () => { picked = named = false; [inA.value, inB.value] = x.dataset.ex.split(" "); live(); run(); }));
   /** 다른 쪽에서 건네받은 번호(# 뒤)나, 뒤로 왔을 때 이 화면에 남겨 둔 것을 다시 편다. */
   const open = () => {
     const h = location.hash.startsWith("#a=") && new URLSearchParams(location.hash.slice(1));
-    const go = h ? { a: h.get("a"), b: h.get("b"), f: { na: h.get("na"), nb: h.get("nb") } } : history.state?.kin;
+    const go = h ? { a: h.get("a"), b: h.get("b"), named: h.has("na"), f: { na: h.get("na"), nb: h.get("nb") } } : history.state?.kin;
+    picked = !!go?.picked; named = !!go?.named;
     if (go?.a) { inA.value = String(go.a).slice(0, 40); inB.value = String(go.b || "").slice(0, 40); touched = true; }
     live();
     if (go?.b) run(go.f); else if (go?.a) { hide(); inB.focus(); }
@@ -532,7 +680,7 @@ function checker() {
   const load = () => fetch(BASE + "/assets/regs.json", { signal: AbortSignal.timeout?.(15000) }).then((r) => (r.ok ? r.json().catch(() => Promise.reject("broken")) : Promise.reject(r.status))).then((x) => {
     if (!x?.makers || !x?.items) return Promise.reject("broken");
     REGS = x; fail.hidden = true;
-    if (last && !result.hidden && !price.hidden) { const held = result.contains(document.activeElement), { h, kind } = draw(last.a, last.b); last.kind = kind; if (held) h.focus({ preventScroll: true }); }
+    if (last && !result.hidden && !price.hidden) { const held = result.contains(document.activeElement), { h, kind } = draw(last.a, last.b); last.kind = kind; unit(); if (held) h.focus({ preventScroll: true }); }
   }).catch((why) => {
     $("#regs-why").textContent = typeof why === "number" ? say("regs-http", { n: why }) : say(why === "broken" ? "regs-broken" : "regs-net");
     fail.hidden = false;
@@ -543,13 +691,13 @@ function checker() {
   /* 상표로 찾아보기 */
   const word = $("#brand");
   if (!word) return;
-  const flat = (x) => wide(x).toLowerCase().replace(/\s/g, ""), puts = $$("#brand-list .put"), none = $("#brand-none"), told = $("#brand-told"), list = $("#brand-list");
+  const flat = (x) => wide(x).toLowerCase().replace(/[^0-9a-z가-힣]/g, ""), puts = $$("#brand-list .put"), none = $("#brand-none"), told = $("#brand-told"), list = $("#brand-list");
   const sift = () => {
     const w = flat(word.value);
-    puts.forEach((x) => { x.parentNode.hidden = !flat(x.dataset.name).includes(w); });
+    puts.forEach((x) => { x.parentNode.hidden = ![x.dataset.name, ...(x.dataset.aka || "").split("|")].some((n) => flat(n).includes(w)); }); // 티오피, TOP처럼 달리 적은 이름도 함께 찾는다
     $$("li", list).forEach((x) => { x.hidden = !$("div:not([hidden])", x); });
     const found = puts.some((x) => !x.parentNode.hidden);
-    none.hidden = found; none.textContent = found ? "" : say("nobrand", { word: word.value.trim() });
+    none.hidden = found; none.textContent = found ? "" : $('#msgs [data-m="cosmetic"]').dataset.names.split("|").some((n) => flat(n).includes(w)) ? say("cosmetic") : say("nobrand", { word: word.value.trim() });
     list.open = (!!w && found) || innerWidth >= 1024;
   };
   sift();
@@ -564,7 +712,7 @@ function checker() {
     const both = inA.value && inB.value;
     told.textContent = say("picked", { side: left ? "왼손" : "오른손", name: a.dataset.name.replace(/^(.+) \1/, "$1"), next: both ? "" : `이제 ${left ? "오른손" : "왼손"} 제품을 고르세요.` }); told.hidden = false;
     word.value = ""; sift();
-    if (both) { picked = true; run(); } else { word.focus({ preventScroll: true }); $("#byname").scrollIntoView({ block: "start", behavior: CALM ? "auto" : "smooth" }); }
+    if (both) { picked = named = true; run(); } else { word.focus({ preventScroll: true }); $("#byname").scrollIntoView({ block: "start", behavior: CALM ? "auto" : "smooth" }); }
   });
 }
 
@@ -582,27 +730,27 @@ async function send(text, link, out) {
 
 /* ── 형제 수첩 */
 function book() {
-  const box = $("#book"), v = Store.read(), rows = changes(v), kept = Object.entries(v.watch).filter(([s]) => KIN.pairs[s]);
+  const box = $("#book"), v = Store.read(), news = since(v), rows = [...changes(v), ...news.rows], kept = Object.entries(v.watch).filter(([s]) => KIN.pairs[s]);
   $("#changes").hidden = !rows.length;
   if (rows.length) {
     const ok = el("button", "ghost", "확인함"); ok.type = "button";
-    ok.addEventListener("click", () => {
-      const w = Store.read(); w.seen = WEEK;
-      for (const s in w.watch) if (KIN.pairs[s]) w.watch[s] = { week: WEEK, both: KIN.pairs[s].both };
-      for (const no in w.kin) if (NOS[no]) w.kin[no] = names(no);
-      if (Store.write(w)) book();
-    });
-    $("#changes").replaceChildren(el("b", "", "지난번 이후 달라진 것"), changeList(rows), ok);
+    ok.addEventListener("click", () => { if (seenAll()) book(); });
+    $("#changes").replaceChildren(el("b", "", "지난번 이후 달라진 것"), ...(news.note ? [el("p", "small", news.note)] : []), changeList(rows), ok);
   }
-  $("#watching").replaceChildren(...(kept.length ? [el("h2", "", "담아 둔 쌍"), ...kept.map(([s]) => {
+  $("#watching").replaceChildren(...(kept.length ? [el("h2", "", "담아 둔 쌍"), ...kept.map(([s, w]) => {
     const p = KIN.pairs[s], m = el("div", "kept"), a = el("a", "", p.name), del = el("button", "link", "빼기");
     a.href = `${BASE}/pair/${encodeURIComponent(s)}/`; del.type = "button"; del.setAttribute("aria-label", `${p.name} 빼기`);
     del.addEventListener("click", () => { const w = Store.read(); delete w.watch[s]; if (Store.write(w)) book(); });
-    m.append(a, el("span", "small", `함께 권한 답 지금까지 ${p.both}편, 이번 주 ${p.now}편`), askLinks(p.qs), del);
+    const paid = paidOf(w), call = p.name.split(", "), go = el("a", "btn ghost", paid ? "오늘 값 넣기" : "값 넣기"); go.href = priceGo(s); go.setAttribute("aria-label", `${p.name} ${go.textContent}`);
+    m.append(a);
+    if (paid) ["a", "b"].forEach((x, i) => { const now = paid[x], old = paid.was?.[x]; m.append(el("p", "", `${call[i]}: ${PER[paid.by]} ${won(now, paid.by)}(${paid.day})` + (!old ? "" : won(now, paid.by) === won(old, paid.by) ? `, ${paid.was.day}과 같은 값` : `, ${paid.was.day}보다 ${gap(now, old, paid.by)} ${now > old ? "올랐습니다" : "내렸습니다"}`))); });
+    const acts = el("p", "row"); acts.append(go, del);
+    m.append(acts, el("span", "small", `함께 권한 답 지금까지 ${p.both}편, 이번 주 ${p.now}편`), record(p));
+    if (w.said) m.append(el("p", "small", `견준 답: ${w.said}`));
     return m;
   })] : []));
   $("#wipe").hidden = !v.pairs.length && !kept.length;
-  $("#demo").hidden = !!(v.pairs.length || kept.length); document.body.classList.toggle("noted", !!v.pairs.length);
+  $("#demo").hidden = !!(v.pairs.length || kept.length); document.body.classList.toggle("noted", !!(v.pairs.length || kept.length));
   if (!v.pairs.length) return;
   box.replaceChildren(...v.pairs.map((p, i) => {
     const m = el("article", "memo entry"), top = el("header");
@@ -616,14 +764,17 @@ function book() {
       paid.forEach(([s, x]) => {
         const tr = el("tr"), name = el("th", "", x.name), was = el("td"), now = el("td");
         name.scope = "row"; name.prepend(el("i", "dot " + s));
-        if (x.was) was.append(el("span", "", `${PER[x.was.by]} ${won(x.was.unit)}`), el("span", "", x.was.day)); else was.append("없음");
-        now.append(el("span", "", PER[x.by]), el("b", "", won(x.unit)));
+        if (x.was) was.append(el("span", "", `${PER[x.was.by]} ${won(x.was.unit, x.was.by)}`), el("span", "", x.was.day)); else was.append("없음");
+        now.append(el("span", "", PER[x.by]), el("b", "", won(x.unit, x.by)));
         if (x.day !== p.day) now.append(el("span", "", `${x.day}에 적은 값`));
-        if (x.was && x.was.by === x.by && won(x.unit) !== won(x.was.unit)) now.append(el("span", x.unit > x.was.unit ? "up" : "down", `${gap(x.unit, x.was.unit)} ${x.unit > x.was.unit ? "올랐습니다" : "내렸습니다"}`)); // 같은 단위로 적었을 때만
+        if (x.was && x.was.by === x.by && won(x.unit, x.by) !== won(x.was.unit, x.by)) now.append(el("span", x.unit > x.was.unit ? "up" : "down", `${gap(x.unit, x.was.unit, x.by)} ${x.unit > x.was.unit ? "올랐습니다" : "내렸습니다"}`)); // 같은 단위로 적었을 때만
         tr.append(name, was, now); rows.append(tr);
       });
       m.append(t);
     }
+    if (p.said) m.append(el("p", "small", `견준 답: ${p.said}`));
+    const kin = kinPair(p);
+    if (kin) m.append(record(kin));
     for (const no of new Set([p.a.no, p.b.no])) {
       if (!NOS[no]?.members.length) continue;
       const kin = el("p", "small", `${no}에 올라 있는 AI 추천 제품: `);
@@ -646,24 +797,42 @@ if ($("#book")) {
   $("#book-share").addEventListener("click", (e) => send(Store.read().pairs.slice(0, 10).map((p) => `${p.a.name}, ${p.b.name}: ${KINDS[p.kind]}`).join("\n"), `${location.origin}${BASE}/check/`, e.target));
 }
 
-/* ── 다시 온 사람: 첫 화면 맨 위 한 줄에서 달라진 것과 지난 값을 알린다. 맞대기 단추가 화면 밖으로 밀리지 않게 자세한 것은 접어 둔다 */
+/* ── 다시 온 사람: 첫 화면 맨 위 한 줄에서, 마지막으로 본 측정 주와 이번 주를 견줘 달라진 것과 지난 값을 알린다. 맞대기 단추가 화면 밖으로 밀리지 않게 자세한 것은 접어 둔다 */
 if ($("#again")) {
-  const v = Store.read(), rows = changes(v), box = $("#again"), p = v.pairs[0], fresh = v.seen && v.seen < WEEK;
-  if (rows.length || p) {
+  const v = Store.read(), box = $("#again");
+  /** 가장 최근에 값을 적은 둘. 맞대기 화면에서 수첩에 적은 쌍과, 쌍을 담으며 값을 넣은 것을 함께 본다. */
+  const latest = (v) => {
+    const kept = Object.entries(v.watch).filter(([s]) => KIN.pairs[s]).map(([s, w]) => [s, paidOf(w)]).filter(([, x]) => x).map(([s, x]) => {
+      const n = KIN.pairs[s].name.split(", "), one = (k, i) => ({ name: n[i], unit: x[k], by: x.by, day: x.day, was: x.was && { unit: x.was[k], by: x.by, day: x.was.day } });
+      return { a: one("a", 0), b: one("b", 1), day: x.day, go: priceGo(s) };
+    });
+    return [...v.pairs.slice(0, 1), ...kept].sort((x, y) => (x.day < y.day ? 1 : x.day > y.day ? -1 : 0))[0];
+  };
+  const paint = (v) => {
+    const news = since(v), rows = [...changes(v), ...news.rows], p = latest(v), fresh = v.seen && v.seen < WEEK, back = v.last && v.last < today();
+    const mine = Object.keys(v.watch).filter((s) => KIN.pairs[s] && !rows.some((x) => x.slug === s));
+    box.hidden = !(rows.length || p || fresh || back); document.body.classList.toggle("been", !box.hidden); box.replaceChildren();
+    if (box.hidden) return;
     const more = el("details"), a = el("a", "", "수첩 열기"), now = p?.day === today();
     a.href = BASE + "/note/";
-    const moved = p && [p.a, p.b].find((x) => x.was && x.was.by === x.by && won(x.unit) !== won(x.was.unit)); // 지난번보다 오르내린 것
-    const diff = moved && `지난번보다 ${gap(moved.unit, moved.was.unit)} ${moved.unit > moved.was.unit ? "올랐습니다" : "내렸습니다"}`;
-    more.append(el("summary", "", rows.length ? `달라진 것 ${rows.length}가지` : fresh ? "새 측정 주가 들어왔습니다" : diff ? diff : p.a.unit || p.b.unit ? (now ? "오늘 적은 값" : "지난 장날 값") : "지난번에 맞댄 둘"));
+    const moved = p && [p.a, p.b].find((x) => x.was && x.was.by === x.by && won(x.unit, x.by) !== won(x.was.unit, x.by)); // 지난번보다 오르내린 것
+    const diff = moved && `지난번보다 ${gap(moved.unit, moved.was.unit, moved.by)} ${moved.unit > moved.was.unit ? "올랐습니다" : "내렸습니다"}`;
+    const line = el("summary"); more.append(line); line.append(el("span", "", rows.length ? `지난번 뒤 달라진 것 ${rows.length}가지` : fresh ? "새 측정 주가 들어왔습니다" : diff ? diff : p ? (p.a.unit || p.b.unit ? (now ? "오늘 적은 값" : `지난번에 적은 값(${p.day})`) : "지난번에 맞댄 둘") : "지난번에 오신 뒤 새 측정 주는 없습니다"));
+    if (news.note) more.append(el("p", "small", news.note + (rows.length ? "" : " 새로 나오거나 빠진 쌍이 없습니다.")));
     if (rows.length) more.append(changeList(rows));
+    mine.forEach((s) => { const q = KIN.pairs[s], line = el("p", "", `${q.name}: ${q.state} `); line.append(askLinks(q.qs)); more.append(line); });
+    if (!fresh && today() < KIN.next) more.append(el("p", "small", `지금 자료는 ${WEEK} 주 것입니다. 다음 자료는 ${KIN.next}에 받습니다.`));
     if (p) {
-      const said = [p.a, p.b].map((x) => x.name + (x.unit ? `: ${PER[x.by]} ${won(x.unit)}` : "")).join(", ");
-      more.append(el("p", "", `${now ? "오늘" : `지난 장날(${p.day})`} ${p.a.unit || p.b.unit ? "적은 값" : "맞댄 둘"}. ${said}${diff ? `. ${moved.name}: ${diff}` : ""}`));
+      const said = [p.a, p.b].map((x) => x.name + (x.unit ? `: ${PER[x.by]} ${won(x.unit, x.by)}` : "")).join(", ");
+      more.append(el("p", "", `${now ? "오늘" : `지난번(${p.day})`} ${p.a.unit || p.b.unit ? "적은 값" : "맞댄 둘"}. ${said}${diff ? `. ${moved.name}: ${diff}` : ""}`));
     }
-    more.append(a); box.append(more);
-    if (p) { const go = el("a", "btn", "오늘 값 넣기"); go.href = toCheck(p); box.append(go); }
-    box.hidden = false; document.body.classList.add("been");
-  }
+    const foot = el("p", "links"); foot.append(a);
+    if (rows.length || fresh) { const ok = el("button", "link", "확인함"); ok.type = "button"; ok.addEventListener("click", () => { if (seenAll()) { paint(Store.read()); (box.hidden ? $(".meet") : $("summary", box)).focus({ preventScroll: true }); } }); foot.append(ok); }
+    more.append(foot); box.append(more);
+    if (p) { const go = el("a", "btn", "오늘 값 넣기"); go.href = p.go || toCheck(p); box.append(go); }
+  };
+  paint(v);
+  Store.write({ ...v, seen: v.seen || WEEK, last: today() }, true); // 다음에 오면 이 주와 견준다. 본 주(seen)는 [확인함]을 눌러야 넘어간다. 못 적어도 화면은 그대로다
 }
 
 /* ── 직접 찍은 사진 크게 보기 */
@@ -677,6 +846,8 @@ if ($("#again")) {
     look.addEventListener("close", () => links[at].focus({ preventScroll: true }));
   }
 }
+/* 접힌 주를 가리키는 주소(새 소식의 링크)로 오면 그 주를 편다 */
+if (location.hash.startsWith("#w-")) { const t = document.getElementById(location.hash.slice(1)), box = t?.closest("details"); if (box) { box.open = true; t.scrollIntoView(); } }
 /* 머리의 이번 주 줄은 바깥을 누르거나 Esc를 누르면 접힌다 */
 {
   const bar = $(".weekbar");

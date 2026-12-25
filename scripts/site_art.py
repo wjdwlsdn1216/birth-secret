@@ -1,4 +1,4 @@
-"""직접 그린 SVG: 포장(봉지, 상자)의 앞뒤, 붉은 도장, 선 아이콘, 사진 위의 붉은 테, 번호가 있는 곳 그림. 남의 그림이나 상표 그림은 쓰지 않는다."""
+"""직접 그린 SVG: 포장(컵, 종이팩, 봉지, 상자)의 앞뒤, 붉은 도장, 선 아이콘, 사진 위의 붉은 테, 번호가 있는 곳 그림. 남의 그림이나 상표 그림은 쓰지 않는다."""
 import json
 from itertools import count
 
@@ -23,11 +23,13 @@ ICON = {
     "go": '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
     "out": '<path d="M8 16 17 7M9.5 6.5h8v8"/>',
     "close": '<path d="m6 6 12 12M18 6 6 18"/>',
-    # 분야: 코인육수, 콜라겐 스틱, 유산균 통, 선크림 튜브, 생수병
+    # 분야: 컵커피, 단백질 음료 팩, 코인육수, 콜라겐 스틱, 유산균 통, 선크림 튜브, 생수병
     "coin": '<ellipse cx="12" cy="9" rx="8" ry="4.5"/><path d="M4 9v5c0 2.5 3.6 4.5 8 4.5s8-2 8-4.5V9"/><ellipse cx="12" cy="9" rx="2.6" ry="1.3"/>',
     "stick": '<path d="M5.5 4.5h4v15h-4zM14.5 4.5h4v15h-4z"/><path d="M5.5 7.5h4M14.5 7.5h4M5.5 17h4M14.5 17h4"/>',
     "capsule": '<path d="M8 3.5h8v3H8zM7 6.5h10a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V8A1.5 1.5 0 0 1 7 6.5z"/><path d="M5.5 11h13M5.5 16.5h13"/>',
     "tube": '<path d="M5.5 3.5h13l-2 13.5h-9zM8.5 17h7v3.5h-7z"/><path d="M6 6.5h12"/>',
+    "cup": '<path d="M7 3.5h10l1 4H6zM6.8 7.5h10.4l-1.4 13H8.2z"/><path d="M7.3 12h9.4M7.8 16.5h8.4"/>',
+    "carton": '<path d="M6.5 6.5h11v14h-11zM9.5 3.5h5v3h-5z"/><path d="M6.5 10.5h11M6.5 16.5h11"/>',
     "bottle": '<path d="M10 3.5h4V6l2.5 3v10a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 19V9L10 6z"/><path d="M7.5 11.5h9M7.5 16h9"/>',
 }
 
@@ -41,13 +43,28 @@ def dot(side):
     return f'<i class="dot {side}"></i>'
 
 
-# ── 봉지와 상자. 200x262 칸
+# ── 컵, 종이팩, 봉지, 상자. 200x262 칸
 BODY = "M13 11 Q100 7 187 11 L188.5 42 C185 49 185 55 187.5 62 C193 118 194 188 188 243 Q186 249 178 250 Q100 258 22 250 Q14 249 12 243 C6 188 7 118 12.5 62 C15 55 15 49 11.5 42 Z"
 RIB = "".join(f"M{x} 13.5V35" for x in range(20, 184, 6))
 SHADOW = f'<ellipse cx="100" cy="252" rx="88" ry="5" fill="{INK}" opacity=".16"/>'
 FISH = '<g transform="{}"><path d="M0 0C10-9 34-10 52-2l12-7-3 10 5 8-14-4C34 12 10 9 0 0z" fill="#8FA3A6"/><path d="M4-1C16-7 34-7 50-1 34 1 16 2 4-1z" fill="#5F7679"/><circle cx="8" cy="-.5" r="1.6" fill="#1F1B16"/><path d="M15-4c2 3 2 5 0 8" stroke="#F4EEE1" stroke-width="1.3" fill="none"/><path d="M24 4l5-7M31 5l5-8M38 4l4-7" stroke="#B5703C" stroke-width="2" fill="none"/></g>'
 STICK = '<g transform="{}"><path d="M0 0h20v70H0z" fill="{}"/><path d="M0 0h20v9H0zM0 61h20v9H0z" fill="{}"/><path d="M3 2v5M7 2v5M11 2v5M15 2v5M3 63v5M7 63v5M11 63v5M15 63v5" stroke="#FFFEFB" stroke-width="1" opacity=".6"/><path d="M10 24q6 8 0 13q-6-5 0-13z" fill="#FFFEFB" opacity=".9"/></g>'
 CAP = '<g transform="{}"><rect x="0" y="0" width="38" height="16" rx="8" fill="#FFFEFB" stroke="#4B4137" stroke-width="1.5"/><path d="M19 0h11a8 8 0 0 1 0 16H19z" fill="{}"/><path d="M8 4h9" stroke="#CFC5B2" stroke-width="2" stroke-linecap="round"/></g>'
+
+BEAN = '<g transform="{}"><ellipse rx="19" ry="13" fill="#6B4630"/><path d="M-17-2C-7-8 5 7 17 1" stroke="#3A251A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-10-7q6-3 12-2" stroke="#9A7051" stroke-width="2" fill="none" stroke-linecap="round"/></g>'
+CUP = "M27 47H173L157 243Q156 251 147 251H53Q44 251 43 243Z"  # 아래로 좁아지는 컵 몸통
+
+
+def lid(side):
+    """컵 뚜껑."""
+    base, dark, deep, _ = TONE[side]
+    return f'<path d="M37 15Q38 9 45 9H155Q162 9 163 15L167 34H33Z" fill="{dark}"/><path d="M21 34H179Q183 34 183 38V45Q183 49 179 49H21Q17 49 17 45V38Q17 34 21 34Z" fill="{deep}"/><path d="M44 16H156" stroke="#fff" stroke-width="2.5" opacity=".25" stroke-linecap="round"/><path d="M24 41H176" stroke="#fff" stroke-width="1.6" opacity=".2"/><ellipse cx="135" cy="21" rx="10" ry="3" fill="{deep}"/>'
+
+
+def carton_top(side):
+    """종이팩 윗면과 돌려 여는 뚜껑."""
+    base, dark, deep, _ = TONE[side]
+    return f'<path d="M82 6H118V22H82Z" fill="{deep}"/><path d="M88 8V20M94 8V20M100 8V20M106 8V20M112 8V20" stroke="#fff" stroke-width="1.4" opacity=".28"/><path d="M28 42 42 20H172L158 42Z" fill="{dark}"/><path d="M158 42 172 20V236L158 252Z" fill="{deep}"/>'
 
 
 def art(shape, side):
@@ -64,6 +81,16 @@ def art(shape, side):
     if shape == "tube":  # 튜브와 해
         rays = "".join(f'<path d="M0-19v-7" transform="rotate({r})"/>' for r in range(0, 360, 45))
         return f'<path d="M50 150h44l-6 58H56z" fill="{base}"/><path d="M50 150h44l-1 7H51z" fill="{dark}"/><path d="M57 208h30v15H57z" fill="{dark}"/><path d="M61 170h22M62 178h14" stroke="{CREAM}" stroke-width="3" stroke-linecap="round"/><g transform="translate(136 184)" stroke="#D99B4A" stroke-width="3.5" stroke-linecap="round"><circle r="12" fill="#F1C988" stroke="#D99B4A" stroke-width="2.5"/>{rays}</g>'
+    if shape == "cup" and side == "a":  # 볶은 커피콩 셋과 얼음 둘
+        return '<g stroke="#8FA9AC" stroke-width="2" stroke-linejoin="round"><path d="M72 152l17-5 5 17-17 5z" fill="#E4EEEE"/><path d="M103 149l18 3-3 18-18-3z" fill="#F4F8F7"/><path d="M77 154l6-2M108 153l6 1" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>' + "".join(BEAN.format(t) for t in ("translate(77 191) rotate(-24)", "translate(121 189) rotate(22)", "translate(99 210) rotate(-4)"))
+    if shape == "cup":  # 코코아 조각과 우유갑
+        return '<path d="M61 176l34-9 12 34-34 10z" fill="#6B4630"/><path d="M73 173l12 34M85 170l11 34M67 194l36-11" stroke="#4A2F20" stroke-width="2"/><path d="M61 176l34-9" stroke="#8F6447" stroke-width="2.5"/><g stroke="#8C6A35" stroke-width="2" stroke-linejoin="round"><path d="M112 170h29v40h-29z" fill="#FFFEFB"/><path d="M112 170l6-13h17l6 13z" fill="#F3E5CA"/><path d="M117 150h19v7h-19z" fill="#FFFEFB"/></g><path d="M113 188h27v13h-27z" fill="#8FA9AC"/>'
+    if shape == "carton" and side == "a":  # 우유 방울과 바닐라 꽃
+        petals = "".join(f'<path d="M0-3Q-11-15 0-25 11-15 0-3z" transform="rotate({r})"/>' for r in range(0, 360, 72))
+        return f'<g transform="translate(77 188)" fill="#FFFEFB" stroke="{base}" stroke-width="2">{petals}<circle r="4.5" fill="#D99B4A" stroke="none"/></g><path d="M124 162q15 21 15 31a15 15 0 0 1-30 0q0-10 15-31z" fill="{base}"/><path d="M116 194q1 7 7 8" stroke="{CREAM}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    if shape == "carton":  # 곡물 이삭과 낟알
+        ears = "".join(f'<path d="M0 {y}q-13-3-13-14 12 1 13 14zM0 {y}q13-3 13-14-12 1-13 14z"/>' for y in (-2, 11, 24))
+        return f'<g transform="translate(78 180) rotate(-9)"><path d="M0-22V42" stroke="{deep}" stroke-width="2.4" fill="none"/><g fill="{base}" stroke="{deep}" stroke-width="1.3">{ears}<path d="M0-14q-7-7 0-17 7 10 0 17z"/></g></g><g fill="{dark}" stroke="{deep}" stroke-width="1.2"><ellipse cx="117" cy="196" rx="9" ry="5" transform="rotate(-20 117 196)"/><ellipse cx="134" cy="206" rx="9" ry="5" transform="rotate(14 134 206)"/><ellipse cx="113" cy="212" rx="9" ry="5"/><ellipse cx="131" cy="187" rx="9" ry="5" transform="rotate(32 131 187)"/></g>'
     raise KeyError(shape)
 
 
@@ -87,7 +114,7 @@ def rows(text, room):
 
 def fit(text, width, sizes, most):
     """줄 수가 most를 넘지 않는 가장 큰 글자 크기와 그때의 줄."""
-    for s in sizes:
+    for s in sorted(sizes, key=lambda s: (any(em(w) > width / s for w in text.split()), -s)):  # 낱말이 가운데서 잘리지 않는 크기부터
         got = rows(text, width / s)
         if len(got) <= most:
             break
@@ -96,11 +123,20 @@ def fit(text, width, sizes, most):
 
 def front(shape, side, brand, name):
     base, dark, deep, ink = TONE[side]
-    size, lines = fit(name, 152, (20, 18, 16, 14.5), 2 if brand else 3)
-    text = f'<text x="24" y="75" font-size="14" font-weight="600" opacity=".92">{e(brand)}</text>' if brand else ""
+    x = {"cup": 42, "carton": 38}.get(shape, 24)
+    size, lines = fit(name, 118 if x > 24 else 152, (20, 18, 16, 14.5), 2 if brand else 3)
+    text = f'<text x="{x}" y="75" font-size="14" font-weight="600" opacity=".92">{e(brand)}</text>' if brand else ""
     y = 99 if brand else 90 if len(lines) < 3 else 76
-    text += "".join(f'<text x="24" y="{y + i * (size + 2):g}" font-size="{size}" font-weight="800">{e(t)}</text>' for i, t in enumerate(lines))
+    text += "".join(f'<text x="{x}" y="{y + i * (size + 2):g}" font-size="{size}" font-weight="800">{e(t)}</text>' for i, t in enumerate(lines))
     i = next(_id)
+    if shape == "cup":
+        return f"""<svg viewBox="0 0 200 262" aria-hidden="true" class="pouch"><defs><clipPath id="p{i}"><path d="{CUP}"/></clipPath></defs>{SHADOW}
+<g clip-path="url(#p{i})"><path d="{CUP}" fill="{base}"/><path d="M0 134Q100 146 200 134V229Q100 239 0 229Z" fill="{CREAM}"/><path d="M0 134Q100 146 200 134M0 229Q100 239 200 229" stroke="{deep}" stroke-width="2" fill="none"/>{art(shape, side)}
+<path d="M156 40 143 262H200V40Z" fill="{deep}" opacity=".2"/><path d="M33 50 49 246H54L38 50Z" fill="#fff" opacity=".28"/></g>{lid(side)}<g fill="{ink}">{text}</g></svg>"""
+    if shape == "carton":
+        return f"""<svg viewBox="0 0 200 262" aria-hidden="true" class="pouch">{SHADOW}{carton_top(side)}
+<path d="M28 42H158V252H28Z" fill="{base}"/><path d="M28 140H158V236H28Z" fill="{CREAM}"/><path d="M28 140H158M28 236H158" stroke="{deep}" stroke-width="2"/><g transform="translate(-8 -2)">{art(shape, side)}</g>
+<path d="M32 48v86" stroke="#fff" stroke-width="3" opacity=".22"/><g fill="{ink}">{text}</g></svg>"""
     if shape == "coin":
         return f"""<svg viewBox="0 0 200 262" aria-hidden="true" class="pouch"><defs><clipPath id="p{i}"><path d="{BODY}"/></clipPath></defs>{SHADOW}
 <g clip-path="url(#p{i})"><path d="{BODY}" fill="{base}"/><path d="M0 0H200V37H0Z" fill="{dark}"/><path d="{RIB}" stroke="{deep}" stroke-width="1.4" opacity=".55"/><path d="M0 47H200M0 51.5H200" stroke="{deep}" stroke-width="1.6" opacity=".7"/>
@@ -117,9 +153,10 @@ def front(shape, side, brand, name):
 def back(shape, side, name, maker, labels=("등록 이름", "제조업소")):
     """흰 뒷면의 작은 글씨 표: 등록 이름과 제조업소."""
     base, dark, deep, _ = TONE[side]
-    left = 20 if shape == "coin" else 22
-    size, lines = fit(name, 142, (17, 15.5, 14), 3)
-    msize, who = fit(maker, 142, (15.5, 14, 13), 2)
+    left, right = {"coin": (20, 180), "cup": (41, 159), "carton": (34, 152)}.get(shape, (22, 168))
+    room = right - left - 14
+    size, lines = fit(name, min(room, 142), (17, 15.5, 14), 3) if room > 130 else fit(name, room, (17, 15.5, 14, 13), 4 if em(name) > 20 else 3)
+    msize, who = fit(maker, min(room, 142), (15.5, 14, 13), 2)
     y = 73
     t = f'<text x="{left + 8}" y="{y}" class="k">{labels[0]}</text>'
     for x in lines:
@@ -131,8 +168,12 @@ def back(shape, side, name, maker, labels=("등록 이름", "제조업소")):
     for x in who:
         y += msize + 3
         t += f'<text x="{left + 8}" y="{y:g}" class="v" font-size="{msize}">{e(x)}</text>'
-    right = 180 if shape == "coin" else 168
     table = f'<g class="bt"><path d="M{left} 57H{right}V{y + 10:g}H{left}ZM{left} {mid:g}H{right}" fill="none" stroke="{INK}" stroke-width="1.3"/>{t}</g>'
+    if shape == "cup":
+        i = next(_id)
+        return f"""<svg viewBox="0 0 200 262" aria-hidden="true" class="pouch"><defs><clipPath id="p{i}"><path d="{CUP}"/></clipPath></defs>{SHADOW}<g clip-path="url(#p{i})"><path d="{CUP}" fill="{WHITE}"/><path d="M0 229Q100 239 200 229V262H0Z" fill="{base}"/><path d="M156 40 143 262H200V40Z" fill="#8A7E6A" opacity=".14"/></g><path d="{CUP}" fill="none" stroke="{INK}" stroke-width="1.2" opacity=".35"/>{lid(side)}{table}</svg>"""
+    if shape == "carton":
+        return f"""<svg viewBox="0 0 200 262" aria-hidden="true" class="pouch">{SHADOW}{carton_top(side)}<path d="M28 42H158V252H28Z" fill="{WHITE}"/><path d="M28 236H158V252H28Z" fill="{base}"/><path d="M28 42H158V252H28Z" fill="none" stroke="{INK}" stroke-width="1.2" opacity=".35"/>{table}</svg>"""
     if shape == "coin":
         i = next(_id)
         return f"""<svg viewBox="0 0 200 262" aria-hidden="true" class="pouch"><defs><clipPath id="p{i}"><path d="{BODY}"/></clipPath></defs>{SHADOW}<g clip-path="url(#p{i})"><path d="{BODY}" fill="{WHITE}"/><path d="M0 0H200V37H0Z" fill="{base}"/><path d="{RIB}" stroke="{deep}" stroke-width="1.4" opacity=".5"/><path d="M0 47H200M0 51.5H200" stroke="#CFC5B2" stroke-width="1.5"/><path d="M0 230Q100 212 200 230V262H0Z" fill="{base}"/><path d="M183 37C177 90 183 160 178 262H200V37Z" fill="#8A7E6A" opacity=".16"/></g><path d="{BODY}" fill="none" stroke="{INK}" stroke-width="1.2" opacity=".35"/><circle cx="100" cy="24" r="6" fill="#F1ECE0"/>{table}</svg>"""

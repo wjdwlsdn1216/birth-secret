@@ -6,7 +6,7 @@ import base64
 import io
 import shutil
 
-from site_art import back, dot, front, ic, ring, seal, wordmark
+from site_art import back, front, ic, ring, seal, wordmark
 from site_core import OUT, ROOT, SRC, e, load
 
 STORE = ROOT / "static" / "og"
@@ -48,15 +48,13 @@ def scenes():
     shot = lambda name: f'<img class="shot" src="{uri(ROOT / "static/photos" / name, "image/webp")}">'
     icon = lambda name: f'<div class="big">{ic(name)}</div>'
     pairs = list(d["pairs"].values())
-    first = next(p for p in pairs if (p["a"], p["b"]) == ("yondu", "haetong"))
-    of = lambda fid: next((p for p in pairs if p["field"] == fid), None)
+    first = pages.first_pair()
+    of = lambda fid: pages.lead(d["fields"][fid]) if d["fields"][fid]["pairs"] else None
     real = next(r for r in d["real"] if r["crop"] == "label-matseon-hwangtae.webp")
     label = f'<div class="ph"><img src="{uri(ROOT / "static/photos" / real["crop"], "image/webp")}">{ring(real["box"])}</div>'
-    tags = "".join(f'<div class="tag"><p class="nm">{dot(s)}{e(n)}</p><p class="won">{won}<small>원/알</small></p></div>' for s, n, won in (("a", "샘표 연두", "279"), ("b", "해통령", "534")))
-    assert "279원" in first["hook"] and "534원" in first["hook"]  # 화면의 한 문장과 같은 값만 쓴다
-    yield "home.png", text("279원과 534원,<br>둘은 무슨 사이일까요?", "", f'<div class="tags">{tags}</div><p class="p">{e(first["quote_a"]["ai"])}가 한 답에 적은 값, 측정 주 {first["quote_a"]["week"]}</p>'), two(first, stamp=True), ""
+    yield "home.png", text("맥심 T.O.P 컵과<br>서울우유 커피타운,<br>등록 기록에는 같은 업소", f"AI가 한 답에서 따로 권한 커피 두 컵입니다. {e(first["quote_a"]["ai"])}, 측정 주 {first["quote_a"]["week"]}", digits(first["key"])), two(first, stamp=True), ""
     yield "check.png", text("손에 든 둘을<br>맞대 보세요", "뒷면 번호 앞 11자리", digits(first["key"])), two(first, turned=True, stamp=True), ""
-    yield "note.png", text("형제 수첩", "맞대 본 쌍과 그때 값을 적어 두면, 다음 장날 올랐는지 나옵니다."), icon("note"), ""
+    yield "note.png", text("형제 수첩", "맞대 본 쌍과 그때 값을 적어 두면, 다음에 장 볼 때 올랐는지 나옵니다."), icon("note"), ""
     yield "where.png", text("번호는<br>뒷면에 있습니다", "작은 글씨 표의 ‘품목보고번호’ 줄"), label, "photo"
     yield "market.png", text("마트에서 직접<br>뒤집어 봤습니다", "국물 제품의 앞면과 뒷면"), shot("yondu-hanu.webp"), ""
     yield "found.png", text("AI 답과 뒷면 번호를<br>맞대어 찾은 것"), two(first, stamp=True), ""
@@ -69,12 +67,12 @@ def scenes():
     for f in d["fields"].values():
         p = of(f["id"])
         if p:
-            yield f"f/{f['slug']}.png", text(f"{e(f['name'])}<br>가족관계", "만든 곳이 같은 제품끼리"), shot("yondu-sagol.webp") if f["id"] == "coin" else two(p), ""
+            yield f"f/{f['slug']}.png", text(f"{e(f['name'])}<br>가족관계", "등록 번호로 묶은 AI 추천 제품" if f["rule"] == "number" else "제조업자가 같은 제품끼리"), shot("yondu-sagol.webp") if f["id"] == "coin" else two(p), ""
         else:
             yield f"f/{f['slug']}.png", text(e(f["name"]), "AI가 같은 수원지 이야기를 꺼냈습니다."), icon("bottle"), ""
     for q in d["questions"].values():
         p = of(q["field"])
-        yield f"q/{q['slug']}.png", text(f"“{e(q['text'])}”", "AI가 꺼낸 제품과 만든 곳"), two(p) if p else icon("bottle"), ""
+        yield f"q/{q['slug']}.png", text(f"“{e(q['text'])}”", f"AI가 꺼낸 제품과 {'등록 업소' if load()['fields'][q['field']].get('judged') else '만든 곳'}"), two(p) if p else icon("bottle"), ""
     for p in pairs:
         a, b = (e(m[p[x]]["name"]) for x in "ab")
         yield f"pair/{p['slug']}.png", text(f"{a},<br>{b}", "번호 앞 11자리가 같습니다." if len(p["key"]) == 11 and p["key"].isdigit() else f"제조업자가 모두 {e(p['maker'])}", digits(p["key"]) if p["key"].isdigit() else ""), two(p, stamp=True), ""

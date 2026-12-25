@@ -1,7 +1,9 @@
 {
- "about": "만드는 코드와 따로 짠 코드로 2026-12-24에 센 값(코인육수와 등록 번호, 콜라겐, 유산균, 선크림, 생수. 번호가 하나뿐인 답, 이번 주 편수, 비오틴맥스와 캡슐 플러스 편수는 한 번 더 따로 셈). 최근 측정 주가 아래와 같을 때 화면 자료와 하나하나 맞댄다. 번호가 하나뿐인 답(sole)은 2026-12-25에 만드는 코드와 따로 짠 코드로 원문과 등록 기록을 읽어 다시 센 값 0이다: 줄 이름만 다른 같은 맛의 등록(F1·F2)까지 한 제품으로 본 기준이고, 등록 이름을 글자 그대로만 보면 2다. 새 주가 들어오면 값이 늘어나는 것이 맞으므로 줄지 않았는지만 본다.",
+ "about": "만드는 코드와 따로 짠 코드로 2026-12-24에 센 값(코인육수와 등록 번호, 콜라겐, 유산균, 선크림, 생수. 번호가 하나뿐인 답, 이번 주 편수, 비오틴맥스와 캡슐 플러스 편수는 한 번 더 따로 셈). 최근 측정 주가 아래와 같을 때 화면 자료와 하나하나 맞댄다. 번호가 하나뿐인 답(sole)은 2026-12-25에 만드는 코드와 따로 짠 코드로 원문과 등록 기록을 읽어 다시 센 값 0이다: 줄 이름만 다른 같은 맛의 등록(F1·F2)까지 한 제품으로 본 기준이고, 등록 이름을 글자 그대로만 보면 2다. 컵커피와 단백질 음료는 2026-12-26에 다른 사람이 다른 코드로 답 본문을 읽고 센 값이다(만드는 코드는 data/judged.json으로 센다). 같은 날 등록 근거가 없는 맛(테이크핏 호박고구마, 셀렉스 딸기초콜릿 등)을 빼고 따로 짠 코드로 다시 세어 셀렉스와 테이크핏은 8편, 테이크핏과 더단백 커피는 12편이다. 단백질 음료의 답은 66편을 받았으나 한 편이 빈 답이라 65편이다. 새 주가 들어오면 값이 늘어나는 것이 맞으므로 줄지 않았는지만 본다.",
  "latest_week": "2026-12-20",
  "values": {
+  "fields.coffee.n": 66, "fields.coffee.week_count": 9, "fields.coffee.sib": 13, "fields.coffee.sib_ais": 8, "fields.coffee.sib_weeks": 8, "fields.coffee.sole": 2, "fields.coffee.front": 6, "fields.coffee.said": 0, "fields.coffee.maker_talk": 4, "fields.coffee.unsure": 9,
+  "fields.protein.n": 65, "fields.protein.week_count": 9, "fields.protein.sib": 24, "fields.protein.sole": 0, "fields.protein.said": 0, "pairs.매일-셀렉스-프로핏-남양-테이크핏-맥스.both": 8, "pairs.남양-테이크핏-맥스-빙그레-더단백-커피.both": 12, "members.dodan.n": 24, "fields.protein.unsure": 6, "fields.protein.blank": 1, "families.20220683129.together": 8, "families.20200401439.together": 20, "families.20080395120.together": 13,
   "fields.coin.n": 66, "fields.coin.week_count": 9, "fields.coin.ais": 9, "fields.coin.sib": 12, "fields.coin.sole": 0, "fields.coin.sib_ais": 4, "fields.coin.sib_weeks": 9, "fields.coin.said": 0, "fields.coin.pair_together": 3, "fields.coin.pair_count": 6,
   "fields.collagen.n": 26, "fields.collagen.sib": 5, "fields.collagen.sib_ais": 2, "fields.collagen.said": 0,
   "fields.probiotics.n": 26, "fields.probiotics.sib": 0,
@@ -12,6 +14,7 @@
   "cousins.0.both": 4, "members.haetong.n": 36, "members.yondu.n": 6, "members.secret.n": 11, "members.matseon.n": 31, "members.baekseol.n": 33
  },
  "numbers": {
+  "20080395120": "(주)서울에프엔비 횡성지점", "20200401439": "(주)서울에프엔비", "20220683129": "(주)함소아제약 익산공장",
   "20180596498": "빅마마씨푸드(주)F1", "20220857364": "빅마마씨푸드(주)F2", "20210352084": "(주)놀이터컴퍼니", "20250565377": "(주)놀이터컴퍼니", "20070391155": "(주)해마", "20040020008": "주식회사 노바렉스", "20070017035": "코스맥스엔비티(주)", "20240683424": "(주)선제", "19910144038": "씨제이제일제당"
  }
 }

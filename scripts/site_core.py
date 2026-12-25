@@ -19,7 +19,7 @@ NAME = "출생의 비밀"
 GR = "https://www.genrank.com/ko-kr"
 FOOD_VIEW = "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815"
 HF_VIEW = "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823"
-HONEST = "같은 곳에서 만들었다고 같은 제품은 아닙니다. 원료와 배합, 등급은 브랜드마다 다를 수 있습니다."
+HONEST = "같은 곳에 올라 있다고 같은 제품은 아닙니다. 원료와 배합, 등급은 브랜드마다 다를 수 있습니다."
 SHOT = "2026-12-24 직접\u00a0촬영"
 STORE_FAIL = "이 브라우저는 저장이 막혀 있거나 자리가 없습니다. 맞대기는 그대로 되지만 수첩에는 남지 않습니다."
 ARROW = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 17 7M9.5 6.5h8v8"/></svg>'  # 바깥(GenRank.com)으로 나가는 링크의 표시
@@ -61,22 +61,27 @@ def cell(path):
     return f'<span data-f="{e(path)}">{at(path):,}</span>'
 
 
+def last_of(word):
+    """조사를 정할 마지막 글자. 끝에 붙은 괄호는 소리 내어 읽지 않으므로 그 앞을 본다."""
+    return re.sub(r"[^가-힣A-Za-z0-9]", "", re.sub(r"\s*\([^()]*\)\s*$", "", word) or word)[-1:]
+
+
 def josa(word, pair):
-    """받침에 맞는 조사를 붙인다. josa("해통령", "과와") → "해통령과" """
-    last = re.sub(r"[^가-힣A-Za-z0-9]", "", word)[-1:]
+    """받침에 맞는 조사를 붙인다. josa("해통령", "과와") → "해통령과", josa("T.O.P", "과와") → "T.O.P와" """
+    last = last_of(word)
     if "가" <= last <= "힣":
         return word + (pair[0] if (ord(last) - 0xAC00) % 28 else pair[1])
     if last.isdigit():
         return word + (pair[0] if last in "013678" else pair[1])
-    return f"{word}{pair[0]}({pair[1]})"
+    return word + (pair[0] if last.lower() in tuple("lmnr") else pair[1])  # 로마자는 글자 이름으로: 엘, 엠, 엔, 알만 받침이 있다
 
 
 def ro(word):
     """으로/로. 받침이 없거나 ㄹ이면 '로'. ro("20040020016") → "20040020016으로" """
-    last = re.sub(r"[^가-힣A-Za-z0-9]", "", word)[-1:]
+    last = last_of(word)
     if "가" <= last <= "힣":
         return word + ("로" if (ord(last) - 0xAC00) % 28 in (0, 8) else "으로")
-    return word + ("으로" if last.isdigit() and last in "036" else "로")
+    return word + ("으로" if last.lower() in tuple("036mn") else "로")
 
 
 # ── 주소
@@ -210,7 +215,7 @@ def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip=""):
 </main>
 <footer class="foot"><div class="wrap">
 <p class="s"><b>출처: <a href="https://www.genrank.com">GenRank.com</a></b> (AI 답 원문과 추천 항목, 최근 측정 주 {d['latest_week']}).</p>
-<p class="s">번호와 제조 업소는 <a href="{FOOD_VIEW}">식품안전나라</a> (2026-12-24 확인), 포장 사진은 {SHOT}.</p>
+<p class="s">번호와 제조 업소는 <a href="{FOOD_VIEW}">식품안전나라</a> (2026-12-24, 2026-12-26 확인), 포장 사진은 {SHOT}.</p>
 <p>{HONEST} AI가 이름을 꺼낸 횟수는 품질이나 판매 순위가 아닙니다. 형제 확인서는 놀이용이며 실제 증명서가 아닙니다. 이 사이트는 여기 나오는 회사들과 관계가 없습니다.</p>
 <p class="footlinks"><a href="{url('about/')}">자료와 방법, 한계</a><a href="{url('found/')}#fields">분야별 형제</a><a href="{url('found/')}">자료에서 찾은 것</a><a href="{url('week/')}">주마다 달라진 것</a><a href="{url('market/')}">직접 찍은 사진</a></p>
 </div></footer>

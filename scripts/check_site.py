@@ -22,12 +22,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_data import RESULTS, flavor, load_answers, plain  # noqa: E402
 from make_font import title_text  # noqa: E402
 from site_core import BASE, HONEST, OUT, ROOT, at, load, webp_size  # noqa: E402
-from site_pages import LOOK  # noqa: E402
+from site_pages import LOOK, lead  # noqa: E402
 
-BANNED = ["AI 기반", "한눈에", "인사이트", "스마트한", "AI가 틀렸", "AI가 속였", "속았", "싸구려", "꼼수", "바가지", "들통", "폭로", "판매 1위", "품질 1위", "정반대", "소문", "둔갑", "들켰", "들킨", "숨겼", "몰래", "처음 나타난 쌍", "만든 곳이 같은 두 제품"]
+BANNED = ["AI 기반", "한눈에", "인사이트", "스마트한", "AI가 틀렸", "AI가 속였", "속았", "싸구려", "꼼수", "바가지", "들통", "폭로", "판매 1위", "품질 1위", "정반대", "소문", "둔갑", "들켰", "들킨", "숨겼", "몰래", "처음 나타난 쌍", "만든 곳이 같은 두 제품", "경쟁 상표", "경쟁 제품", "경쟁사", "서로 다른 회사"]
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
 SECRET = re.compile(r"serviceKey=|Bearer [A-Za-z0-9]|gr_(?:live|test)_|[A-Za-z0-9+/]{60,}={0,2}|\b[0-9a-f]{64}\b")
-OUTSIDE = ("https://www.genrank.com", "https://www.foodsafetykorea.go.kr/", "https://www.data.go.kr/")
+OUTSIDE = ("https://www.genrank.com", "https://www.foodsafetykorea.go.kr/", "https://www.data.go.kr/", "https://lottemartzetta.com/products/")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 GR_PAGE = re.compile(r"https://www\.genrank\.com/ko-kr/[qe]/[^/]+$")
 GR_CELL = re.compile(r"(?!totals\.(?:number_pairs|pairs|families|members|real|real_matched)$)(?:fields|questions|pairs|members|families|cousins|now|weekly|totals)\.")  # GenRank 답에서 센 값의 자리. 나머지는 등록 기록과 사진에서 센 값
@@ -119,6 +119,17 @@ def check_cells(page):
 def check_links(page):
     """GenRank 자료가 든 자리마다 가장 안쪽 묶음(data-gr) 안에 genrank.com/ko-kr/q|e 링크가 있는지."""
     return [f"옆에 GenRank.com 질문·상표 링크가 없는 자료 {what}" for what, inside in page.need if not (inside and page.groups[inside[-1]])]
+
+
+def check_counts(d):
+    """둘을 함께 말한 답은 그 상표 하나를 말한 답보다 많을 수 없다. 쌍마다, 그리고 화면에 함께 적히는 번호마다 본다."""
+    out = [f"{p['slug']}: 함께 {p['both']}편인데 {d['members'][p[s]]['name']}은 {d['members'][p[s]]['n']}편" for p in d["pairs"].values() for s in "ab" if p["both"] > d["members"][p[s]]["n"]]
+    out += [f"{p['slug']}: 함께 {p['both']}편인데 이번 주까지의 답 표는 {len(p['rows'])}줄" for p in d["pairs"].values() if p["both"] != len(p["rows"])]
+    for k, fam in d["families"].items():
+        most = max((p["both"] for p in d["pairs"].values() if p["key"] == k), default=0)
+        if not most <= fam["together"] <= sum(p["both"] for p in d["pairs"].values() if p["key"] == k):
+            out.append(f"{k}: 둘 넘게 함께 말한 답 {fam['together']}편이 쌍의 편수와 맞지 않음")
+    return out
 
 
 def check_weekly(d):
@@ -246,19 +257,23 @@ def check_evidence(d, verified):
 
 
 def check_first(d, html):
-    """첫 화면 쌍: 한 답 안의 두 줄이고, 두 제품 이름이 조회 기록과 같고, 맛 이름이 같은 다른 번호가 있으면 그 번호까지 화면에 적혀 있으며, 한 줄 소개가 인용에서 나왔는지."""
-    p = next(x for x in d["pairs"].values() if (x["a"], x["b"]) == ("yondu", "haetong"))
-    out = [] if p["one_answer"] else ["첫 화면 쌍이 한 답에서 나오지 않음"]
+    """첫 화면에 거는 쌍들: 한 답 안의 두 줄이고, 두 제품 이름이 조회 기록과 같고, 맛 이름이 같은 다른 번호가 있으면 그 번호까지 화면에 적혀 있으며, 한 줄 소개가 인용에서 나왔는지. 등록 기록만 본 쌍에는 단서가 있는지."""
+    out = []
     regs = json.loads((ROOT / "data" / "foods" / "records.json").read_text(encoding="utf-8"))["rows"]
     lines = {m["id"]: m for m in json.loads((ROOT / "data" / "makers.json").read_text(encoding="utf-8"))["members"]}
-    for s in "ab":
-        r, m = p["reg_" + s], lines[p[s]]
-        same = {(x["no"], x["tail"]) for x in regs if flavor(m, x["name"]) == flavor(m, r["reg_name"])}  # 띄어쓰기와 줄 이름을 떼고 견준다
-        if (r["no"], r["tail"]) not in same:
-            out.append(f"첫 화면 제품 {r['reg_name']}의 조회 기록이 없음")
+    for i in ("coffee", "protein", "coin"):
+        p = lead(d["fields"][i])
+        out += [] if p["one_answer"] else [f"첫 화면 쌍 {p['slug']}이 한 답에서 나오지 않음"]
         block = re.search(r'<section class="stage" data-pair="' + re.escape(p["slug"]) + r'".*?</section>', html, re.S)
         shown = re.sub(r"<[^>]+>", "", block[0]) if block else ""
-        out += [f"첫 화면 제품 {r['reg_name']}과 맛 이름이 같은 다른 번호 {no} {tail}가 화면에 없음" for no, tail in sorted(same) if no != r["no"] and f"{no} {tail}" not in shown]
+        for s in "ab":
+            r, m = p["reg_" + s], lines[p[s]]
+            same = {(x["no"], x["tail"]) for x in regs if flavor(m, x["name"]) == flavor(m, r["reg_name"])}  # 띄어쓰기와 줄 이름을 떼고 견준다
+            if (r["no"], r["tail"]) not in same:
+                out.append(f"첫 화면 제품 {r['reg_name']}의 조회 기록이 없음")
+            out += [f"첫 화면 제품 {r['reg_name']}과 맛 이름이 같은 다른 번호 {no} {tail}가 화면에 없음" for no, tail in sorted(same) if no != r["no"] and f"{no} {tail}" not in shown]
+        if d["fields"][i].get("judged") and not all(x in shown for x in ("실제 제조원은 제품 뒷면에서 확인하세요", "맛과 배합은 저마다 다릅니다", "실물")):
+            out.append(f"등록 기록으로만 견준 {p['slug']}에 단서가 없음")
     for q in d["pairs"].values():
         said = re.sub(r"\s+", " ", q["quote_a"]["text"] + " " + q["quote_b"]["text"])
         out += [f"인용에 없는 한 줄 소개 {q['slug']}: {x}" for x in re.findall(r"“([^”]+)”", q["hook"]) + re.findall(r"\d[\d,]*원", q["hook"]) if x not in said]
@@ -333,7 +348,7 @@ def main():
     sizes = known_numbers(css, (ROOT / "data" / "screen_sizes.json").read_text(encoding="utf-8")) | {f"{float(x) * 16:g}" for x in re.findall(r"([\d.]+)rem", css)}  # /about/의 화면 크기는 style.css와 잰 값에서
     for part in list(known):  # 날짜 2026-12-24는 2026, 12, 24로도 읽힌다
         known.add(part.lstrip("0") or "0")
-    bad += [("자료", x) for x in check_verified(verified, d["latest_week"], at) + check_evidence(d, verified) + check_first(d, (OUT / "index.html").read_text(encoding="utf-8")) + check_says(d, kin_of((OUT / "check" / "index.html").read_text(encoding="utf-8"))["nos"]) + check_weekly(d) + check_files(d)]
+    bad += [("자료", x) for x in check_verified(verified, d["latest_week"], at) + check_evidence(d, verified) + check_first(d, (OUT / "index.html").read_text(encoding="utf-8")) + check_says(d, kin_of((OUT / "check" / "index.html").read_text(encoding="utf-8"))["nos"]) + check_counts(d) + check_weekly(d) + check_files(d)]
     bad += [("모양", x) for x in check_design(css)]
     texts = {q["text"] for p in d["pairs"].values() for q in (p["quote_a"], p["quote_b"])}
     checked = 0
