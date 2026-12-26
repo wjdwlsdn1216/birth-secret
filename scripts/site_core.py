@@ -216,8 +216,8 @@ def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip=""):
 <footer class="foot"><div class="wrap">
 <p class="s"><b>출처: <a href="https://www.genrank.com">GenRank.com</a></b> (AI 답 원문과 추천 항목, 최근 측정 주 {d['latest_week']}).</p>
 <p class="s">번호와 제조 업소는 <a href="{FOOD_VIEW}">식품안전나라</a> (2026-12-24, 2026-12-26 확인), 포장 사진은 {SHOT}.</p>
-<p>{HONEST} AI가 이름을 꺼낸 횟수는 품질이나 판매 순위가 아닙니다. 형제 확인서는 놀이용이며 실제 증명서가 아닙니다. 이 사이트는 여기 나오는 회사들과 관계가 없습니다.</p>
-<p class="footlinks"><a href="{url('about/')}">자료와 방법, 한계</a><a href="{url('found/')}#fields">분야별 형제</a><a href="{url('found/')}">자료에서 찾은 것</a><a href="{url('week/')}">주마다 달라진 것</a><a href="{url('market/')}">직접 찍은 사진</a></p>
+<details class="know"><summary>알아둘 것</summary><p>{HONEST} AI가 이름을 꺼낸 횟수는 품질이나 판매 순위가 아닙니다. 형제 확인서는 놀이용이며 실제 증명서가 아닙니다. 이 사이트는 여기 나오는 회사들과 관계가 없습니다.</p></details>
+<p class="footlinks"><a href="{url('about/')}">방법과 한계</a><a href="{url('found/')}#fields">분야별 형제</a><a href="{url('week/')}">주별 기록</a><a href="{url('market/')}">직접 찍은 사진</a></p>
 </div></footer>
 <template id="bits">{ic("out", "out")}{ic("note", "note")}{ic("match", "match")}{seal()}</template>
 <script src="{url('assets/app.js')}" defer></script>

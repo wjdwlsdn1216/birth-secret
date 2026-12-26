@@ -3,7 +3,7 @@ import json
 import re
 
 from site_art import back, dot, front, ic, ring, seal, where_svg
-from site_core import FOOD_VIEW, HF_VIEW, HONEST, NAME, SHOT, cell, e, family_url, field_url, gr_category, gr_entity, gr_entity_url, gr_q, gr_q_url, group, josa, load, page, pair_url, photo, q_url, ro, ROOT, section, sources, span, url
+from site_core import FOOD_VIEW, HF_VIEW, HONEST, NAME, SHOT, cell, e, family_url, field_url, gr_category, gr_entity, gr_entity_url, gr_q, gr_q_url, group, josa, load, out_text, page, pair_url, photo, q_url, ro, ROOT, section, sources, span, url
 
 HEALTH_EXTRA = {"20060020008"}  # AI 추천 제품은 없지만 회사를 아는 건강기능식품 업소
 PACK = {"cup": "컵", "carton": "팩", "coin": "봉지"}  # 그림으로 그린 포장을 부르는 말. 나머지는 상자
@@ -57,9 +57,9 @@ def many_homes(p):
     return " ".join(out)
 
 
-def caveat(p):
-    """등록 기록으로만 견준 쌍에 늘 붙이는 단서."""
-    notes = [x["note"] for x in (member(p[s])["listing"] for s in "ab") if x and x["note"]]
+def caveat(p, sold=True):
+    """등록 기록으로만 견준 쌍에 늘 붙이는 단서. sold가 거짓이면 판매원 줄(sold_by)에 이미 적힌 말은 되풀이하지 않는다."""
+    notes = [x["note"] for x in (member(p[s])["listing"] for s in "ab") if x and x["note"] and (sold or not x["seller"])]
     seen = all(member(p[s])["listing"] for s in "ab")
     when = "2026년 12월 26일에 본 등록 기록과 온라인몰 상품 정보 기준입니다." if seen else "2026년 12월 26일 식품안전나라 등록 기록 기준입니다. 지금 그곳에서 만들고 있다는 뜻은 아닙니다."
     return " ".join(filter(None, [when, *notes, "실제 제조원은 제품 뒷면에서 확인하세요.", many_homes(p), f'실물 {josa(field(p["field"])["pack"], "은는")} 보지 않았습니다.']))
@@ -77,7 +77,7 @@ def paper_care(p):
 
 def sold_by(p):
     """판매원 줄을 읽은 라벨이 있으면 숨기지 않고 결과 바로 아래에 적는다."""
-    return "".join(f'<p class="small sold"><b>확인한 {e(x["name"])} 라벨에는 {e(x["seller"])}으로 적혀 있습니다.</b> {e(x["note"])} <a href="{e(x["source"])}">온라인몰 상품 정보</a>, {x["checked"]}에 봄.</p>' for x in (member(p[t])["listing"] for t in "ab") if x and x["seller"])
+    return "".join(f'<p class="small sold"><b>확인한 {e(x["name"])} 라벨에는 {e(x["seller"])}으로 적혀 있습니다.</b></p><p class="small sold">{e(x["note"])} <a href="{e(x["source"])}">온라인몰 상품 정보</a>, {x["checked"]}에 봄.</p>' for x in (member(p[t])["listing"] for t in "ab") if x and x["seller"])
 
 
 def listings(p):
@@ -302,7 +302,7 @@ def stage(p, level=2, more=True, head=""):
     many = " many" if len(asks) > 1 else ""
     kind = e(f["name"].replace("먹는 ", ""))
     unit = {"cup": " 두 컵", "carton": " 두 팩"}.get(f["shape"], "")
-    by = f"AI가 한 답에서 따로 권한{unit}입니다." if unit and p["one_answer"] else f"AI가 한 답에서 따로 권한 두 {kind}입니다." if p["one_answer"] else f"AI가 저마다 권한 두 {kind}입니다."
+    by = f"AI가 한 답에서 따로 권한{unit}" if unit and p["one_answer"] else f"AI가 한 답에서 따로 권한 두 {kind}" if p["one_answer"] else f"AI가 저마다 권한 두 {kind}"
     origin = src(qa) if p["one_answer"] else f"왼쪽 {src(qa)}<br>오른쪽 {src(qb)}"
     of = f'이 쌍은 GenRank API로 받은 답 {cell(f"fields.{f["id"]}.n")}편 가운데'
     if p["both"]:
@@ -324,7 +324,7 @@ def stage(p, level=2, more=True, head=""):
     a, b = names(p)
     h = f"h{level}"
     drew = PACK.get(f["shape"], "상자")
-    care = f'<p class="small caveat">{caveat(p)} 맛과 배합은 저마다 다릅니다.</p>' if judged(p) else ""
+    care = f'<p class="small caveat">{caveat(p, sold=False)} 맛과 배합은 저마다 다릅니다.</p>' if judged(p) else ""
     truth = f'상표는 다르지만, 식품안전나라 등록 기록에는 같은 업소인 {re.sub(r"[(]주[)][^ ]+", lambda m: f'<span class="nb">{m[0]}</span>', e(josa(p["maker"], "이가")))} 올라 있습니다.' if judged(p) else HONEST
     record = "등록 기록으로" if is_number(p) else "판매 페이지의 상품고시로"
     seen = [x for x in shots.values() if x]
@@ -334,8 +334,8 @@ def stage(p, level=2, more=True, head=""):
 <div class="bench"><div class="packs">{one('a')}{one('b')}{seal()}</div><div class="plank"></div>
 <div class="lock"><div>{digits(p)}</div></div></div>
 <div class="side"><div class="before" data-gr>
-<p class="by"><b>{by}</b><br>{origin}</p><p class="by src{many}">{links}</p>
-{tags(p)}
+<p class="by"><b>{by}</b></p>
+{tags(p)}{f'<p class="by src"><span>{e(qa["ai"])} {qa["week"]} 주</span> <a class="gr" href="{gr_q_url(qa["q"])}">{out_text("GenRank.com 질문")}</a></p>' if p["one_answer"] else f'<p class="by">{origin}</p><p class="by src{many}">{links}</p>'}
 <div class="act"><button type="button" class="meet go">{ic("match")}뒷면 맞대기</button><p class="during" aria-hidden="true">{ic("match")}두 {josa(drew, "을를")} 뒤집어 {"번호 앞 11자리" if is_number(p) else "화장품제조업자"}를 맞대는 중입니다.</p></div>{f'<p class="small caveat">{CARE}</p>' if judged(p) else ""}
 </div>
 <div class="verdict after">
@@ -424,7 +424,7 @@ def shelf(now=False):
     items, spare = "", ""
     for i, r in enumerate(r for r in load()["real"] if r.get("shelf")):
         at_ = load()["real"].index(r)
-        items += f'<li><a href="{url("market/")}#r-{at_}" data-look="{i}">{photo(r["front"], "직접 찍은 " + r["name"] + " 앞면", "now" if now else "")}<span>{e(r["name"])}</span>{f"<b class=cue>눌러서 번호 보기</b>" if r["bag"] and not i else ""}</a></li>'
+        items += f'<li><a href="{url("market/")}#r-{at_}" data-look="{i}">{photo(r["front"], "직접 찍은 " + r["name"] + " 앞면", "now" if now else "")}{f"<b class=cue>번호 보기</b>" if r["bag"] and not i else ""}</a></li>'
         if r["bag"] and not i:
             spare += bag_story(r, i)
             continue
@@ -481,7 +481,7 @@ def roll():
         told = ", ".join(f"{w} {kinds(n)[1]}" for w, n in zip(weeks, m))
         rows.append(f'<li><div><a href="{pair_url(p["slug"])}">{e(", ".join(names(p)))}</a><p>{state(p)}</p></div><button type="button" class="ghost watch" data-watch="{e(p["slug"])}" data-both="{p["both"]}" data-short aria-label="{e(", ".join(names(p)))} 담아 두기">담기</button><div class="marks" role="img" aria-label="{told}">{"".join(f"<i class={kinds(n)[0]}></i>" for n in m)}</div></li>')
     head = "\n".join(f"<span>{int(w[5:7])}/{int(w[8:])}</span>" for w in weeks)
-    return f'''<div class="marks days" aria-hidden="true">{head}</div><ul class="roll">{"".join(rows[:1])}</ul><details class="fold rest-roll"><summary>다른 쌍의 주별 기록</summary><ul class="roll">{"".join(rows[1:])}</ul></details><p class="small key"><span class="marks"><i class="yes"></i></span>한 답에서 둘을 함께 권한 주 <span class="marks"><i class="off"></i></span>없던 주 <span class="marks"><i class="na"></i></span>세지 않아 자료가 없는 주</p><p id="roll-told" class="small" role="status"></p>'''
+    return f'''<div class="marks days" aria-hidden="true">{head}</div><ul class="roll">{"".join(rows[:1])}</ul><details class="fold rest-roll"><summary>다른 쌍 보기</summary><ul class="roll">{"".join(rows[1:])}</ul></details><p class="small key"><span><i class="marks"><i class="yes"></i></i>함께 권함</span> <span><i class="marks"><i class="off"></i></i>없음</span> <span><i class="marks"><i class="na"></i></i>자료 없음</span></p><p id="roll-told" class="small" role="status"></p>'''
 
 
 def kin_data():
@@ -820,13 +820,12 @@ def nine_weeks(f):
 
 
 def next_pairs():
-    """첫 쌍 다음에 보일 것: 컵커피 답을 모두 센 값 한 번과, 다른 분야의 두 쌍을 한 줄씩."""
+    """첫 쌍 다음에 보일 것: 컵커피 답을 모두 센 큰 숫자 둘과, 다른 분야의 두 쌍을 누르는 카드로. 풀어 쓴 말은 /found/와 분야 쪽(headline), 쌍 쪽(caveat)에 있다."""
     cup, x, y = field("coffee"), lead(field("protein")), lead(field("coin"))
-    won = [v.removesuffix("/알") for v in costs(y).values()]
-    row = lambda p, said: f'<li><a class="pr" href="{pair_url(p["slug"])}">{two_names(*names(p))}</a><p>{said}</p></li>'
-    rows = row(x, f'단백질 음료 답 {cell("fields.protein.n")}편 가운데 {cell(f"pairs.{x['slug']}.both")}편이 둘을 따로 권했습니다. 테이크핏 맥스는 두 곳에 등록돼 있어, 내 팩의 번호는 뒷면에서 봅니다.') + row(y, f'AI가 한 알 {won[0]}, {won[1]}으로 적은 둘의 번호도 같습니다. 이 쌍은 {cell(f"pairs.{y['slug']}.both")}편입니다.')
-    return f"""<div class="split"><div class="flow">{group(f"<h2>{nine_weeks(cup)}</h2><p>{headline(cup)}</p>", cup["questions"])}<p class="links"><a href="{field_url(cup)}">컵커피는 이렇게 셌습니다</a><a href="{url('found/')}">찾은 것 모두 보기</a></p></div>
-{group(f'<ul class="pairs">{rows}</ul>', asked(x) + asked(y))}</div>"""
+    card = lambda p: f'<li><a class="card" href="{pair_url(p["slug"])}"><span class="pr">{two_names(*names(p))}</span><b class="n">{cell(f"pairs.{p['slug']}.both")}<small> / {cell(f"fields.{p['field']}.n")}편</small></b></a></li>'
+    sums = f"""<ul class="sums"><li><b class="n">{cell("fields.coffee.sib")}<small> / {cell("fields.coffee.n")}편</small></b><span>상표가 다른 형제를 함께 권한 컵커피 답</span></li><li><b class="n">{cell("fields.coffee.said")}<small>편</small></b><span>등록 업소가 같다고 말한 답</span></li></ul>"""
+    return f"""<div class="split"><div class="flow">{group(f"<h2>{nine_weeks(cup)}</h2>{sums}", cup["questions"])}<p class="links"><a href="{field_url(cup)}">세는 방법</a></p></div>
+{group(f'<h3>다른 분야에서 함께 권한 답</h3><ul class="cards">{card(x)}{card(y)}</ul>', asked(x) + asked(y))}</div>"""
 
 
 def build_index():
@@ -839,13 +838,13 @@ def build_index():
     yours = one_of(lead(field("coin"))["reg_b"]["label"])
     body = f"""<div class="wrap hero"><div id="again" class="againbox" hidden></div>
 <div id="stage-box">{stage(first, head=stage_head(first))}</div></div>
-<section class="mine"><div class="wrap"><div class="flow"><h2>지금 들고 있는 둘은 <br>무슨 사이일까요?</h2><p>제품 이름만 골라도 됩니다.</p><p class="acts"><a class="btn go" href="{url('check/')}">{ic("match")}내가 든 둘 맞대기</a></p></div>
-<div class="others"><h3>다른 분야도 맞대 보기</h3><ul class="chips" id="chips">{chips}</ul>{spare}</div></div></section>
+<section class="mine"><div class="wrap"><div class="flow"><h2>들고 있는 둘은 <br>무슨 사이일까요?</h2><p class="acts"><a class="btn go" href="{url('check/')}">{ic("match")}내가 든 둘 맞대기</a></p></div>
+<div class="others"><h3>다른 분야 맞대기</h3><ul class="chips" id="chips">{chips}</ul>{spare}</div></div></section>
 {section(next_pairs(), "band", "next")}
-<section class="real"><div class="wrap"><div class="hd"><h2>마트에서 찍은 연두링은 <br>{e(josa(yours, "과와"))} 사촌이었습니다</h2><p>같은 이름도 봉지마다 번호가 다를 수 있습니다.</p></div></div>
+<section class="real"><div class="wrap"><div class="hd"><h2>마트에서 찍은 연두링, <br>{e(josa(yours, "과와"))} 사촌</h2></div></div>
 <div class="wrap wide">{shelf()}</div>
-<div class="wrap"><p class="links"><a href="{url('market/')}"><span>직접 찍은 {cell('totals.real')}가지 모두 보기</span></a><a href="{url('where/')}">번호는 어디에 있나</a></p></div></section>
-{section(group(f'''<h2>{ic("calendar")}<span>이번 주에도 AI는 <br>둘을 따로 권했을까요?</span></h2><p>{week["week"]} 측정 주에는 형제 {cell("now.count")}쌍을 함께 권했고, 앞 주와 {cell("weekly.0.changed")}쌍이 달라졌습니다. <b>담아 두면 다음에 오셨을 때 그 쌍부터 알려 드립니다.</b> 새 답은 월요일마다 받습니다. 다음은 {d["next"]["update"]}입니다.</p>{roll()}<p class="links"><a href="{url('week/')}">이번 주에 달라진 것 보기</a></p>''', week_questions(week)), "band week", "week")}
+<div class="wrap"><p class="links"><a href="{url('market/')}"><span>사진 {cell('totals.real')}가지 보기</span></a></p></div></section>
+{section(group(f'''<h2>{ic("calendar")}<span>이번 주에도 AI는 <br>둘을 따로 권했을까요?</span></h2><p>형제 <b>{cell("now.count")}쌍</b>을 함께 권했습니다.</p>{roll()}<p class="acts"><a class="btn ghost" href="{url('week/')}"><span>달라진 {cell("weekly.0.changed")}쌍 보기</span></a></p><p class="small">매주 월요일 새 답, 다음은 {d["next"]["update"]}</p>''', week_questions(week)), "band week", "week")}
 
 {kin_data()}"""
     page("", f"{NAME}: AI가 따로 권한 커피 두 컵, 등록 기록에는 같은 업소", f"맥심 T.O.P 컵과 서울우유 커피타운, 뒷면 번호를 맞대면 형제인지 나옵니다. 컵커피를 물은 AI 답 {cup['n']}편 가운데 {cup['sib']}편이 같은 번호로 등록된, 상표가 다른 커피를 함께 권했고, 등록 업소가 같다고 말한 답은 {cup['said']}편입니다.", body, cls="home", tip=week_bar())
