@@ -1,6 +1,6 @@
 """시연 영상을 처음부터 끝까지 다시 만든다. 저장소의 지금 코드로 만든 사이트를 휴대폰 폭으로 눌러 가며 한 장씩 찍고, 큰 자막과 목소리를 붙인다.
 
-쓰는 법: python scripts/demo_video.py               # video/출생의비밀_시연_v5.mp4 (1920×1080, 초당 30장)
+쓰는 법: python scripts/demo_video.py               # video/출생의비밀_시연_v6.mp4 (1920×1080, 초당 30장)
          python scripts/demo_video.py --live        # 저장소 대신 배포된 사이트를 찍는다
          python scripts/demo_video.py --fps 15 --out 폴더   # 빨리 훑어보기
          python scripts/demo_video.py --frames 폴더 # 장면마다 여러 장씩 뽑아 눈으로 확인
@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LIVE = "https://wjdwlsdn1216.github.io/birth-secret/"
 SITE = LIVE
 MADE = None  # 저장소의 지금 코드로 만든 사이트의 폴더. 있으면 그 파일을 LIVE 주소로 내준다(확인서 그림에 주소가 찍힌다)
-NAME = "출생의비밀_시연_v5"
+NAME = "출생의비밀_시연_v6"
 VOICE, RATE = "ko-KR-InJoonNeural", "+10%"
 GAP = 0.32  # 한 문장이 끝나고 다음 문장까지 쉬는 시간(초)
 QUICK = {"ask": 0.12, "meet": 0.08, "lock": 0.05}  # 도장이 일찍 찍히도록 앞 세 문장은 덜 쉰다
@@ -51,6 +51,7 @@ SR = 48000
 FIRST_DAY, NEXT_DAY = "2026-12-19", "2026-12-26"  # 꾸민 지난 방문 날과 영상 속 오늘
 FIRST_WEEK = "2026-12-13"  # 지난 방문 때의 측정 주
 PRICE = {"pa": 2960, "ca": 300, "pb": 2400, "cb": 250}  # 시연하려고 넣는 값(원)과, 화면이 채워 두는 용량(ml)
+SEED, PICKS = 105, (0, 2)  # 놀이를 섞는 씨앗과 내가 누르는 두 자리. 셋째로 뒤집은 것에서 형제가 만난다
 ASK = "https://www.genrank.com/ko-kr/q/food-coffee-best-rtd-coffee"  # 눌렀을 때 열려야 하는 주소
 ANSWER = "data/genrank/results/food-coffee-best-rtd-coffee/2026-12-06.json"  # 첫 쌍이 나온 답
 
@@ -82,9 +83,12 @@ SCENES = [
      "<p class=k>다시 온 날</p><p class=t>지난번 뒤<br>달라진 것<br><em>{rows}가지</em></p><p class='s hold' id=past>그때 적은 값, 100ml에<br>맥심 T.O.P {ua}원<br>서울우유 커피타운 {ub}원</p><p class=made>지난 방문과 값은 시연하려고 꾸민 것입니다</p>"),
     ("check", "내 손의 둘은 이름만 넣어도 됩니다. 티오피. 번호를 넣어도 됩니다.",
      "<p class=k>내가 든 둘 맞대기</p><p class=t>이름만<br>넣어도<br>됩니다</p><p class='typed hold' id=typed>티오피</p><p class='s hold' id=bynum>뒷면의 번호 앞 11자리를<br>넣어도 됩니다</p>"),
-    ("more", "단백질 음료는 {pn_say} 편 가운데 {psib_say} 편, 코인육수는 {cn_say} 편 가운데 {csib_say} 편이 형제를 함께 권했습니다.",
-     "<p class=k>다른 분야도</p><div class=tag><b>단백질 음료</b><strong>{psib}<small>편 / AI 답 {pn}편</small></strong><span>매일 셀렉스 프로핏 × 남양 테이크핏 맥스</span></div>"
-     "<div class='tag hold' id=coin><b>코인육수</b><strong>{csib}<small>편 / AI 답 {cn}편</small></strong><span>샘표 연두 × 해통령</span></div><p class=x>분야마다 형제를 한 답에서 함께 권한 편수입니다.<br>적은 두 이름은 화면에서 맞댄 쌍입니다.</p>"),
+    ("more", "코인육수는 {cn_say} 편 가운데 {csib_say} 편이 형제를 함께 권했습니다.",
+     "<p class=k>다른 분야도</p><div class=tag><b>코인육수</b><strong>{csib}<small>편 / AI 답 {cn}편</small></strong><span>샘표 연두 × 해통령</span></div><p class=x>형제를 한 답에서 함께 권한 편수입니다.<br>적은 두 이름은 화면에서 맞댄 쌍입니다.<br>단백질 음료는 {pn}편 가운데 {psib}편입니다.</p>"),
+    ("play", "커피 살 사람도 정합니다. 번갈아 뒤집다가, 형제를 찾은 사람이 삽니다.",
+     "<p class=k>커피 내기 한 판</p><p class='t mid'>커피 살 사람도<br>정합니다</p><p class='s hold' id=turns>번갈아 뒤집다가<br>형제를 찾은 사람이 삽니다</p>"),
+    ("buy", "형제입니다. 오늘은, 내가 삽니다.",
+     "<p class=k>커피 내기 한 판</p><p class='t huge'>오늘은<br>내가<br>삽니다</p><p class=s>{kin_a} × {kin_b}<br>번호 앞 11자리가 같은 등록</p><p class=x>봉지마다 번호가 다를 수 있으니 뒷면을 보세요.</p>"),
     ("end", "사기 전에, 뒷면을 맞대 보세요. 출생의 비밀.",
      "<img class=logo src='{site}assets/wordmark.svg'><p class='t'>사기 전에<br>뒷면을<br>맞대 보세요</p><p class='s url'>wjdwlsdn1216.github.io<br>/birth-secret</p><p class='s src'>출처: GenRank.com</p>"),
 ]
@@ -93,10 +97,11 @@ BANNED = ["AI 기반", "한눈에", "인사이트", "스마트한", "틀렸", "�
 ON_PAGE = {
     "": ["맥심 T.O.P와 서울우유 커피타운, 둘이 형제라고요?", "AI가 한 답에서 따로 권한 두 컵", "Google AI Overviews 2026-12-06 주", "번호 앞 11자리", "(주)서울에프엔비 횡성지점",
          "내 컵 뒷면에 ‘서울우유’라고 적혀 있던데.", "…형?", "형제입니다. 등록 기록에는 같은 업소입니다", "2026년 12월 26일에 본 등록 기록과 온라인몰 상품 정보 기준입니다", "실제 제조원은 제품 뒷면에서 확인하세요",
-         "100ml에 얼마인지 셉니다", "이 쌍 담아 두기", "형제 확인서 만들기", "GenRank.com에서 이 질문 보기", "출처: GenRank.com"],
+         "100ml에 얼마인지 셉니다", "이 쌍 담아 두기", "형제 확인서 만들기", "GenRank.com에서 이 질문 보기", "출처: GenRank.com", "커피 살 사람 정하기", "커피 내기 한 판"],
+    "play/": ["형제가 만나면 산다", "번갈아 뒤집다가 형제를 찾은 사람이 커피를 삽니다", "번호 앞 11자리가 같으면 형제입니다"],
     "check/": ["제품 이름을 둘 고르면 바로 맞댑니다", "같은 곳에 올라 있다고 같은 제품은 아닙니다"],
     "found/": ["같은 번호로 등록된, 상표가 다른 커피를 함께 권했습니다", "등록 업소가 같다고 말한 답은", "네모 하나가 AI 답 한 편, 붉은 네모가 형제를 함께 권한 답입니다"],
-    "assets/app.js": ["지난번 뒤 달라진 것", "놀이용이고 실제 증명서가 아닙니다"],
+    "assets/app.js": ["지난번 뒤 달라진 것", "놀이용이고 실제 증명서가 아닙니다", "마다 번호가 다를 수 있으니 뒷면을 보세요.", "번호 앞 11자리가 같은 등록"],
 }
 
 W, H = 390, 844  # 휴대폰 화면
@@ -426,6 +431,7 @@ def film(cues, facts_v, fps, ff, silent):
             ctx.route(lambda u: u.startswith(SITE), ours)
         ctx.route("**/__stage", lambda r: r.fulfill(content_type="text/html; charset=utf-8", body=STAGE))
         ctx.add_init_script(CLOCK)
+        ctx.add_init_script(f"if (location.pathname.endsWith('/play/')) Math.random = () => {(SEED + 0.5) / 1e6}")
         page = ctx.new_page()
         page.set_default_timeout(20000)
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -510,7 +516,7 @@ def film(cues, facts_v, fps, ff, silent):
             if c:
                 gap = QUICK.get(c["name"], GAP)
                 over = now[0] - c["start"] - c["len"] - gap
-                if over > 0.25:
+                if over > 0.25 and c["name"] != "buy":
                     print(f"  '{c['name']}': 화면이 목소리보다 {over:.1f}초 깁니다")
                 until(c["len"] + gap)
 
@@ -712,32 +718,60 @@ def film(cues, facts_v, fps, ff, silent):
             tap("#brand-list a.put:visible", quick=True)
             go(1.0)
 
-            # 둘째, 셋째 쌍
-            def other(i):
-                f = load("")
-                f.evaluate("i => { sessionStorage.clear(); document.querySelectorAll('#chips a')[i].click(); }", i)
-                ready(f)
-                f.evaluate("__tick(1500)")
-                f.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
-                return f
+            # 코인육수 쌍
             shown().evaluate("localStorage.clear()")
-            other(1)
+            f = load("")
+            f.evaluate("() => { sessionStorage.clear(); document.querySelectorAll('#chips a')[2].click(); }")
+            ready(f)
+            f.evaluate("__tick(1500)")
+            f.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
             cue("more")
             js("look(195, 330, 1.35, .5)")
             js("flip(1)")
             go(0.5)
             tap(".meet", quick=True)
             js("rate = 1.3")
-            other(2)
-            until(word("코인") - 0.3)
-            js("rate = 1")
-            js("reveal('#coin', .2)")
-            js("flip(1)")
-            go(0.5)
-            tap(".meet", quick=True)
-            js("rate = 1.3")
             until(by["more"]["len"])
             js("rate = 1")
+
+            # 놀이. 첫 화면의 단추를 눌러 들어가고, 섞는 씨앗만 고정해 처음 여는 사람과 같은 화면에서 늘 같은 둘이 만난다
+            f = load("")
+            f.evaluate("localStorage.clear()")
+            at(f, ".thisweek", 560)
+            cue("play")
+            js("look(195, 470, 1.3, .5)")
+            js("flip(1)")
+            go(0.6)
+            f.evaluate("() => addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) { window.__went = a.href; e.preventDefault(); } }, true)")
+            tap(".thisweek .btn", quick=True)
+            if f.evaluate("window.__went") != SITE + "play/":
+                raise RuntimeError(f"놀이 단추가 다른 곳으로 갑니다: {f.evaluate('window.__went')}")
+            f = load("play/")
+            if f.locator(".nav a").count() != 5 or f.locator("#told").inner_text().strip():
+                raise RuntimeError("놀이의 첫 화면이 아닙니다")
+            js("look(195, 330, 1.3, .5)")
+            js("flip(1)")
+            go(0.6)
+            until(word("번갈아") - 0.3)
+            js("reveal('#turns')")
+            tap(f"#cups li:nth-child({PICKS[0] + 1}) .cup", quick=True)
+            go(1.9)  # 상대 차례는 1.3초 뒤에 저절로 뒤집힌다
+            if f.locator("#cups .cup.open").count() != 2:
+                raise RuntimeError("상대가 뒤집지 않았습니다")
+            until(by["play"]["len"] - 0.75)
+            pair = dict(zip(("kin_a", "kin_b"), f.evaluate("""(picks) => { const P = JSON.parse(document.querySelector('#play').textContent), b = P.decks[0].boards[0], r = shuffled(b.cards, %d).map((x) => P.cards[x.card]); return picks.map((i) => r[i].label); }""" % SEED, list(PICKS))))
+            tap(f"#cups li:nth-child({PICKS[1] + 1}) .cup", quick=True)
+            until(by["play"]["len"] + GAP)
+            cue("buy", **pair)
+            js("look(195, 340, 1.3, .6)")
+            for _ in range(60):
+                if f.locator("#clash.landed").count():
+                    break
+                go(1 / fps)
+            sfx("thud")
+            if f.locator("#who").inner_text().strip() != "오늘은 내가 삽니다" or f.locator("#card .turned h2").all_inner_texts() != list(pair.values()):
+                raise RuntimeError("산 사람이 자막과 다릅니다")
+            until(by["buy"]["len"] + 0.9)  # 도장과 산 사람을 읽을 틈
 
             # 끝
             js("back(.4)")
@@ -872,8 +906,8 @@ def main():
             for j, k in enumerate((0.2, 0.55, 0.95)):
                 run(ff, "-ss", f"{c['start'] + (end - c['start']) * k:.2f}", "-i", mp4, "-frames:v", 1, args.frames / f"{i + 1:02d}_{c['name']}_{j}.png")
     bad = report(blanks(ff, mp4, seats), args.fps)
-    if not 58 <= total <= 72:
-        print(f"길이가 58~72초를 벗어났습니다({total:.1f}초). SCENES의 말을 고치세요.")
+    if not 58 <= total <= 75:
+        print(f"길이가 58~75초를 벗어났습니다({total:.1f}초). SCENES의 말을 고치세요.")
         bad = True
     if stamped > 9.5:
         print("도장이 9.5초를 넘겨 찍힙니다.")

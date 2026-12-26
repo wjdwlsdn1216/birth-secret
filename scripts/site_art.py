@@ -8,6 +8,9 @@ LETTERS = json.loads((SRC / "letters.json").read_text(encoding="utf-8"))
 INK, CREAM, WHITE, SEAL = "#1F1B16", "#F7F2E6", "#FFFEFB", "#B8232F"
 # 왼쪽(a)은 구운 멸치의 청록, 오른쪽(b)은 육수 봉투의 황토: 바탕, 어두운 쪽, 접힌 곳, 글자
 TONE = {"a": ("#3F5C5A", "#32494A", "#263A3B", "#FBFAF6"), "b": ("#D6B27A", "#C39B5F", "#8C6A35", INK)}
+# 놀이에서는 상표마다 색이 갈린다. 위의 두 색에, 매대에서 고른 간장, 쑥, 흙벽돌, 쪽, 보리, 팥의 빛을 더했다. 홀수째는 왼쪽 그림, 짝수째는 오른쪽 그림을 쓴다
+TONE |= {"c": ("#5B4636", "#483628", "#33251A", "#FBFAF6"), "d": ("#A9B08A", "#8F9770", "#626A45", INK), "e": ("#B9744E", "#9E5E3B", "#6F3F25", "#FFFEFB"), "f": ("#B7C4C8", "#98A9AE", "#647A80", INK), "g": ("#6C7341", "#565C32", "#3D4222", "#FBFAF6"), "h": ("#EADFC6", "#D3C4A2", "#9A8760", INK), "n": ("#DDD3BF", "#C9BDA6", "#9C917F", INK)}
+TONES = "abcdefgh"
 _id = count(1)
 
 # ── 아이콘 한 벌: 24칸, 선 1.75, 둥근 끝, 채우지 않는다
@@ -61,6 +64,16 @@ def lid(side):
     return f'<path d="M37 15Q38 9 45 9H155Q162 9 163 15L167 34H33Z" fill="{dark}"/><path d="M21 34H179Q183 34 183 38V45Q183 49 179 49H21Q17 49 17 45V38Q17 34 21 34Z" fill="{deep}"/><path d="M44 16H156" stroke="#fff" stroke-width="2.5" opacity=".25" stroke-linecap="round"/><path d="M24 41H176" stroke="#fff" stroke-width="1.6" opacity=".2"/><ellipse cx="135" cy="21" rx="10" ry="3" fill="{deep}"/>'
 
 
+def shut(shape):
+    """엎어 둔 컵, 봉지, 팩. 상표도 이름도 아직 보이지 않게, 색을 빼고 그린다."""
+    i = next(_id)
+    if shape == "cup":
+        return f"""<svg viewBox="0 0 200 262" aria-hidden="true" class="pouch"><defs><clipPath id="p{i}"><path d="{CUP}"/></clipPath></defs>{SHADOW}<g transform="rotate(180 100 131)"><g clip-path="url(#p{i})"><path d="{CUP}" fill="#FFFEFB"/><path d="M0 120H200V176H0Z" fill="#E7E0D1"/><path d="M156 40 143 262H200V40Z" fill="#8A7E6A" opacity=".16"/></g><path d="{CUP}" fill="none" stroke="{INK}" stroke-width="2" opacity=".5"/><path d="M37 15Q38 9 45 9H155Q162 9 163 15L167 34H33Z" fill="#C9BDA6"/><path d="M21 34H179Q183 34 183 38V45Q183 49 179 49H21Q17 49 17 45V38Q17 34 21 34Z" fill="#9C917F"/></g></svg>"""
+    if shape == "carton":
+        return f"""<svg viewBox="0 0 200 262" aria-hidden="true" class="pouch">{SHADOW}{carton_top("n")}<path d="M28 42H158V252H28Z" fill="{WHITE}"/><path d="M28 118H158V176H28Z" fill="#E7E0D1"/><path d="M28 42H158V252H28Z" fill="none" stroke="{INK}" stroke-width="2" opacity=".5"/></svg>"""
+    return f"""<svg viewBox="0 0 200 262" aria-hidden="true" class="pouch"><defs><clipPath id="p{i}"><path d="{BODY}"/></clipPath></defs>{SHADOW}<g clip-path="url(#p{i})"><path d="{BODY}" fill="{WHITE}"/><path d="M0 0H200V37H0Z" fill="#C9BDA6"/><path d="M0 47H200M0 51.5H200" stroke="#CFC5B2" stroke-width="1.5"/><path d="M0 112H200V170H0Z" fill="#E7E0D1"/><path d="M183 37C177 90 183 160 178 262H200V37Z" fill="#8A7E6A" opacity=".16"/></g><path d="{BODY}" fill="none" stroke="{INK}" stroke-width="2" opacity=".5"/><circle cx="100" cy="24" r="6" fill="#F1ECE0"/></svg>"""
+
+
 def carton_top(side):
     """종이팩 윗면과 돌려 여는 뚜껑."""
     base, dark, deep, _ = TONE[side]
@@ -70,6 +83,7 @@ def carton_top(side):
 def art(shape, side):
     """포장 앞면 아래쪽의 재료 그림. 실제 상표 그림이 아니라 분야를 알리는 그림이다."""
     base, dark, deep, _ = TONE[side]
+    side = "ab"[TONES.index(side) % 2]
     if shape == "coin" and side == "a":  # 구운 멸치 두 마리와 고리 모양 육수
         return FISH.format("translate(43 171) rotate(-16)") + FISH.format("translate(52 196) rotate(-6)") + '<path d="M116 190v9c0 9 12 15 26 15s26-6 26-15v-9z" fill="#A9743F"/><ellipse cx="142" cy="190" rx="26" ry="15" fill="#D9AE74"/><ellipse cx="142" cy="190" rx="9.5" ry="5" fill="#7A5230"/><path d="M121 186c5-6 13-8 21-8" stroke="#F0D3A4" stroke-width="2.5" fill="none" stroke-linecap="round"/><g fill="#8A5A30"><circle cx="156" cy="184" r="1.3"/><circle cx="159" cy="193" r="1.3"/><circle cx="128" cy="195" r="1.3"/><circle cx="140" cy="200" r="1.3"/></g>'
     if shape == "coin":  # 김 오르는 냄비와 동그란 육수 한 알

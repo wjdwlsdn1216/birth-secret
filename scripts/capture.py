@@ -1,6 +1,6 @@
 """쪽을 휴대폰 폭으로 찍고 옆으로 넘치는 곳을 찾는다. Playwright 필요(개발할 때만).
 
-python scripts/capture.py          모든 쪽을 여덟 폭(320~1440)에서 글자 100%와 200%로 열어 넘침, 잘린 글, 겹친 글, 낮은 단추와 링크, 누르는 자리끼리의 겹침, 콘솔 오류를 센다
+python scripts/capture.py          모든 쪽을 아홉 폭(320~1440)에서 글자 100%와 200%로 열어 넘침, 잘린 글, 겹친 글, 낮은 단추와 링크, 누르는 자리끼리의 겹침, 콘솔 오류를 센다
 python scripts/capture.py 폴더     위에 더해 390 폭 화면을 폴더에 찍는다
 python scripts/capture.py --screens  README에 넣는 휴대폰 화면(390 폭)과 넓은 화면을 docs/screens/에 찍는다(Pillow 필요)
 python scripts/capture.py --sizes  첫 화면에서 폭마다 달라지는 크기만 재어 data/screen_sizes.json에 적는다(docs/개발.md의 표)
@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from serve import SITE, serve  # noqa: E402
 
-WIDTHS = (320, 360, 390, 412, 768, 1024, 1280, 1440)
+WIDTHS = (320, 360, 375, 390, 412, 768, 1024, 1280, 1440)
 BIG = ["--blink-settings=defaultFontSize=32"]  # 브라우저 설정에서 글자를 두 배로 키운 사람
 PROBE = """() => {
   const tall = (n) => { const q = [...n.getClientRects()]; return Math.max(...q.map(x => x.bottom)) - Math.min(...q.map(x => x.top)); }; // 글 속 링크는 줄마다 네모가 따로라 합쳐서 잰다
@@ -53,6 +53,22 @@ PROBE = """() => {
 }"""
 
 
+def turn_one(pg):
+    """엎어진 것 하나를 뒤집는다. 내 차례가 아니면 기다린다."""
+    pg.locator("#cups .cup:not(.open):enabled").first.click()
+
+
+def play_out(pg):
+    """형제가 만나 도장이 찍힐 때까지 뒤집는다."""
+    for _ in range(200):
+        if pg.locator("#clash.landed").count():
+            return
+        if pg.locator("#cups .cup:not(.open):enabled").count() and pg.locator("#table").is_visible():
+            turn_one(pg)
+        pg.wait_for_timeout(60)
+    raise SystemExit("놀이가 끝나지 않음")
+
+
 SIZES = """() => {
   const box = (s) => document.querySelector(s).getBoundingClientRect(), px = (s) => Math.round(parseFloat(getComputedStyle(document.querySelector(s)).fontSize) * 10) / 10;
   return { h1: px('.stage h1'), bag: document.querySelector('.pack.a .turn').offsetWidth, digit: Math.round(box('.digits .ra li').width), nav: Math.round(box('.top').height), side: parseFloat(getComputedStyle(document.querySelector('.top .wrap')).paddingLeft), seal: Math.round(document.querySelector('.packs .seal').clientWidth || parseFloat(getComputedStyle(document.querySelector('.packs .seal')).width)) };
@@ -83,7 +99,7 @@ def sizes():
 
 
 def screens():
-    """README의 휴대폰 화면. 실제로 눌러 가며 여섯 장면을 찍고, 색 수를 줄여 가볍게 저장한다."""
+    """README의 휴대폰 화면. 실제로 눌러 가며 첫 화면부터 수첩까지 여섯 장면과 놀이 네 장면을 찍고, 색 수를 줄여 가볍게 저장한다."""
     import io
     from PIL import Image
     folder = SITE.parent / "docs" / "screens"
@@ -133,6 +149,20 @@ def screens():
             pg.goto(root)
             pg.locator("#again > details > summary").click()
             save(pg, "again-390")
+            for step in ("start", "flip", "receipt"):  # 놀이: 시작, 뒤집는 중, 도장과 산 사람, 만난 둘의 카드
+                if step == "start":
+                    pg.add_init_script("Math.random = () => 7.5e-6")  # 섞는 씨앗을 7로 고정한다. 주소로 열면 받은 놀이로 보이므로, 처음 여는 사람처럼 연다
+                    pg.goto(root + "play/")
+                elif step == "flip":
+                    turn_one(pg)
+                    pg.locator("#cups .cup.open").nth(1).wait_for()
+                else:
+                    play_out(pg)
+                    pg.wait_for_timeout(300)
+                    pg.evaluate("document.activeElement.blur()")
+                    save(pg, "play-stamp-390")
+                    pg.evaluate(top, ["#card", 16])
+                save(pg, f"play-{step}-390")
             c.close()
         b.close()
     srv.shutdown()
@@ -172,6 +202,24 @@ def main():
                     pg.locator(".meet").first.click()
                     pg.locator(".stage.met").first.wait_for()
                     pg.wait_for_timeout(60)  # 접힌 칸이 다 펴진 뒤에 잰다
+                    bad += probe()
+                if p == "play/":  # 놀이는 여럿이 하는 칸, 뒤집는 중, 끝난 뒤까지 잰다
+                    pg.locator("#party-open").click()
+                    for _ in range(4):
+                        pg.locator("#more-who").click()
+                    bad += probe()
+                    week = pg.evaluate("document.body.dataset.week")
+                    for k in ("coin", "protein", "coffee"):  # 분야마다 뒤집은 뒤와 끝난 뒤
+                        pg.goto(root + f"play/?{k}#k={k}&w={week}&s=7", wait_until="load")
+                        turn_one(pg)
+                        pg.locator("#card .turned").wait_for()
+                        bad += probe()
+                        play_out(pg)
+                        pg.wait_for_timeout(60)
+                        bad += probe()
+                    pg.evaluate("Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }); Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })")
+                    pg.locator("#send").click()  # 저장할 그림까지 나온 화면
+                    pg.locator("#paper img").wait_for()
                     bad += probe()
                 if pg.locator("details").count():  # 접힌 것도 모두 펼쳐서 다시 잰다
                     pg.evaluate("document.querySelectorAll('details').forEach(n => { n.open = true; })")

@@ -14,6 +14,7 @@ import os
 import re
 import sys
 from datetime import date, timedelta
+from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urldefrag
@@ -30,7 +31,7 @@ SECRET = re.compile(r"serviceKey=|Bearer [A-Za-z0-9]|gr_(?:live|test)_|[A-Za-z0-
 OUTSIDE = ("https://www.genrank.com", "https://www.foodsafetykorea.go.kr/", "https://www.data.go.kr/", "https://lottemartzetta.com/products/")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 GR_PAGE = re.compile(r"https://www\.genrank\.com/ko-kr/[qe]/[^/]+$")
-GR_CELL = re.compile(r"(?!totals\.(?:number_pairs|pairs|families|members|real|real_matched)$)(?:fields|questions|pairs|members|families|cousins|now|weekly|totals)\.")  # GenRank 답에서 센 값의 자리. 나머지는 등록 기록과 사진에서 센 값
+GR_CELL = re.compile(r"(?!totals\.(?:number_pairs|pairs|families|members|real|real_matched)$)(?:fields|questions|pairs|members|families|cousins|now|weekly|totals|play\.decks\.\d+\.boards)\.")  # GenRank 답에서 센 값의 자리. 나머지는 등록 기록과 사진에서 센 값
 VOID = {"meta", "link", "br", "img", "input", "hr", "path", "rect", "circle", "ellipse"}
 
 
@@ -307,6 +308,89 @@ def check_says(d, nos):
     return out
 
 
+TASTE = {  # 맛을 가르는 말. build_data.py의 표를 가져다 쓰지 않고 따로 적어, 한쪽에서 빠뜨리면 드러나게 한다
+    "coin": ("멸치디포리", "멸치다시마", "다시마표고", "야채", "한우", "사골", "황태", "바지락", "해물", "꽃게"),
+    "protein": ("바닐라", "모카", "초코", "바나나", "고소한맛", "커피", "카라멜", "밀크쉐이크"),
+    "coffee": ("바닐라라떼", "돌체라떼", "카페라떼", "강릉커피라떼", "모카", "너티", "볼드", "마일드", "아인슈페너"),
+}
+
+
+def taste_gap(field, text, reg):
+    """인용이 말한 맛 가운데 등록 이름에 있는 것이 하나도 없으면 그 맛들."""
+    bare = lambda x: re.sub(r"[\s·]", "", x).replace("초콜릿", "초코").replace("모두의야채육수", "").replace("고소한맛입니다", "")  # 상품 이름과 느낌을 말한 것은 맛 이름이 아니다
+    said = [t for t in TASTE[field] if t in bare(text)]
+    return said if said and not any(t in bare(reg) for t in said) else []
+
+
+def check_play(d, html):
+    """놀이: 번호를 조회 화면이나 실물 포장에서 확인한 것만 있는지, 그 주까지 AI가 권한 것인지, 문장이 그 제품을 말하고 고른 주보다 뒤에 나온 것이 아닌지, 분야와 주마다 형제가 있는지, 화면이 자료와 같은지. build_data.py가 고른 결과를 믿지 않고 makers.json, play.json, 답 원문에서 다시 본다."""
+    out, t = [], d["play"]
+    lines = {m["id"]: m for m in json.loads((ROOT / "data" / "makers.json").read_text(encoding="utf-8"))["members"]}
+    rules = {(x["field"], it["label"]): (x["q"], it) for x in json.loads((ROOT / "data" / "play.json").read_text(encoding="utf-8"))["decks"] for it in x["items"]}
+    raw = {x["q"]: load_answers(x["q"]) for x in t["decks"]} if RESULTS.is_dir() else {}
+    seen_as = {"direct": "조회 화면에서 확인", "label": "실물 포장에서 확인"}
+    placed = {x["card"] for deck in t["decks"] for b in deck["boards"] for x in b["cards"]}
+    for i, c in enumerate(t["cards"]):
+        r = next((r for r in lines[c["member"]]["regs"] if (r["no"], r["tail"], r["maker"]) == (c["no"], c["tail"], c["maker"])), None)
+        if not r or r["level"] not in seen_as or r["level"] != c["level"] or not r.get("count", True) or r["level"] == "direct" and not r["source"] or lines[c["member"]]["brand"] != c["brand"] or c["other"] != ("다른 번호로도 올라 있습니다" in c["care"]) or (r.get("elsewhere") or r.get("note", "").startswith("등록 이름에는")) and not c["care"]:
+            out.append(f"번호를 직접 확인하지 않은 카드 {c['label']} {c['no']}-{c['tail']}")
+        q, rule = rules.get((c["field"], c["label"]), ("", {"on": {}, "word": "$^"}))
+        if rule["on"].get(c["no"]) != c["tail"]:
+            out.append(f"play.json에 없는 카드 {c['label']} {c['no']}")
+        for s in c["says"]:
+            if not re.search(rule["word"], s["text"]):
+                out.append(f"그 제품을 말하지 않는 AI 문장 {c['label']}: {s['text']}")
+            gap = taste_gap(c["field"], s["text"], c["reg"])
+            if gap and not (s["note"].endswith(f"번호를 본 등록 이름은 {c['reg']}입니다.") and all(t in s["note"] for t in gap)):
+                out.append(f"AI가 말한 맛과 등록 이름의 맛이 다른데 단서가 없음 {c['label']}: {s['text']} / {c['reg']}")
+            if re.search(r"(?:하고|이고|좋고|없고|맞고|으며|이며|하며|내며|있으며|나서|살려|[가-힣]으로)$", s["text"]):
+                out.append(f"말이 끝나지 않은 AI 문장 {c['label']}: {s['text']}")
+            if raw and not any(s["text"] in plain(a["body"]) for a in raw[q] if (a["week"], a["ai"]) == (s["week"], s["ai"])):
+                out.append(f"원문에 없는 AI 문장 {c['label']}: {s['text']}")
+        card = re.search(rf'<li class="cupcard" id="card-{i}".*?</li>', html, re.S)
+        s = c["says"][-1]
+        if card and not all(escape(x) in unescape_quotes(re.sub(r"<[^>]+>", "", card[0])) for x in (c["label"], c["no"], c["maker"], c["reg"], seen_as.get(c["level"], "?"), c["checked"], s["text"], s["ai"], s["week"], s["note"], c["care"])):
+            out.append(f"카드 {i}의 화면이 자료와 다름")
+        if not card and i in placed:
+            out.append(f"놓인 카드 {i}의 설명이 화면에 없음")
+    for deck in t["decks"]:
+        weeks, name = d["fields"][deck["field"]]["weeks"], deck["name"]
+        if [b["week"] for b in deck["boards"]] != sorted({b["week"] for b in deck["boards"]}, reverse=True) or not deck["boards"] or deck["boards"][0]["week"] != max(weeks):
+            out.append(f"{name}: 주가 최근 측정 주부터 차례로 있지 않음")
+        for b in deck["boards"]:
+            cards = [t["cards"][x["card"]] for x in b["cards"]]
+            kinds, named = {c["label"] for c in cards}, {t["cards"][x["card"]]["label"] for x in b["cards"] if x["last"] == b["week"]}
+            if len({x["card"] for x in b["cards"]}) != len(cards) or (b["n"], b["kinds"], b["named"], b["before"]) != (len(cards), len(kinds), len(named), len(kinds - named)):
+                out.append(f"{name} {b['week']}: 카드 수나 제품 수가 맞지 않음")
+            groups = {}
+            for c in cards:
+                groups.setdefault(c["no"], set()).add(c["brand"])
+            if sum(len(g) > 1 for g in groups.values()) != b["numbers"] or not b["numbers"]:
+                out.append(f"{name} {b['week']}: 형제가 될 카드가 없거나 번호 수가 다름")
+            for x, c in zip(b["cards"], cards):
+                if c["field"] != deck["field"] or x["last"] > b["week"] or x["last"] not in weeks:
+                    out.append(f"{name} {b['week']}: 그 뒤에 권한 카드 {c['label']}")
+                elif raw and not any(re.search(lines[c["member"]].get("named", lines[c["member"]]["entity"]), e["name"]) for a in raw[deck["q"]] if a["week"] == x["last"] for e in a["ents"]):
+                    out.append(f"{x['last']} 주의 답에 없는 상표 {c['label']}")
+                if c["says"][x["say"]]["week"] > b["week"] or any(c["says"][x["say"]]["week"] < s["week"] <= b["week"] for s in c["says"]):
+                    out.append(f"{name} {b['week']}: 그 주보다 뒤에 나왔거나 가장 최근이 아닌 AI 문장 {c['label']}")
+    shown = json.loads(re.search(r'<script type="application/json" id="play">(.*?)</script>', html, re.S)[1])
+    same = lambda a, b: all(a[k] == b[k] for k in ("field", "member", "brand", "label", "reg", "no", "tail", "maker", "care", "other")) and a["says"] == [{k: s[k] for k in ("week", "ai", "text", "note") if s[k]} for s in b["says"]]
+    if {int(i) for i in shown["cards"]} != placed or not all(same(c, t["cards"][int(i)]) for i, c in shown["cards"].items()) or [(x["field"], x["boards"]) for x in shown["decks"]] != [(x["field"], [{k: b[k] for k in ("week", "cards", "n", "kinds", "named", "before")} for b in x["boards"]]) for x in t["decks"]]:
+        out.append("화면에 든 놀이가 자료와 다름")
+    b, pack = t["decks"][0]["boards"][0], t["decks"][0]["pack"]  # 스크립트가 돌기 전에 보이는 수
+    when = re.sub(r"<[^>]+>", "", re.search(r'<p class="when">(.*?)</p>', html, re.S)[1])
+    want = f"AI가 권한 제품 {b['kinds']}가지번호마다 하나씩 {pack} {b['n']}개{b['week']} 주에 {b['named']}가지" + (f", 앞선 주에 {b['before']}가지" if b["before"] else "")
+    if when != want:
+        out.append(f"첫 화면의 수가 자료와 다름: {when}")
+    return out
+
+
+def unescape_quotes(text):
+    """화면은 따옴표를 그대로 두기도 하고 바꾸기도 한다. 견줄 때는 한 꼴로."""
+    return escape(unescape(text))
+
+
 def kin_of(html):
     """쪽 안에 들어 있는 번호표."""
     return json.loads(re.search(r'<script type="application/json" id="kin">(.*?)</script>', html, re.S)[1])
@@ -348,9 +432,10 @@ def main():
     sizes = known_numbers(css, (ROOT / "data" / "screen_sizes.json").read_text(encoding="utf-8")) | {f"{float(x) * 16:g}" for x in re.findall(r"([\d.]+)rem", css)}  # /about/의 화면 크기는 style.css와 잰 값에서
     for part in list(known):  # 날짜 2026-12-24는 2026, 12, 24로도 읽힌다
         known.add(part.lstrip("0") or "0")
-    bad += [("자료", x) for x in check_verified(verified, d["latest_week"], at) + check_evidence(d, verified) + check_first(d, (OUT / "index.html").read_text(encoding="utf-8")) + check_says(d, kin_of((OUT / "check" / "index.html").read_text(encoding="utf-8"))["nos"]) + check_counts(d) + check_weekly(d) + check_files(d)]
+    bad += [("자료", x) for x in check_verified(verified, d["latest_week"], at) + check_evidence(d, verified) + check_first(d, (OUT / "index.html").read_text(encoding="utf-8")) + check_says(d, kin_of((OUT / "check" / "index.html").read_text(encoding="utf-8"))["nos"]) + check_counts(d) + check_weekly(d) + check_files(d) + check_play(d, (OUT / "play" / "index.html").read_text(encoding="utf-8"))]
     bad += [("모양", x) for x in check_design(css)]
     texts = {q["text"] for p in d["pairs"].values() for q in (p["quote_a"], p["quote_b"])}
+    cup_says = {s["text"] for c in d["play"]["cards"] for s in c["says"]}  # 놀이 쪽에만 있는 인용. 제품마다 맞는 문장인지는 check_play가 본다
     checked = 0
     if RESULTS.is_dir():
         out, checked = check_quotes(d)
@@ -384,7 +469,7 @@ def main():
         if pg.metas.get("og:image", "").endswith("/family.png"):
             say("쪽마다 다른 공유 그림이 아님")
         for q in pg.quotes:
-            if q.strip().strip("“”") not in texts:
+            if q.strip().strip("“”") not in (texts | cup_says if name == "play/index.html" else texts):
                 say(f"자료에 없는 인용 {q[:30]}")
         for slug, file in pg.photos:
             p = d["pairs"][slug]

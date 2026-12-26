@@ -29,7 +29,7 @@ def wanted():
     from site_core import load
     d = load()
     text = title_text(ROOT / "site") + MORE + (ROOT / "src" / "app.js").read_text(encoding="utf-8")
-    text += "".join(m["name"] for m in d["members"].values()) + "".join(q["text"] for q in d["questions"].values()) + "".join(f["name"] for f in d["fields"].values())
+    text += "".join(m["name"] for m in d["members"].values()) + "".join(q["text"] for q in d["questions"].values()) + "".join(f["name"] for f in d["fields"].values()) + "".join(c["label"] for c in d["play"]["cards"])
     return "".join(sorted({c for c in text if c.isprintable()}))
 
 

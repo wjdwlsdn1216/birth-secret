@@ -2505,8 +2505,30 @@
    "member": "maxim",
    "on": {
     "20080395120": [
-     "159",
-     "425",
+     "159"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-10-25",
+   "ai": "Claude Haiku 5.5",
+   "text": "볼드는 달달하면서도 꽉 찬 맛이 난다고 설명했어요."
+  },
+  {
+   "member": "maxim",
+   "on": {
+    "20080395120": [
+     "425"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-10-25",
+   "ai": "Claude Haiku 5.5",
+   "text": "한 블로거는 컵 제품 중에서 너티카라멜과 볼드 두 가지를 추천했어요."
+  },
+  {
+   "member": "maxim",
+   "on": {
+    "20080395120": [
      "236"
     ]
    },

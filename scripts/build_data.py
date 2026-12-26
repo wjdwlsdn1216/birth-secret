@@ -7,6 +7,7 @@
 - 주마다 달라진 것 = 그 주에 함께 불린 쌍을 바로 앞 주와 견준다(weekly).
 - 컵커피와 단백질 음료(judged)는 추천 항목의 이름만으로 맛을 알 수 없어, 사람이 답 본문을 읽고 가린 data/judged.json으로 센다. 적힌 글이 본문에 없으면 멈춘다.
 - 상표 편수도 쌍 편수와 같은 판정으로 센다(called). 그래서 쌍 편수가 그 두 상표의 편수보다 클 수 없다.
+- 놀이의 판(play) = 분야와 측정 주마다 많게는 열 장. 그 주에 AI가 이름을 부른 제품이 먼저이고, 모자란 자리는 앞 주들에 부른 제품이 채운다. 번호를 직접 조회했거나 실물 포장에서 읽은 등록만 쓴다.
 - "그 말을 했다" = 제조원, 위탁 생산, OEM, 같은 공장·수원지 같은 말이 답에 있다(SAID).
 화면의 숫자는 모두 여기서 나온 값이다. data/siblings.json은 손으로 고치지 않는다.
 """
@@ -16,6 +17,7 @@ import sys
 from collections import Counter
 from datetime import date, timedelta
 from itertools import combinations
+from math import comb
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -78,10 +80,10 @@ def flavor(member, reg_name):
 
 
 def read_judged(answers):
-    """사람이 가린 기록을 답 본문과 맞대어 읽는다. said: {(질문, 주, AI): {번호 앞 11자리: {상표: 뒤 번호들}}}, alone: 그 제품만 말한 답, unsure: 가리지 못한 답, talk: 제조사를 말한 답. 본문에 없는 글이나 등록 근거(tails)가 없는 줄이 하나라도 있으면 멈춘다."""
+    """사람이 가린 기록을 답 본문과 맞대어 읽는다. said: {(질문, 주, AI): {번호 앞 11자리: {상표: 뒤 번호들}}}, alone: 그 제품만 말한 답, unsure: 가리지 못한 답과 그 글, talk: 제조사를 말한 답. 본문에 없는 글이나 등록 근거(tails)가 없는 줄이 하나라도 있으면 멈춘다."""
     book = json.loads((ROOT / "data" / "judged.json").read_text(encoding="utf-8"))
     text = {(a["q"], a["week"], a["ai"]): a["body"].replace("\\", "") for v in answers.values() for a in v}
-    where, said, alone, unsure, talk = lambda r: (r["q"], r["week"], r["ai"]), {}, set(), set(), set()
+    where, said, alone, unsure, talk = lambda r: (r["q"], r["week"], r["ai"]), {}, set(), {}, set()
     for r in book["rows"] + book["alone"] + book["maker_talk"]:
         bits = [t for s in r.get("say", {}).values() for t in s["text"]] + r.get("unsure", []) + ([r["text"]] if "text" in r else [])
         lost = [t for t in bits if t not in text.get(where(r), "")]
@@ -95,7 +97,7 @@ def read_judged(answers):
         elif "member" in r:
             alone.add((*where(r), r["member"]))
         else:
-            (unsure if "unsure" in r else talk).add(where(r))
+            unsure.setdefault(where(r), []).extend(r["unsure"]) if "unsure" in r else talk.add(where(r))
     return {"through": book["through"], "said": said, "alone": alone, "unsure": unsure, "talk": talk}
 
 
@@ -129,6 +131,131 @@ def one_place(book, member, key, answer):
     tails = book["said"].get((answer["q"], answer["week"], answer["ai"]), {}).get(key, {}).get(member["id"], [])
     taste = {r["taste"] for r in member["regs"] if r["no"] == key and r["tail"] in tails}
     return bool(taste) and all(r["no"] == key for r in member["regs"] if r["taste"] in taste)
+
+
+PLAY = {"cards": 10, "numbers": 4, "each": {1: 4, 2: 3, 3: 2, 4: 2}, "levels": ("direct", "label")}  # 놀이의 판: 많게는 열 장. 형제가 되는 번호가 셋이나 넷이면 둘씩, 둘이면 셋씩, 하나면 넷
+TASTE = {  # 분야마다 맛을 가르는 말. 인용이 말한 맛과 번호를 본 등록 이름의 맛이 다르면 카드에 적는다. '멸치를 쓴'처럼 재료로 말한 것은 맛으로 보지 않는다
+    "coin": r"멸치디포리|멸치다시마|다시마표고|표고|(?<!모두의)야채|한우|사골|황태|바지락|해물|꽃게|멸치(?![를와을])",
+    "protein": r"바닐라|모카|초코|초콜릿|바나나|고소한맛(?!입)|커피|카라멜|밀크쉐이크",
+    "coffee": r"바닐라라떼|돌체라떼|카페라떼|에스프레소라떼|라떼|모카|너티|볼드|마일드|아인슈페너",
+}
+
+
+def tastes(field, text):
+    """글이 말한 맛들. 띄어쓰기와 가운뎃점은 보지 않는다."""
+    return list(dict.fromkeys(x.replace("초콜릿", "초코").removesuffix("맛") for x in re.findall(TASTE[field], re.sub(r"[\s·]", "", text))))
+
+
+def taste_note(field, text, reg):
+    """인용이 말한 맛이 번호를 본 등록 이름의 맛과 하나도 겹치지 않으면 그 말. 겹치거나 맛을 말하지 않았으면 빈 글."""
+    said = tastes(field, text)
+    return f"AI가 말한 것은 {'·'.join(said)} 맛이고, 번호를 본 등록 이름은 {reg}입니다." if said and not set(said) & set(tastes(field, reg)) else ""
+
+
+def called_cups(book, members, answer):
+    """이 답이 이름을 부른 컵커피나 단백질 음료: {(제품 id, 맛 이름)}. 사람이 가린 답은 judged.json의 뒤 번호로, 나머지는 추천 항목의 이름이 등록 제품 하나로 또렷이 이어질 때만. 가리지 못했다고 적은 상표는 그 답에서 뺀다."""
+    squash = lambda x: re.sub(r"[^0-9A-Za-z가-힣+]", "", x)
+    at, out = (answer["q"], answer["week"], answer["ai"]), set()
+    for key, say in book["said"].get(at, {}).items():
+        out |= {(m["id"], r["taste"]) for m in members for r in m["regs"] if r["no"] == key and r["tail"] in say.get(m["id"], [])}
+    doubt = [line for line in answer["body"].replace("\\", "").split("\n") if any(t in line for t in book["unsure"].get(at, []))]
+    for m in members:
+        if any(m["brand"] in line or re.search(m["entity"], line) for line in doubt):
+            continue
+        for x in hits(m, answer):
+            words = [w for w in map(squash, x["name"].replace("컵커피", " ").split()) if w]
+            tastes = {r["taste"] for r in m["regs"] if words and all(w in squash(r["label"]) for w in words)}
+            if len(tastes) == 1:
+                out.add((m["id"], tastes.pop()))
+    return out
+
+
+def siblings(a, b):
+    """놀이에서 뒤집은 두 컵이 형제인지. 쌍을 세는 규칙과 같다: 상표가 다르고 번호 앞 11자리가 같다."""
+    return a["brand"] != b["brand"] and key_of(a) == key_of(b)
+
+
+def meets(cards):
+    """카드들을 섞어 하나씩 뒤집을 때 언제, 어느 번호에서 처음 형제가 만나는지 모든 경우를 센 몫: ({몇 번째: 확률}, {번호: 확률}). 만나지 않는 경우가 있으면 앞의 0에 든다."""
+    when, where, n = {}, {}, len(cards)
+    for k in range(n + 1):
+        for group in combinations(range(n), k):  # 먼저 뒤집은 k장. 이 안에서는 아직 만나지 않았다
+            if any(siblings(cards[a], cards[b]) for a, b in combinations(group, 2)):
+                continue
+            if k == n:
+                when[0] = when.get(0, 0) + 1.0
+            for i in set(range(n)) - set(group):
+                if any(siblings(cards[i], cards[g]) for g in group):
+                    p = 1 / comb(n, k) / (n - k)
+                    when[k + 1] = when.get(k + 1, 0) + p
+                    where[cards[i]["no"]] = where.get(cards[i]["no"], 0) + p
+    return dict(sorted(when.items())), where
+
+
+def play(makers, book, answers, fields):
+    """놀이의 판을 분야와 측정 주마다 짠다. 무엇을 놓을지와 AI의 한 줄은 data/play.json, 번호의 근거는 makers.json에서 온다.
+
+    카드 하나 = 제품 하나와 번호 하나. 직접 조회했거나(direct) 실물 포장에서 읽은(label) 등록만 쓰고, 나중에 더 찾아 세지 않는 등록(count가 false)은 뺀다.
+    형제 규칙은 사이트와 같다: 상표가 다르고 번호 앞 11자리가 같다. 판마다 형제가 되는 번호를 많게는 넷 섞고, 고른 번호마다 상표가 둘 이상 들어 어떤 차례로 뒤집어도 끝난다.
+    """
+    members, cards, decks = {m["id"]: m for m in makers["members"]}, [], []
+    for deck in json.loads((ROOT / "data" / "play.json").read_text(encoding="utf-8"))["decks"]:
+        f, ans, mine = fields[deck["field"]], answers[deck["q"]], []
+        when = {}  # 가린 답이 있는 분야: 맛마다 AI가 이름을 부른 주
+        if f.get("judged"):
+            for a in ans:
+                for who in called_cups(book, [m for m in members.values() if m["field"] == f["id"]], a):
+                    when.setdefault(who, set()).add(a["week"])
+        for it in deck["items"]:
+            m = members[it["member"]]
+            for s in it["says"]:
+                if not re.search(it["word"], s["text"]) or not any(s["text"] in plain(a["body"]) for a in ans if (a["week"], a["ai"]) == (s["week"], s["ai"])):
+                    raise SystemExit(f"놀이의 인용이 원문에 없거나 그 제품을 말하지 않습니다: {it['label']} {s}")
+            for no, tail in it["on"].items():
+                r = next((r for r in m["regs"] if (r["no"], r["tail"]) == (no, tail)), None)
+                if r is None or r["level"] not in PLAY["levels"] or not r.get("count", True):
+                    raise SystemExit(f"놀이에 쓸 수 없는 등록입니다: {it['label']} {no}-{tail}")
+                weeks = when.get((m["id"], r["taste"]), set()) if f.get("judged") else {a["week"] for a in ans if any(re.search(it["said"], x["name"]) for x in hits(m, a))}
+                care, other = [], bool(r.get("elsewhere"))
+                other = other or len({x["no"] for x in m["regs"] if x["taste"] == r["taste"]} | set(it["on"])) > 1
+                if other:
+                    care.append(f"같은 이름이 다른 번호로도 올라 있습니다. 내 {f['pack']}의 번호는 뒷면에서 확인하세요.")
+                if r.get("note", "").startswith("등록 이름에는"):
+                    care.append(r["note"].split(".")[0].replace("없음", "없습니다") + ". 제품 이름이 같아 이었습니다.")
+                mine.append({"id": len(cards), "weeks": weeks, "first": min(s["week"] for s in it["says"])})
+                cards.append({"field": f["id"], "member": m["id"], "brand": m["brand"], "name": m["name"], "label": it["label"], "reg": r["reg_name"], "no": no, "tail": tail, "maker": r["maker"], "level": r["level"], "checked": r["checked"], "other": other, "care": " ".join(care), "says": [{**{k: s[k] for k in ("week", "ai", "text")}, "q": deck["q"], "note": taste_note(f["id"], s["text"], r["reg_name"])} for s in it["says"]]})
+        boards, used = [], set()
+        for w in f["weeks"]:
+            here = [c for c in mine if c["first"] <= w and any(x <= w for x in c["weeks"])]
+            last = {c["id"]: max(x for x in c["weeks"] if x <= w) for c in here}
+            rank = lambda i: (last[i] != w, i in used, -date.fromisoformat(last[i]).toordinal(), i)  # 이 주에 권한 것부터, 그다음은 앞 판에 없던 것부터
+            homes = {}
+            for i in last:
+                homes.setdefault(cards[i]["no"], []).append(i)
+            shared = sorted((no for no, x in homes.items() if len({cards[i]["brand"] for i in x}) > 1), key=lambda no: (-len({cards[i]["brand"] for i in homes[no] if last[i] == w}), no in {cards[i]["no"] for i in used}, min(map(rank, homes[no]))))[:PLAY["numbers"]]
+            if not shared:
+                continue  # 형제가 만날 수 없는 주에는 판을 짜지 않는다
+            kin = []
+            for no in shared:
+                pool, got = sorted(homes[no], key=rank), []
+                while pool and len(got) < PLAY["each"][len(shared)]:  # 상표가 덜 나온 것부터. 번호가 하나뿐이면 같은 상표 둘도 섞어 헷갈리게 두되, 마지막 자리까지 상표가 하나면 다른 상표를 넣는다
+                    have = Counter(cards[i]["brand"] for i in got)
+                    stuck = lambda i: len(got) == PLAY["each"][len(shared)] - 1 and set(have) == {cards[i]["brand"]}
+                    pick = min(pool, key=lambda i: (stuck(i), have[cards[i]["brand"]] if len(shared) > 1 else 0, rank(i)))
+                    got.append(pick)
+                    pool.remove(pick)
+                kin += got
+            wide = [no for no in shared if len({cards[i]["brand"] for i in homes[no]}) > PLAY["each"][len(shared)]]
+            if len(shared) == PLAY["numbers"] and wide:  # 한 번호에 상표가 셋이면 셋째도 넣어 만나는 둘을 늘린다
+                have = {cards[i]["brand"] for i in kin if cards[i]["no"] == wide[0]}
+                kin.append(min((i for i in homes[wide[0]] if cards[i]["brand"] not in have), key=rank))
+            rest = sorted((i for i in last if cards[i]["no"] not in shared), key=rank)[:PLAY["cards"] - len(kin)]
+            used = set(kin + rest)
+            say = lambda i: max(k for k, s in enumerate(cards[i]["says"]) if s["week"] <= w)
+            kinds, named = ({cards[i]["label"] for i in used if last[i] == w or old} for old in (True, False))  # 같은 이름을 번호마다 놓으므로 제품 수는 장 수보다 적을 수 있다
+            boards.append({"week": w, "cards": [{"card": i, "last": last[i], "say": say(i)} for i in kin + rest], "n": len(used), "kinds": len(kinds), "named": len(named), "before": len(kinds - named), "numbers": len(shared)})
+        decks.append({"field": f["id"], "name": f["name"], "shape": f["shape"], "pack": f["pack"], "q": deck["q"], "boards": boards[::-1]})
+    return {"cards": cards, "decks": decks}
 
 
 def places(member, name):
@@ -311,7 +438,7 @@ def build(makers):
             lost = {x for x, keys in book["said"].items() if x in every and any(len(s) > 1 for s in keys.values())} - sure
             if lost:
                 raise SystemExit(f"사람이 가린 답인데 쌍의 인용(faces)이 없어 세지 못했습니다: {sorted(lost)}")
-            loose.update(through=book["through"], unsure=len(book["unsure"] & every - sure), maker_talk=len(book["talk"] & every), front=len({at_(r) for s in slugs if not data["pairs"][s]["behind"] for r in data["pairs"][s]["rows"]}))
+            loose.update(through=book["through"], unsure=len(set(book["unsure"]) & every - sure), maker_talk=len(book["talk"] & every), front=len({at_(r) for s in slugs if not data["pairs"][s]["behind"] for r in data["pairs"][s]["rows"]}))
         weeks = sorted({a["week"] for a in ans})
         per = Counter(a["week"] for a in ans)
         sib = Counter(ans[i]["week"] for i in together)
@@ -365,6 +492,7 @@ def build(makers):
             raise SystemExit(f"추천 문장의 번호가 그 상표의 등록 기록에 없습니다: {s}")
         says.append({**s, "name": members[s["member"]]["name"]})
     data["says"] = says
+    data["play"] = play(makers, book, answers, data["fields"])
     for k, fam in data["families"].items():
         for x in fam["members"]:  # 편수는 그 번호에 올라 있는 제품을 말한 답만 센다
             m, labels = members[x["id"]], list(dict.fromkeys(x["labels"]))
@@ -389,7 +517,7 @@ def build(makers):
     data["now"] = {"pairs": sorted(now, key=lambda s: -data["pairs"][s]["now"]), "left": left, "before": before, "count": len(now), "new": len(fresh), "fresh": fresh}
     data["weekly"] = weekly(data["fields"], data["pairs"])
     ahead = lambda n: (date.fromisoformat(latest) + timedelta(days=n)).isoformat()
-    data["next"] = {"week": ahead(7), "update": ahead(8)}  # 새 측정 주는 7일마다. 이 사이트는 다음 날인 월요일에 받는다(weekly.yml)
+    data["next"] = {"week": ahead(7), "update": ahead(8)}  # 새 측정 주는 7일마다. update는 달력 알림의 첫날(월요일)로만 쓴다
     top = lambda ps: max(ps, key=lambda p: p["both"])["slug"]
     data["facts"] = {"price": priced(data["pairs"]), "top": top(data["pairs"].values()), "top_number": top([p for p in data["pairs"].values() if data["fields"][p["field"]]["rule"] == "number"])}
     data["totals"] = {"number_pairs": sum(f["pair_count"] for f in num), "pairs": len(data["pairs"]), "families": len(data["families"]), "members": len(data["members"]), "answers": sum(f["n"] for f in data["fields"].values()), "questions": len(data["questions"]), "real": len(data["real"]), "real_matched": sum(all(r["match"]) for r in data["real"]), "ais": len({a["ai"] for v in answers.values() for a in v})}

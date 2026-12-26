@@ -8180,8 +8180,32 @@
    "member": "maxim",
    "on": {
     "20080395120": [
-     "159",
-     "425",
+     "159"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-10-25",
+   "ai": "Claude Haiku 5.5",
+   "text": "볼드는 달달하면서도 꽉 찬 맛이 난다고 설명했어요.",
+   "name": "맥심 T.O.P"
+  },
+  {
+   "member": "maxim",
+   "on": {
+    "20080395120": [
+     "425"
+    ]
+   },
+   "q": "food-coffee-best-rtd-coffee",
+   "week": "2026-10-25",
+   "ai": "Claude Haiku 5.5",
+   "text": "한 블로거는 컵 제품 중에서 너티카라멜과 볼드 두 가지를 추천했어요.",
+   "name": "맥심 T.O.P"
+  },
+  {
+   "member": "maxim",
+   "on": {
+    "20080395120": [
      "236"
     ]
    },
@@ -8801,6 +8825,3196 @@
    "name": "종근당 장건강프로젝트365"
   }
  ],
+ "play": {
+  "cards": [
+   {
+    "field": "coin",
+    "member": "haetong",
+    "brand": "해통령",
+    "name": "해통령",
+    "label": "해통령 육수명장",
+    "reg": "더 간편한 육수명장",
+    "no": "20180596498",
+    "tail": "1",
+    "maker": "빅마마씨푸드(주)F1",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Microsoft Copilot",
+      "text": "프리미엄이지만 비싼 편: 해통령 육수 명장 — 534원/알",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-12-20",
+      "ai": "Claude Haiku 5.5",
+      "text": "해통령 더 간편한 육수명장은 11번가 인기상품 목록에 자주 올라 있지만, 1개당 가격이 높은 편이라 가성비보다는 맛을 중시하는 분께 맞습니다.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "haetong",
+    "brand": "해통령",
+    "name": "해통령",
+    "label": "해통령 육수한알",
+    "reg": "육수한알 진한맛",
+    "no": "20180596498",
+    "tail": "6",
+    "maker": "빅마마씨푸드(주)F1",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 봉지의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "GPT-6 Luna",
+      "text": "대안: 해통령 육수한알 진한맛 25알 — 대략 4,300원대",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-11-29",
+      "ai": "Naver AI Tab",
+      "text": "단순 중량 대비 가격만 보면 해통령 육수한알이 눈에 띕니다.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-12-20",
+      "ai": "Naver AI Tab",
+      "text": "가성비로는 해통령 육수한알을 추천해요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "haetong",
+    "brand": "해통령",
+    "name": "해통령",
+    "label": "해통령 육수한알",
+    "reg": "육수한알 진한맛",
+    "no": "20220857364",
+    "tail": "6",
+    "maker": "빅마마씨푸드(주)F2",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 봉지의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "GPT-6 Luna",
+      "text": "대안: 해통령 육수한알 진한맛 25알 — 대략 4,300원대",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-11-29",
+      "ai": "Naver AI Tab",
+      "text": "단순 중량 대비 가격만 보면 해통령 육수한알이 눈에 띕니다.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-12-20",
+      "ai": "Naver AI Tab",
+      "text": "가성비로는 해통령 육수한알을 추천해요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "haetong",
+    "brand": "해통령",
+    "name": "해통령",
+    "label": "해통령 육수한알 플러스",
+    "reg": "육수한알 진한맛 플러스+",
+    "no": "20180596498",
+    "tail": "36",
+    "maker": "빅마마씨푸드(주)F1",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 봉지의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-12-06",
+      "ai": "Claude Haiku 5.5",
+      "text": "해통령 육수한알 진한맛 플러스 (품질 중시)",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-12-13",
+      "ai": "Google AI Overviews",
+      "text": "해통령 육수한알 진한맛플러스: 통영산 멸치를 활용한 제품으로, 진하고 깊은 맛을 선호할 때 잘 맞습니다.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "yondu",
+    "brand": "샘표 연두",
+    "name": "샘표 연두",
+    "label": "샘표 연두 비법육수링",
+    "reg": "연두 비법육수링 구운멸치디포리",
+    "no": "20180596498",
+    "tail": "39",
+    "maker": "빅마마씨푸드(주)F1",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 봉지의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Microsoft Copilot",
+      "text": "성분·국산 비중·맛 균형 최고: 샘표 연두 비법육수링 — 279원/알",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "yondu",
+    "brand": "샘표 연두",
+    "name": "샘표 연두",
+    "label": "샘표 연두링",
+    "reg": "연두링 멸치디포리",
+    "no": "20180596498",
+    "tail": "37",
+    "maker": "빅마마씨푸드(주)F1",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 봉지의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-11-08",
+      "ai": "Naver AI Tab",
+      "text": "여러 맛을 경험하려면 1분링이나 샘표 연두링이 맞고, 소용량 테스트 목적이라면 시크릿코인이 더 간단해요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-11-29",
+      "ai": "Google AI Overviews",
+      "text": "샘표 연두링 코인육수: 멸치디포리, 한우와 야채, 다시마표고야채 등 다양한 맛",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "yondu",
+    "brand": "샘표 연두",
+    "name": "샘표 연두",
+    "label": "샘표 연두링",
+    "reg": "연두링 멸치디포리",
+    "no": "20220857364",
+    "tail": "9",
+    "maker": "빅마마씨푸드(주)F2",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 봉지의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-11-08",
+      "ai": "Naver AI Tab",
+      "text": "여러 맛을 경험하려면 1분링이나 샘표 연두링이 맞고, 소용량 테스트 목적이라면 시크릿코인이 더 간단해요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-11-29",
+      "ai": "Google AI Overviews",
+      "text": "샘표 연두링 코인육수: 멸치디포리, 한우와 야채, 다시마표고야채 등 다양한 맛",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "secret",
+    "brand": "시크릿코인",
+    "name": "시크릿코인",
+    "label": "시크릿코인",
+    "reg": "아주 편안한 시크릿코인",
+    "no": "20180596498",
+    "tail": "2",
+    "maker": "빅마마씨푸드(주)F1",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 봉지의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-11-01",
+      "ai": "Naver AI Tab",
+      "text": "시크릿코인이 맛과 가성비의 균형이 좋고, 대용량은 육수시간 100정, 해통령 80정, 소스락 백년육수 360g이 유력해요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-11-08",
+      "ai": "Naver AI Tab",
+      "text": "소용량 테스트 목적이라면 시크릿코인이 더 간단해요",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-11-29",
+      "ai": "Naver AI Tab",
+      "text": "소량 구매는 시크릿코인 80g 5,000원이 부담이 적어요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "secret",
+    "brand": "시크릿코인",
+    "name": "시크릿코인",
+    "label": "시크릿코인",
+    "reg": "아주 편안한 시크릿 코인",
+    "no": "20210352084",
+    "tail": "91",
+    "maker": "(주)놀이터컴퍼니",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 봉지의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-11-01",
+      "ai": "Naver AI Tab",
+      "text": "시크릿코인이 맛과 가성비의 균형이 좋고, 대용량은 육수시간 100정, 해통령 80정, 소스락 백년육수 360g이 유력해요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-11-08",
+      "ai": "Naver AI Tab",
+      "text": "소용량 테스트 목적이라면 시크릿코인이 더 간단해요",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-11-29",
+      "ai": "Naver AI Tab",
+      "text": "소량 구매는 시크릿코인 80g 5,000원이 부담이 적어요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "gukmul",
+    "brand": "동원 국물의신",
+    "name": "동원 국물의신",
+    "label": "동원 국물의신",
+    "reg": "국물의신 멸치링",
+    "no": "20210352084",
+    "tail": "40",
+    "maker": "(주)놀이터컴퍼니",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "등록 이름에는 동원이 없습니다. 제품 이름이 같아 이었습니다.",
+    "says": [
+     {
+      "week": "2026-11-01",
+      "ai": "Claude Haiku 5.5",
+      "text": "동원 하루미 국물의신 멸치링(80g)은 7,900원으로 확인됩니다",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "hanal",
+    "brand": "해표 한알레시피",
+    "name": "해표 한알레시피",
+    "label": "해표 한알레시피",
+    "reg": "한알레시피 멸치디포리",
+    "no": "20070391155",
+    "tail": "1173",
+    "maker": "(주)해마",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 봉지의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-11-01",
+      "ai": "Gemini 3.6 Flash",
+      "text": "해표 한알레시피 / 청정원 맛선생 한알",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-11-29",
+      "ai": "Google AI Overviews",
+      "text": "해표 한알레시피 남해안 멸치디포리: 남해안산 멸치와 디포리를 사용해 비린내 없이 깔끔한 감칠맛",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "modu",
+    "brand": "모두의 야채육수",
+    "name": "모두의 야채육수",
+    "label": "모두의 야채육수",
+    "reg": "모두의 야채육수",
+    "no": "20070391155",
+    "tail": "1226",
+    "maker": "(주)해마",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 봉지의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-11-08",
+      "ai": "Naver AI Tab",
+      "text": "분말형은 모두의 야채육수와 모스스토리 분말육수 오리지널이 저렴해요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-12-13",
+      "ai": "Naver AI Tab",
+      "text": "모두의 야채육수는 9,900원에 120g인 분말 스틱형이라 고체형이 부담스럽다면 비교해 볼 만해요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "yuksusigan",
+    "brand": "육수시간",
+    "name": "육수시간",
+    "label": "육수시간",
+    "reg": "육수시간",
+    "no": "20250565377",
+    "tail": "3",
+    "maker": "(주)놀이터컴퍼니",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-11-01",
+      "ai": "Naver AI Tab",
+      "text": "대용량은 육수시간 100정, 해통령 80정, 소스락 백년육수 360g이 유력해요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-11-15",
+      "ai": "Naver AI Tab",
+      "text": "평점과 후기 수를 함께 보면 육수시간이 무난합니다",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "sambun",
+    "brand": "밀라이트 삼분육수",
+    "name": "밀라이트 삼분육수",
+    "label": "밀라이트 삼분육수",
+    "reg": "삼분육수 오리지널 멸치",
+    "no": "20250565377",
+    "tail": "13",
+    "maker": "(주)놀이터컴퍼니",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "등록 이름에는 밀라이트가 없습니다. 제품 이름이 같아 이었습니다.",
+    "says": [
+     {
+      "week": "2026-12-06",
+      "ai": "Naver AI Briefing",
+      "text": "깔끔하고 담백한 맛을 원한다면 밀라이트 삼분육수나 더존 코인육수가 적합합니다",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "dadam",
+    "brand": "다담은 육수한알",
+    "name": "다담은 육수한알",
+    "label": "다담은 육수한알",
+    "reg": "더진한 다담은 육수한알",
+    "no": "20170439048",
+    "tail": "502",
+    "maker": "(주)지웰",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Microsoft Copilot",
+      "text": "다담은 육수한알 — 100% 국내산, 멸치·사골 구성",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": "AI가 말한 것은 멸치·사골 맛이고, 번호를 본 등록 이름은 더진한 다담은 육수한알입니다."
+     },
+     {
+      "week": "2026-12-20",
+      "ai": "Claude Haiku 5.5",
+      "text": "가성비 기준으로 보면 곰곰(쿠팡 PB)과 다담은 육수한알이 자주 거론됩니다.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "matseon",
+    "brand": "청정원 맛선생",
+    "name": "청정원 맛선생",
+    "label": "청정원 맛선생 국물내기 한알",
+    "reg": "맛선생 국물내기 한알",
+    "no": "20240683424",
+    "tail": "513",
+    "maker": "(주)선제",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Claude Haiku 5.5",
+      "text": "맛을 다양하게 바꾸고 싶다면 청정원 맛선생이나 해통령이 무난합니다",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-12-20",
+      "ai": "GPT-6 Luna",
+      "text": "먼저 조금 써보고 싶다면: 청정원 맛선생 25알",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "matseon",
+    "brand": "청정원 맛선생",
+    "name": "청정원 맛선생",
+    "label": "청정원 맛선생 황태",
+    "reg": "청정원 맛선생 국물내기 한알 황태",
+    "no": "20240683424",
+    "tail": "161",
+    "maker": "(주)선제",
+    "level": "label",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-11-22",
+      "ai": "Claude Haiku 5.5",
+      "text": "청정원 맛선생 멸치디포리 / 황태 / 멸치다시마: 용도별로 고르기 좋은 제품입니다.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "baekseol",
+    "brand": "백설 1분링",
+    "name": "백설 1분링",
+    "label": "백설 1분링",
+    "reg": "육수에는 1분링 멸치다시마",
+    "no": "19910144038",
+    "tail": "956",
+    "maker": "씨제이제일제당",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Gemini 3.6 Flash",
+      "text": "‘링 형태’로 된 제품(예: 백설 1분링 등)이 녹는 시간이 절반 이하로 단축되어 편합니다.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     },
+     {
+      "week": "2026-12-06",
+      "ai": "Gemini 3.5 Flash-Lite",
+      "text": "CJ 백설 육수에는 1분링 (멸치디포리 / 멸치다시마 등)",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "gukdae",
+    "brand": "국대육수",
+    "name": "국대육수",
+    "label": "국대육수",
+    "reg": "국대육수",
+    "no": "20210562014",
+    "tail": "691",
+    "maker": "원스팜",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Naver AI Tab",
+      "text": "대용량과 개당 가격을 중시하면 일맛·곰곰·국대육수가 유리하고, 구매 편의성과 맛 선택은 피코크가 편리합니다.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "yuksune",
+    "brand": "육수네",
+    "name": "육수네",
+    "label": "육수네 압도적 육수",
+    "reg": "육수네 압도적 육수",
+    "no": "20140445002",
+    "tail": "65",
+    "maker": "창의씨앤알",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-12-06",
+      "ai": "Naver AI Briefing",
+      "text": "육수네 압도적 육수 | 100% 국산 자연 재료, 무방부제, 개별 포장",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "mama",
+    "brand": "토종마을 마마코인",
+    "name": "토종마을 마마코인",
+    "label": "토종마을 마마코인",
+    "reg": "마마코인 육수한알",
+    "no": "20090043089",
+    "tail": "511",
+    "maker": "(주)토종마을",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-12-06",
+      "ai": "Google AI Overviews",
+      "text": "마마코인 육수한알: 다량 묶음 구성으로 구매할 때 알당 단가를 낮추기 좋은 코인육수예요.",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coin",
+    "member": "mos",
+    "brand": "모스스토리 분말육수",
+    "name": "모스스토리 분말육수",
+    "label": "모스스토리 분말육수",
+    "reg": "모스스토리 분말육수",
+    "no": "20020445181",
+    "tail": "90",
+    "maker": "(주)세움바이오텍",
+    "level": "direct",
+    "checked": "2026-12-24",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-11-08",
+      "ai": "Naver AI Tab",
+      "text": "분말형은 모두의 야채육수나 모스스토리 분말형이 구분하기 쉽습니다",
+      "q": "food-condiments-transactional-seasoning-dashi",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "selex",
+    "brand": "매일 셀렉스",
+    "name": "매일 셀렉스 프로핏",
+    "label": "매일 셀렉스 프로핏 밀크 바닐라",
+    "reg": "셀렉스 프로핏 밀크 바닐라",
+    "no": "20220683129",
+    "tail": "38",
+    "maker": "(주)함소아제약 익산공장",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "GPT-6 Luna",
+      "text": "바닐라 맛: 셀렉스 프로핏 밀크 바닐라 — 단백질 20g, 당류 0g이에요.",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-11-29",
+      "ai": "Gemini 3.5 Flash-Lite",
+      "text": "밀크바닐라맛은 달달한 자판기 우유나 유가 사탕 같은 부드러운 맛",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "selex",
+    "brand": "매일 셀렉스",
+    "name": "매일 셀렉스 프로핏",
+    "label": "매일 셀렉스 프로핏 모카 초콜릿",
+    "reg": "셀렉스 프로핏 모카 초콜릿",
+    "no": "20220683129",
+    "tail": "37",
+    "maker": "(주)함소아제약 익산공장",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-11-08",
+      "ai": "GPT-6 Luna",
+      "text": "커피·모카 느낌을 원하면: 셀렉스 프로핏 모카초콜릿",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-11-22",
+      "ai": "Google AI Overviews",
+      "text": "셀렉스 프로핏 완전단백질 음료 모카 초콜릿: 은은한 커피 향과 달콤한 초콜릿 맛이 조화로워 끝맛이 깔끔하며 식사 대용이나 간식으로 즐기기 좋습니다.",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "selex",
+    "brand": "매일 셀렉스",
+    "name": "매일 셀렉스 프로핏",
+    "label": "매일 셀렉스 프로핏 바나나",
+    "reg": "셀렉스 프로핏 바나나",
+    "no": "20220683129",
+    "tail": "87",
+    "maker": "(주)함소아제약 익산공장",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-12-13",
+      "ai": "GPT-6 Luna",
+      "text": "가볍고 깔끔한 바나나맛: 셀렉스 프로핏 바나나",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "takefit",
+    "brand": "남양 테이크핏",
+    "name": "남양 테이크핏 맥스",
+    "label": "남양 테이크핏 맥스 고소한맛",
+    "reg": "테이크핏 맥스 고소한맛",
+    "no": "20220683129",
+    "tail": "40",
+    "maker": "(주)함소아제약 익산공장",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 팩의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Gemini 3.6 Flash",
+      "text": "남양 테이크핏 맥스 (초코 / 고소한맛 / 바나나)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-12-13",
+      "ai": "Google AI Overviews",
+      "text": "테이크핏 맥스 고소한맛 : 달달한 초코나 커피 맛이 질릴 때 마시기 좋은 미숫가루·곡물 라떼 풍미의 음료",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "takefit",
+    "brand": "남양 테이크핏",
+    "name": "남양 테이크핏 맥스",
+    "label": "남양 테이크핏 맥스 고소한맛",
+    "reg": "테이크핏 맥스 고소한맛",
+    "no": "20200401439",
+    "tail": "109",
+    "maker": "(주)서울에프엔비",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 팩의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Gemini 3.6 Flash",
+      "text": "남양 테이크핏 맥스 (초코 / 고소한맛 / 바나나)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-12-13",
+      "ai": "Google AI Overviews",
+      "text": "테이크핏 맥스 고소한맛 : 달달한 초코나 커피 맛이 질릴 때 마시기 좋은 미숫가루·곡물 라떼 풍미의 음료",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "takefit",
+    "brand": "남양 테이크핏",
+    "name": "남양 테이크핏 맥스",
+    "label": "남양 테이크핏 맥스 초코맛",
+    "reg": "테이크핏 맥스 초코맛",
+    "no": "20220683129",
+    "tail": "39",
+    "maker": "(주)함소아제약 익산공장",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 팩의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "GPT-6 Luna",
+      "text": "달달한 초코 맛: 테이크핏 맥스 초코 — 초코우유 느낌을 선호하면 후보로 좋아요.",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-11-01",
+      "ai": "GPT-6 Luna",
+      "text": "하나만 고르라면 테이크핏 맥스 초코 추천해요.",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-12-13",
+      "ai": "Naver AI Tab",
+      "text": "초코맛을 좋아한다면 테이크핏 맥스 초코맛",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "takefit",
+    "brand": "남양 테이크핏",
+    "name": "남양 테이크핏 맥스",
+    "label": "남양 테이크핏 맥스 초코맛",
+    "reg": "테이크핏 맥스 초코맛",
+    "no": "20200401439",
+    "tail": "110",
+    "maker": "(주)서울에프엔비",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 팩의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "GPT-6 Luna",
+      "text": "달달한 초코 맛: 테이크핏 맥스 초코 — 초코우유 느낌을 선호하면 후보로 좋아요.",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-11-01",
+      "ai": "GPT-6 Luna",
+      "text": "하나만 고르라면 테이크핏 맥스 초코 추천해요.",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-12-13",
+      "ai": "Naver AI Tab",
+      "text": "초코맛을 좋아한다면 테이크핏 맥스 초코맛",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "doctoru",
+    "brand": "오리온 닥터유",
+    "name": "오리온 닥터유 프로",
+    "label": "오리온 닥터유 프로 초코",
+    "reg": "닥터유 프로 단백질 드링크 초코",
+    "no": "20200401439",
+    "tail": "91",
+    "maker": "(주)서울에프엔비",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-11-29",
+      "ai": "GPT-6 Luna",
+      "text": "하나만 먼저 사본다면 닥터유PRO 초코가 무난한 선택!",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-12-13",
+      "ai": "Google AI Overviews",
+      "text": "닥터유 프로 단백질 드링크 초코 : 진한 초코우유에 가장 가까운 맛",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "doctoru",
+    "brand": "오리온 닥터유",
+    "name": "오리온 닥터유 프로",
+    "label": "오리온 닥터유 프로 40g 초코",
+    "reg": "닥터유 프로 단백질 드링크 40 g 초코",
+    "no": "20200401439",
+    "tail": "245",
+    "maker": "(주)서울에프엔비",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-11-22",
+      "ai": "Google AI Overviews",
+      "text": "오리온 닥터유프로 단백질드링크 40g 초코: 단백질 함량이 높으면서도 비린 맛이 거의 없고 목 넘김이 부드러워 운동 후 고단백 보충용으로 제격입니다.",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "hymune",
+    "brand": "일동후디스 하이뮨",
+    "name": "일동후디스 하이뮨 액티브",
+    "label": "일동후디스 하이뮨 액티브",
+    "reg": "하이뮨 프로틴 밸런스 액티브",
+    "no": "20200401439",
+    "tail": "116",
+    "maker": "(주)서울에프엔비",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 팩의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Google AI Overviews",
+      "text": "일동후디스 하이뮨 프로틴 밸런스 액티브 (밀크쉐이크/초코)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": "AI가 말한 것은 밀크쉐이크·초코 맛이고, 번호를 본 등록 이름은 하이뮨 프로틴 밸런스 액티브입니다."
+     },
+     {
+      "week": "2026-11-08",
+      "ai": "Google AI Overviews",
+      "text": "일동후디스 하이뮨 프로틴 밸런스 액티브: 산양유 단백질이 함유되어 소화가 잘되고 목 넘김이 부드러운 고소한 맛입니다.",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "hymune",
+    "brand": "일동후디스 하이뮨",
+    "name": "일동후디스 하이뮨 액티브",
+    "label": "일동후디스 하이뮨 액티브",
+    "reg": "하이뮨 프로틴 밸런스 액티브",
+    "no": "20080380239",
+    "tail": "209",
+    "maker": "일동후디스(주)",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 팩의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Google AI Overviews",
+      "text": "일동후디스 하이뮨 프로틴 밸런스 액티브 (밀크쉐이크/초코)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": "AI가 말한 것은 밀크쉐이크·초코 맛이고, 번호를 본 등록 이름은 하이뮨 프로틴 밸런스 액티브입니다."
+     },
+     {
+      "week": "2026-11-08",
+      "ai": "Google AI Overviews",
+      "text": "일동후디스 하이뮨 프로틴 밸런스 액티브: 산양유 단백질이 함유되어 소화가 잘되고 목 넘김이 부드러운 고소한 맛입니다.",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "dodan",
+    "brand": "빙그레 더단백",
+    "name": "빙그레 더단백 커피",
+    "label": "빙그레 더단백 커피",
+    "reg": "더단백드링크 커피",
+    "no": "20200401439",
+    "tail": "134",
+    "maker": "(주)서울에프엔비",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 팩의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Google AI Overviews",
+      "text": "빙그레 더단백 드링크 (초코/커피)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-11-08",
+      "ai": "Gemini 3.6 Flash",
+      "text": "빙그레 더단백 (카라멜 / 커피)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-12-13",
+      "ai": "Google AI Overviews",
+      "text": "빙그레 더:단백 드링크 커피 : 빙그레 특유의 달콤한 커피우유 맛",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "dodan",
+    "brand": "빙그레 더단백",
+    "name": "빙그레 더단백 커피",
+    "label": "빙그레 더단백 커피",
+    "reg": "더단백드링크 커피",
+    "no": "20220683129",
+    "tail": "21",
+    "maker": "(주)함소아제약 익산공장",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 팩의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Google AI Overviews",
+      "text": "빙그레 더단백 드링크 (초코/커피)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-11-08",
+      "ai": "Gemini 3.6 Flash",
+      "text": "빙그레 더단백 (카라멜 / 커피)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-12-13",
+      "ai": "Google AI Overviews",
+      "text": "빙그레 더:단백 드링크 커피 : 빙그레 특유의 달콤한 커피우유 맛",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "dodan",
+    "brand": "빙그레 더단백",
+    "name": "빙그레 더단백 커피",
+    "label": "빙그레 더단백 커피",
+    "reg": "더단백드링크 커피",
+    "no": "20010515081",
+    "tail": "482",
+    "maker": "(주)자연과사람들",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 팩의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Google AI Overviews",
+      "text": "빙그레 더단백 드링크 (초코/커피)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-11-08",
+      "ai": "Gemini 3.6 Flash",
+      "text": "빙그레 더단백 (카라멜 / 커피)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-12-13",
+      "ai": "Google AI Overviews",
+      "text": "빙그레 더:단백 드링크 커피 : 빙그레 특유의 달콤한 커피우유 맛",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "member": "dodan",
+    "brand": "빙그레 더단백",
+    "name": "빙그레 더단백 커피",
+    "label": "빙그레 더단백 커피",
+    "reg": "더단백드링크 커피",
+    "no": "19820607004",
+    "tail": "101",
+    "maker": "(주)빙그레",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 팩의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Google AI Overviews",
+      "text": "빙그레 더단백 드링크 (초코/커피)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-11-08",
+      "ai": "Gemini 3.6 Flash",
+      "text": "빙그레 더단백 (카라멜 / 커피)",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     },
+     {
+      "week": "2026-12-13",
+      "ai": "Google AI Overviews",
+      "text": "빙그레 더:단백 드링크 커피 : 빙그레 특유의 달콤한 커피우유 맛",
+      "q": "health-sports-nutrition-best-protein-drink",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "maxim",
+    "brand": "맥심",
+    "name": "맥심 T.O.P",
+    "label": "맥심 T.O.P 마일드",
+    "reg": "Maxim 에스프레소 T.O.P 마일드 에스프레소 라떼",
+    "no": "20080395120",
+    "tail": "160",
+    "maker": "(주)서울에프엔비 횡성지점",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-12-06",
+      "ai": "Google AI Overviews",
+      "text": "맥심 티오피 마일드 에스프레소라떼: 진한 커피 향과 깔끔한 마무리를 원할 때 자주 선택하는 컵커피입니다",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "maxim",
+    "brand": "맥심",
+    "name": "맥심 T.O.P",
+    "label": "맥심 T.O.P 볼드",
+    "reg": "Maxim 에스프레소 T.O.P 볼드 에스프레소 라떼",
+    "no": "20080395120",
+    "tail": "159",
+    "maker": "(주)서울에프엔비 횡성지점",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Claude Haiku 5.5",
+      "text": "볼드는 달달하면서도 꽉 찬 맛이 난다고 설명했어요.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-11-01",
+      "ai": "Naver AI Briefing",
+      "text": "맥심 T.O.P 시리즈 중 너티카라멜이나 볼드 맛이 추천되기도 합니다.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "maxim",
+    "brand": "맥심",
+    "name": "맥심 T.O.P",
+    "label": "맥심 T.O.P 너티 카라멜",
+    "reg": "Maxim 에스프레소 T.O.P 너티 카라멜 에스프레소 라떼",
+    "no": "20080395120",
+    "tail": "425",
+    "maker": "(주)서울에프엔비 횡성지점",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Claude Haiku 5.5",
+      "text": "한 블로거는 컵 제품 중에서 너티카라멜과 볼드 두 가지를 추천했어요.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-11-01",
+      "ai": "Naver AI Briefing",
+      "text": "맥심 T.O.P 시리즈 중 너티카라멜이나 볼드 맛이 추천되기도 합니다.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-12-20",
+      "ai": "Gemini 3.5 Flash-Lite",
+      "text": "동서식품 맥심 T.O.P (너티 카라멜 에스프레소 라떼 등)",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "cofftown",
+    "brand": "서울우유",
+    "name": "서울우유 커피타운",
+    "label": "서울우유 커피타운 딥브라운 모카",
+    "reg": "서울우유 커피타운 딥브라운 모카",
+    "no": "20080395120",
+    "tail": "774",
+    "maker": "(주)서울에프엔비 횡성지점",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Claude Haiku 5.5",
+      "text": "커피타운 딥브라운 모카 (GS25): 진한 코코아 맛 뒤에서 커피 맛이 존재감을 드러낸다는 평이 있어요.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-12-06",
+      "ai": "Google AI Overviews",
+      "text": "서울우유 커피타운 딥브라운 모카: 코코아의 은은한 단맛과 커피의 조합을 좋아하는 분들에게 잘 맞습니다",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-12-20",
+      "ai": "Claude Haiku 5.5",
+      "text": "커피타운 딥브라운 모카(GS25): 한 리뷰는 진한 코코아 맛이 먼저 오고 커피 맛은 뒤에서 존재감을 드러낸다고 평가했어요.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "gangneung",
+    "brand": "서울우유",
+    "name": "서울우유 강릉커피",
+    "label": "서울우유 강릉커피 아인슈페너",
+    "reg": "서울우유 강릉커피 아인슈페너",
+    "no": "20080395120",
+    "tail": "816",
+    "maker": "(주)서울에프엔비 횡성지점",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Claude Haiku 5.5",
+      "text": "서울우유 강릉커피 아인슈페너 (GS25): 유크림의 단맛과 진한 아메리카노가 잘 어울린다는 평이 있어요.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-11-08",
+      "ai": "GPT-6 Luna",
+      "text": "달달하고 크리미한 게 당기면: 서울우유 강릉커피 아인슈페너",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-12-20",
+      "ai": "Claude Haiku 5.5",
+      "text": "서울우유 강릉커피 아인슈페너(GS25): 유크림의 단맛과 진한 아메리카노가 잘 어울린다는 평이에요.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "gangneung",
+    "brand": "서울우유",
+    "name": "서울우유 강릉커피",
+    "label": "서울우유 강릉커피 라떼",
+    "reg": "서울우유 강릉커피 라떼",
+    "no": "20080395120",
+    "tail": "441",
+    "maker": "(주)서울에프엔비 횡성지점",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 컵의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Google AI Overviews",
+      "text": "강릉커피 라떼 / 바닐라라떼",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-11-01",
+      "ai": "Naver AI Briefing",
+      "text": "강릉커피 라떼는 당도가 높지 않아 괜찮다는 평가",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "gangneung",
+    "brand": "서울우유",
+    "name": "서울우유 강릉커피",
+    "label": "서울우유 강릉커피 바닐라라떼",
+    "reg": "서울우유 강릉커피 바닐라라떼",
+    "no": "20080395120",
+    "tail": "693",
+    "maker": "(주)서울에프엔비 횡성지점",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Google AI Overviews",
+      "text": "강릉커피 라떼 / 바닐라라떼",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "coffeebean",
+    "brand": "커피빈",
+    "name": "커피빈",
+    "label": "커피빈 카페라떼",
+    "reg": "커피빈 카페라떼",
+    "no": "20080395120",
+    "tail": "150",
+    "maker": "(주)서울에프엔비 횡성지점",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 컵의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-12-06",
+      "ai": "Google AI Overviews",
+      "text": "커피빈 카페라떼 컵커피: 부드럽고 적당한 단맛에 고소한 향이 더해져 카페 라떼 느낌을 내기 좋습니다",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "coffeebean",
+    "brand": "커피빈",
+    "name": "커피빈",
+    "label": "커피빈 카페라떼",
+    "reg": "커피빈 카페라떼",
+    "no": "20200401439",
+    "tail": "192",
+    "maker": "(주)서울에프엔비",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 컵의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-12-06",
+      "ai": "Google AI Overviews",
+      "text": "커피빈 카페라떼 컵커피: 부드럽고 적당한 단맛에 고소한 향이 더해져 카페 라떼 느낌을 내기 좋습니다",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "coffeebean",
+    "brand": "커피빈",
+    "name": "커피빈",
+    "label": "커피빈 카페라떼",
+    "reg": "커피빈 카페라떼",
+    "no": "20220780266",
+    "tail": "130",
+    "maker": "(주)에이트리에프앤비",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 컵의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-12-06",
+      "ai": "Google AI Overviews",
+      "text": "커피빈 카페라떼 컵커피: 부드럽고 적당한 단맛에 고소한 향이 더해져 카페 라떼 느낌을 내기 좋습니다",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "coffeebean",
+    "brand": "커피빈",
+    "name": "커피빈",
+    "label": "커피빈 바닐라라떼",
+    "reg": "커피빈 바닐라라떼",
+    "no": "20080395120",
+    "tail": "292",
+    "maker": "(주)서울에프엔비 횡성지점",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 컵의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-11-01",
+      "ai": "Google AI Overviews",
+      "text": "커피빈 바닐라라떼 - 바닐라 향이 진하게 나고 적당히 달달해서 카페에서 먹던 바닐라라떼 맛을 잘 구현했다는 평을 받습니다",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-11-22",
+      "ai": "Google AI Overviews",
+      "text": "커피빈 바닐라라떼 컵커피: 부드럽고 적당히 달달한 맛에 고소한 풍미가 어우러져 출출하거나 당이 당길 때 마시기 좋은 라떼입니다.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "coffeebean",
+    "brand": "커피빈",
+    "name": "커피빈",
+    "label": "커피빈 바닐라라떼",
+    "reg": "커피빈 바닐라라떼",
+    "no": "20200401439",
+    "tail": "193",
+    "maker": "(주)서울에프엔비",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 컵의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-11-01",
+      "ai": "Google AI Overviews",
+      "text": "커피빈 바닐라라떼 - 바닐라 향이 진하게 나고 적당히 달달해서 카페에서 먹던 바닐라라떼 맛을 잘 구현했다는 평을 받습니다",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-11-22",
+      "ai": "Google AI Overviews",
+      "text": "커피빈 바닐라라떼 컵커피: 부드럽고 적당히 달달한 맛에 고소한 풍미가 어우러져 출출하거나 당이 당길 때 마시기 좋은 라떼입니다.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "coffeebean",
+    "brand": "커피빈",
+    "name": "커피빈",
+    "label": "커피빈 바닐라라떼",
+    "reg": "커피빈 바닐라라떼",
+    "no": "20020445102",
+    "tail": "84",
+    "maker": "(주)제이에스푸드",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 컵의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-11-01",
+      "ai": "Google AI Overviews",
+      "text": "커피빈 바닐라라떼 - 바닐라 향이 진하게 나고 적당히 달달해서 카페에서 먹던 바닐라라떼 맛을 잘 구현했다는 평을 받습니다",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-11-22",
+      "ai": "Google AI Overviews",
+      "text": "커피빈 바닐라라떼 컵커피: 부드럽고 적당히 달달한 맛에 고소한 풍미가 어우러져 출출하거나 당이 당길 때 마시기 좋은 라떼입니다.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "coffeebean",
+    "brand": "커피빈",
+    "name": "커피빈",
+    "label": "커피빈 바닐라라떼",
+    "reg": "커피빈 바닐라라떼",
+    "no": "20220780266",
+    "tail": "133",
+    "maker": "(주)에이트리에프앤비",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 컵의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-11-01",
+      "ai": "Google AI Overviews",
+      "text": "커피빈 바닐라라떼 - 바닐라 향이 진하게 나고 적당히 달달해서 카페에서 먹던 바닐라라떼 맛을 잘 구현했다는 평을 받습니다",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-11-22",
+      "ai": "Google AI Overviews",
+      "text": "커피빈 바닐라라떼 컵커피: 부드럽고 적당히 달달한 맛에 고소한 풍미가 어우러져 출출하거나 당이 당길 때 마시기 좋은 라떼입니다.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "starbucks",
+    "brand": "스타벅스",
+    "name": "스타벅스 컵커피",
+    "label": "스타벅스 카페 라떼",
+    "reg": "STARBUCKS 카페 라떼",
+    "no": "20080395120",
+    "tail": "596",
+    "maker": "(주)서울에프엔비 횡성지점",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 컵의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Google AI Overviews",
+      "text": "스타벅스 카페라떼 / 스키니 라떼",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-11-08",
+      "ai": "GPT-6 Luna",
+      "text": "무난한 라떼가 좋으면: 스타벅스 컵커피 카페라떼",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-12-20",
+      "ai": "Google AI Overviews",
+      "text": "스타벅스 카페라떼: 구수하고 달콤한 밸런스가 무난해서 호불호가 덜한 편이에요.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "starbucks",
+    "brand": "스타벅스",
+    "name": "스타벅스 컵커피",
+    "label": "스타벅스 카페 라떼",
+    "reg": "STARBUCKS 카페 라떼",
+    "no": "20060624012",
+    "tail": "18",
+    "maker": "서울우유협동조합거창공장",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": true,
+    "care": "같은 이름이 다른 번호로도 올라 있습니다. 내 컵의 번호는 뒷면에서 확인하세요.",
+    "says": [
+     {
+      "week": "2026-10-25",
+      "ai": "Google AI Overviews",
+      "text": "스타벅스 카페라떼 / 스키니 라떼",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-11-08",
+      "ai": "GPT-6 Luna",
+      "text": "무난한 라떼가 좋으면: 스타벅스 컵커피 카페라떼",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     },
+     {
+      "week": "2026-12-20",
+      "ai": "Google AI Overviews",
+      "text": "스타벅스 카페라떼: 구수하고 달콤한 밸런스가 무난해서 호불호가 덜한 편이에요.",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "member": "pascucci",
+    "brand": "파스쿠찌",
+    "name": "파스쿠찌",
+    "label": "파스쿠찌 돌체라떼",
+    "reg": "파스쿠찌 돌체라떼",
+    "no": "20080395120",
+    "tail": "623",
+    "maker": "(주)서울에프엔비 횡성지점",
+    "level": "direct",
+    "checked": "2026-12-26",
+    "other": false,
+    "care": "",
+    "says": [
+     {
+      "week": "2026-11-29",
+      "ai": "Google AI Mode",
+      "text": "스페셜티 카페라떼 / 파스쿠찌 돌체라떼",
+      "q": "food-coffee-best-rtd-coffee",
+      "note": ""
+     }
+    ]
+   }
+  ],
+  "decks": [
+   {
+    "field": "coin",
+    "name": "코인육수",
+    "shape": "coin",
+    "pack": "봉지",
+    "q": "food-condiments-transactional-seasoning-dashi",
+    "boards": [
+     {
+      "week": "2026-12-20",
+      "cards": [
+       {
+        "card": 1,
+        "last": "2026-12-20",
+        "say": 2
+       },
+       {
+        "card": 7,
+        "last": "2026-12-20",
+        "say": 2
+       },
+       {
+        "card": 2,
+        "last": "2026-12-20",
+        "say": 2
+       },
+       {
+        "card": 6,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 8,
+        "last": "2026-12-20",
+        "say": 2
+       },
+       {
+        "card": 9,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 10,
+        "last": "2026-12-20",
+        "say": 1
+       },
+       {
+        "card": 11,
+        "last": "2026-12-13",
+        "say": 1
+       },
+       {
+        "card": 5,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 14,
+        "last": "2026-12-20",
+        "say": 1
+       }
+      ],
+      "n": 10,
+      "kinds": 7,
+      "named": 4,
+      "before": 3,
+      "numbers": 4
+     },
+     {
+      "week": "2026-12-13",
+      "cards": [
+       {
+        "card": 0,
+        "last": "2026-12-13",
+        "say": 0
+       },
+       {
+        "card": 4,
+        "last": "2026-12-13",
+        "say": 0
+       },
+       {
+        "card": 10,
+        "last": "2026-12-13",
+        "say": 1
+       },
+       {
+        "card": 11,
+        "last": "2026-12-13",
+        "say": 1
+       },
+       {
+        "card": 2,
+        "last": "2026-12-13",
+        "say": 1
+       },
+       {
+        "card": 6,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 8,
+        "last": "2026-12-13",
+        "say": 2
+       },
+       {
+        "card": 9,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 7,
+        "last": "2026-12-13",
+        "say": 2
+       },
+       {
+        "card": 15,
+        "last": "2026-12-13",
+        "say": 0
+       }
+      ],
+      "n": 10,
+      "kinds": 9,
+      "named": 7,
+      "before": 2,
+      "numbers": 4
+     },
+     {
+      "week": "2026-12-06",
+      "cards": [
+       {
+        "card": 3,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 5,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 12,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 13,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 2,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 6,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 8,
+        "last": "2026-12-06",
+        "say": 2
+       },
+       {
+        "card": 9,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 7,
+        "last": "2026-12-06",
+        "say": 2
+       },
+       {
+        "card": 17,
+        "last": "2026-12-06",
+        "say": 1
+       }
+      ],
+      "n": 10,
+      "kinds": 8,
+      "named": 7,
+      "before": 1,
+      "numbers": 4
+     },
+     {
+      "week": "2026-11-29",
+      "cards": [
+       {
+        "card": 4,
+        "last": "2026-11-29",
+        "say": 0
+       },
+       {
+        "card": 1,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 2,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 6,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 10,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 11,
+        "last": "2026-11-29",
+        "say": 0
+       },
+       {
+        "card": 8,
+        "last": "2026-11-29",
+        "say": 2
+       },
+       {
+        "card": 9,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 7,
+        "last": "2026-11-29",
+        "say": 2
+       },
+       {
+        "card": 15,
+        "last": "2026-11-29",
+        "say": 0
+       }
+      ],
+      "n": 10,
+      "kinds": 8,
+      "named": 7,
+      "before": 1,
+      "numbers": 4
+     },
+     {
+      "week": "2026-11-22",
+      "cards": [
+       {
+        "card": 1,
+        "last": "2026-11-22",
+        "say": 0
+       },
+       {
+        "card": 7,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 2,
+        "last": "2026-11-22",
+        "say": 0
+       },
+       {
+        "card": 6,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 8,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 9,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 11,
+        "last": "2026-11-22",
+        "say": 0
+       },
+       {
+        "card": 10,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 5,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 14,
+        "last": "2026-11-22",
+        "say": 0
+       }
+      ],
+      "n": 10,
+      "kinds": 7,
+      "named": 4,
+      "before": 3,
+      "numbers": 4
+     },
+     {
+      "week": "2026-11-15",
+      "cards": [
+       {
+        "card": 0,
+        "last": "2026-11-15",
+        "say": 0
+       },
+       {
+        "card": 7,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 2,
+        "last": "2026-11-15",
+        "say": 0
+       },
+       {
+        "card": 6,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 8,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 9,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 11,
+        "last": "2026-11-15",
+        "say": 0
+       },
+       {
+        "card": 10,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 4,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 12,
+        "last": "2026-11-15",
+        "say": 1
+       }
+      ],
+      "n": 10,
+      "kinds": 9,
+      "named": 5,
+      "before": 4,
+      "numbers": 4
+     },
+     {
+      "week": "2026-11-08",
+      "cards": [
+       {
+        "card": 5,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 1,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 6,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 2,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 11,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 10,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 8,
+        "last": "2026-11-08",
+        "say": 1
+       },
+       {
+        "card": 9,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 7,
+        "last": "2026-11-08",
+        "say": 1
+       },
+       {
+        "card": 17,
+        "last": "2026-11-08",
+        "say": 0
+       }
+      ],
+      "n": 10,
+      "kinds": 7,
+      "named": 5,
+      "before": 2,
+      "numbers": 4
+     },
+     {
+      "week": "2026-11-01",
+      "cards": [
+       {
+        "card": 8,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 9,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 7,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 1,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 4,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 10,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 12,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 2,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 14,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 15,
+        "last": "2026-11-01",
+        "say": 0
+       }
+      ],
+      "n": 10,
+      "kinds": 8,
+      "named": 7,
+      "before": 1,
+      "numbers": 2
+     },
+     {
+      "week": "2026-10-25",
+      "cards": [
+       {
+        "card": 0,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 1,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 4,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 2,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 14,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 15,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 17,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 18,
+        "last": "2026-10-25",
+        "say": 0
+       }
+      ],
+      "n": 8,
+      "kinds": 7,
+      "named": 7,
+      "before": 0,
+      "numbers": 1
+     }
+    ]
+   },
+   {
+    "field": "protein",
+    "name": "단백질 음료",
+    "shape": "carton",
+    "pack": "팩",
+    "q": "health-sports-nutrition-best-protein-drink",
+    "boards": [
+     {
+      "week": "2026-12-20",
+      "cards": [
+       {
+        "card": 26,
+        "last": "2026-12-20",
+        "say": 1
+       },
+       {
+        "card": 31,
+        "last": "2026-12-20",
+        "say": 1
+       },
+       {
+        "card": 29,
+        "last": "2026-12-20",
+        "say": 1
+       },
+       {
+        "card": 22,
+        "last": "2026-12-20",
+        "say": 1
+       },
+       {
+        "card": 25,
+        "last": "2026-12-20",
+        "say": 1
+       },
+       {
+        "card": 34,
+        "last": "2026-12-20",
+        "say": 2
+       },
+       {
+        "card": 32,
+        "last": "2026-12-20",
+        "say": 1
+       },
+       {
+        "card": 35,
+        "last": "2026-12-20",
+        "say": 2
+       },
+       {
+        "card": 36,
+        "last": "2026-12-20",
+        "say": 2
+       }
+      ],
+      "n": 9,
+      "kinds": 5,
+      "named": 5,
+      "before": 0,
+      "numbers": 2
+     },
+     {
+      "week": "2026-12-13",
+      "cards": [
+       {
+        "card": 28,
+        "last": "2026-12-13",
+        "say": 2
+       },
+       {
+        "card": 33,
+        "last": "2026-12-13",
+        "say": 2
+       },
+       {
+        "card": 29,
+        "last": "2026-12-13",
+        "say": 1
+       },
+       {
+        "card": 24,
+        "last": "2026-12-13",
+        "say": 0
+       },
+       {
+        "card": 27,
+        "last": "2026-12-13",
+        "say": 2
+       },
+       {
+        "card": 34,
+        "last": "2026-12-13",
+        "say": 2
+       },
+       {
+        "card": 32,
+        "last": "2026-12-13",
+        "say": 1
+       },
+       {
+        "card": 35,
+        "last": "2026-12-13",
+        "say": 2
+       },
+       {
+        "card": 36,
+        "last": "2026-12-13",
+        "say": 2
+       }
+      ],
+      "n": 9,
+      "kinds": 5,
+      "named": 5,
+      "before": 0,
+      "numbers": 2
+     },
+     {
+      "week": "2026-12-06",
+      "cards": [
+       {
+        "card": 26,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 31,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 29,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 25,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 22,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 34,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 32,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 35,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 36,
+        "last": "2026-12-06",
+        "say": 1
+       }
+      ],
+      "n": 9,
+      "kinds": 5,
+      "named": 5,
+      "before": 0,
+      "numbers": 2
+     },
+     {
+      "week": "2026-11-29",
+      "cards": [
+       {
+        "card": 22,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 27,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 34,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 28,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 29,
+        "last": "2026-11-29",
+        "say": 0
+       },
+       {
+        "card": 33,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 35,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 36,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 32,
+        "last": "2026-11-15",
+        "say": 1
+       }
+      ],
+      "n": 9,
+      "kinds": 5,
+      "named": 4,
+      "before": 1,
+      "numbers": 2
+     },
+     {
+      "week": "2026-11-22",
+      "cards": [
+       {
+        "card": 23,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 25,
+        "last": "2026-11-22",
+        "say": 0
+       },
+       {
+        "card": 34,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 26,
+        "last": "2026-11-22",
+        "say": 0
+       },
+       {
+        "card": 30,
+        "last": "2026-11-22",
+        "say": 0
+       },
+       {
+        "card": 31,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 32,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 35,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 36,
+        "last": "2026-11-15",
+        "say": 1
+       }
+      ],
+      "n": 9,
+      "kinds": 5,
+      "named": 3,
+      "before": 2,
+      "numbers": 2
+     },
+     {
+      "week": "2026-11-15",
+      "cards": [
+       {
+        "card": 22,
+        "last": "2026-11-15",
+        "say": 0
+       },
+       {
+        "card": 27,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 34,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 28,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 31,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 33,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 32,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 35,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 36,
+        "last": "2026-11-15",
+        "say": 1
+       }
+      ],
+      "n": 9,
+      "kinds": 4,
+      "named": 4,
+      "before": 0,
+      "numbers": 2
+     },
+     {
+      "week": "2026-11-08",
+      "cards": [
+       {
+        "card": 23,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 25,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 34,
+        "last": "2026-11-08",
+        "say": 1
+       },
+       {
+        "card": 26,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 31,
+        "last": "2026-11-08",
+        "say": 1
+       },
+       {
+        "card": 33,
+        "last": "2026-11-08",
+        "say": 1
+       },
+       {
+        "card": 32,
+        "last": "2026-11-08",
+        "say": 1
+       },
+       {
+        "card": 35,
+        "last": "2026-11-08",
+        "say": 1
+       },
+       {
+        "card": 36,
+        "last": "2026-11-08",
+        "say": 1
+       }
+      ],
+      "n": 9,
+      "kinds": 4,
+      "named": 4,
+      "before": 0,
+      "numbers": 2
+     },
+     {
+      "week": "2026-11-01",
+      "cards": [
+       {
+        "card": 28,
+        "last": "2026-11-01",
+        "say": 1
+       },
+       {
+        "card": 31,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 33,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 27,
+        "last": "2026-11-01",
+        "say": 1
+       },
+       {
+        "card": 34,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 22,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 32,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 35,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 36,
+        "last": "2026-11-01",
+        "say": 0
+       }
+      ],
+      "n": 9,
+      "kinds": 4,
+      "named": 3,
+      "before": 1,
+      "numbers": 2
+     },
+     {
+      "week": "2026-10-25",
+      "cards": [
+       {
+        "card": 22,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 25,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 34,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 26,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 31,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 33,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 32,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 35,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 36,
+        "last": "2026-10-25",
+        "say": 0
+       }
+      ],
+      "n": 9,
+      "kinds": 4,
+      "named": 4,
+      "before": 0,
+      "numbers": 2
+     }
+    ]
+   },
+   {
+    "field": "coffee",
+    "name": "컵커피",
+    "shape": "cup",
+    "pack": "컵",
+    "q": "food-coffee-best-rtd-coffee",
+    "boards": [
+     {
+      "week": "2026-12-20",
+      "cards": [
+       {
+        "card": 39,
+        "last": "2026-12-20",
+        "say": 2
+       },
+       {
+        "card": 40,
+        "last": "2026-12-20",
+        "say": 2
+       },
+       {
+        "card": 41,
+        "last": "2026-12-20",
+        "say": 2
+       },
+       {
+        "card": 51,
+        "last": "2026-12-20",
+        "say": 2
+       },
+       {
+        "card": 52,
+        "last": "2026-12-20",
+        "say": 2
+       },
+       {
+        "card": 45,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 46,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 48,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 49,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 50,
+        "last": "2026-11-22",
+        "say": 1
+       }
+      ],
+      "n": 10,
+      "kinds": 6,
+      "named": 4,
+      "before": 2,
+      "numbers": 1
+     },
+     {
+      "week": "2026-12-13",
+      "cards": [
+       {
+        "card": 51,
+        "last": "2026-12-13",
+        "say": 1
+       },
+       {
+        "card": 40,
+        "last": "2026-12-13",
+        "say": 1
+       },
+       {
+        "card": 41,
+        "last": "2026-12-13",
+        "say": 1
+       },
+       {
+        "card": 42,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 52,
+        "last": "2026-12-13",
+        "say": 1
+       },
+       {
+        "card": 45,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 46,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 48,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 49,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 50,
+        "last": "2026-11-22",
+        "say": 1
+       }
+      ],
+      "n": 10,
+      "kinds": 6,
+      "named": 3,
+      "before": 3,
+      "numbers": 1
+     },
+     {
+      "week": "2026-12-06",
+      "cards": [
+       {
+        "card": 37,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 44,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 40,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 41,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 45,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 46,
+        "last": "2026-12-06",
+        "say": 0
+       },
+       {
+        "card": 52,
+        "last": "2026-12-06",
+        "say": 1
+       },
+       {
+        "card": 48,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 49,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 50,
+        "last": "2026-11-22",
+        "say": 1
+       }
+      ],
+      "n": 10,
+      "kinds": 6,
+      "named": 5,
+      "before": 1,
+      "numbers": 1
+     },
+     {
+      "week": "2026-11-29",
+      "cards": [
+       {
+        "card": 51,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 53,
+        "last": "2026-11-29",
+        "say": 0
+       },
+       {
+        "card": 40,
+        "last": "2026-11-29",
+        "say": 0
+       },
+       {
+        "card": 41,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 52,
+        "last": "2026-11-29",
+        "say": 1
+       },
+       {
+        "card": 48,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 49,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 50,
+        "last": "2026-11-22",
+        "say": 1
+       }
+      ],
+      "n": 8,
+      "kinds": 5,
+      "named": 4,
+      "before": 1,
+      "numbers": 1
+     },
+     {
+      "week": "2026-11-22",
+      "cards": [
+       {
+        "card": 47,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 40,
+        "last": "2026-11-22",
+        "say": 0
+       },
+       {
+        "card": 41,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 42,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 48,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 49,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 50,
+        "last": "2026-11-22",
+        "say": 1
+       },
+       {
+        "card": 52,
+        "last": "2026-11-22",
+        "say": 1
+       }
+      ],
+      "n": 8,
+      "kinds": 5,
+      "named": 5,
+      "before": 0,
+      "numbers": 1
+     },
+     {
+      "week": "2026-11-15",
+      "cards": [
+       {
+        "card": 42,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 40,
+        "last": "2026-11-15",
+        "say": 0
+       },
+       {
+        "card": 41,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 51,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 52,
+        "last": "2026-11-15",
+        "say": 1
+       },
+       {
+        "card": 48,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 49,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 50,
+        "last": "2026-11-01",
+        "say": 0
+       }
+      ],
+      "n": 8,
+      "kinds": 5,
+      "named": 4,
+      "before": 1,
+      "numbers": 1
+     },
+     {
+      "week": "2026-11-08",
+      "cards": [
+       {
+        "card": 40,
+        "last": "2026-11-08",
+        "say": 0
+       },
+       {
+        "card": 41,
+        "last": "2026-11-08",
+        "say": 1
+       },
+       {
+        "card": 51,
+        "last": "2026-11-08",
+        "say": 1
+       },
+       {
+        "card": 39,
+        "last": "2026-11-01",
+        "say": 1
+       },
+       {
+        "card": 52,
+        "last": "2026-11-08",
+        "say": 1
+       },
+       {
+        "card": 48,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 49,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 50,
+        "last": "2026-11-01",
+        "say": 0
+       }
+      ],
+      "n": 8,
+      "kinds": 5,
+      "named": 3,
+      "before": 2,
+      "numbers": 1
+     },
+     {
+      "week": "2026-11-01",
+      "cards": [
+       {
+        "card": 42,
+        "last": "2026-11-01",
+        "say": 1
+       },
+       {
+        "card": 47,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 51,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 38,
+        "last": "2026-11-01",
+        "say": 1
+       },
+       {
+        "card": 48,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 49,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 50,
+        "last": "2026-11-01",
+        "say": 0
+       },
+       {
+        "card": 52,
+        "last": "2026-11-01",
+        "say": 0
+       }
+      ],
+      "n": 8,
+      "kinds": 4,
+      "named": 4,
+      "before": 0,
+      "numbers": 1
+     },
+     {
+      "week": "2026-10-25",
+      "cards": [
+       {
+        "card": 38,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 39,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 40,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 41,
+        "last": "2026-10-25",
+        "say": 0
+       },
+       {
+        "card": 52,
+        "last": "2026-10-25",
+        "say": 0
+       }
+      ],
+      "n": 5,
+      "kinds": 5,
+      "named": 5,
+      "before": 0,
+      "numbers": 1
+     }
+    ]
+   }
+  ]
+ },
  "now": {
   "pairs": [
    "오리온-닥터유-프로-빙그레-더단백-커피",

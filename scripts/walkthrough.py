@@ -8,7 +8,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 from playwright.sync_api import sync_playwright
 
@@ -103,6 +103,227 @@ def first_flow(pg, ok, again, root):
     pg.goto(root)
 
 
+def play_flow(b, ok, shot, root, phone):
+    """놀이: 분야 셋, 혼자, 여럿이, 넘겨받은 것, 받은 결과, 새로 고침, 기록, 저장이 막힌 때, 깨진 주소."""
+    c = b.new_context(viewport={"width": 390, "height": 844}, **phone)
+    c.grant_permissions(["clipboard-read", "clipboard-write"], origin=root.rstrip("/"))
+    pg = c.new_page()
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    shut = lambda p=pg: p.locator("#cups .cup:not(.open):enabled")
+    opened = lambda p=pg: p.locator("#cups .cup.open").count()
+    text = lambda s, p=pg: " ".join(p.locator(s).inner_text().split())
+    saved = lambda: pg.evaluate("JSON.parse(localStorage.getItem('kin:play') || '{}')")
+    fresh = lambda url="play/": (pg.goto("about:blank"), pg.goto(root + url))
+    no_share = lambda: pg.evaluate("Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })")
+    floor_of = lambda p: p.viewport_size["height"] - p.locator(".nav").bounding_box()["height"]
+    foot = lambda s, p=pg: (lambda r: r["y"] + r["height"])(p.locator(s).bounding_box())
+
+    def out(pick=0, p=pg):
+        """끝까지 뒤집는다. 걸린 시간(초)을 돌려준다."""
+        t = time.time()
+        while not p.locator("#end").is_visible():
+            if shut(p).count():
+                try:
+                    shut(p).nth(min(pick, shut(p).count() - 1)).tap(timeout=1500)
+                except Exception:  # 그 사이 상대 차례가 되었거나 끝났다
+                    pass
+            p.wait_for_timeout(120)
+            if time.time() - t > 60:
+                return 99
+        p.locator("#clash.landed").wait_for()
+        return time.time() - t
+    fresh()
+    P = pg.evaluate("JSON.parse(document.querySelector('#play').textContent)")
+    cards, first = P["cards"], P["decks"][0]
+    week, n, pack = first["boards"][0]["week"], first["boards"][0]["n"], first["pack"]
+    ok(f"놀이: 첫 화면에 엎어진 {pack} {n}개가 다 보이고 바로 누를 수 있음", shut().count() == n and pg.locator("#cups .cup").last.bounding_box()["y"] + pg.locator("#cups .cup").last.bounding_box()["height"] <= floor_of(pg))
+    ok("놀이: 뒤집기 전에는 이름이 보이지 않음", not any(x["label"] in pg.locator("#table").inner_text() for x in cards.values()))
+    ok("놀이: 몇 개가 그 주의 것이고 몇 개가 앞선 주의 것인지: " + text(".when"), text(".when") == f"AI가 권한 제품 {first['boards'][0]['kinds']}가지 번호마다 하나씩 {pack} {n}개 {week} 주에 {first['boards'][0]['named']}가지" + (f", 앞선 주에 {first['boards'][0]['before']}가지" if first["boards"][0]["before"] else ""))
+    ok("놀이: 혼자 하면 상대 차례는 저절로 뒤집힌다고 미리 알림", "상대 차례는 저절로" in text("#turn"))
+    shut().first.tap()
+    pg.locator("#card .turned").wait_for()
+    card = text("#card")
+    ok("놀이: 뒤집으면 이름, 번호, 업소, 번호의 근거, AI의 한 줄, 측정 주, 질문 링크", any(x["label"] in card and x["no"] in card and x["maker"] in card and x["seen"].split("(")[0] in card for x in cards.values()) and "“" in card and re.search(r"\d{4}-\d\d-\d\d 주", card) and pg.locator('#card a[href*="genrank.com/ko-kr/q/"]').is_visible())
+    ok("놀이: 뒤집은 결과 한 줄이 화면 안에", "첫 봉지입니다" in text("#react") and foot("#react") <= floor_of(pg))
+    ok("놀이: 상대 차례에는 내가 누르지 못함", shut().count() == 0 and "상대가 고르는 중" in text("#turn"))
+    pg.wait_for_function("document.querySelectorAll('#cups .cup.open').length === 2")
+    ok("놀이: 상대는 저절로 뒤집음", True)
+
+    # 좁고 짧은 화면
+    for w, h in ((320, 640), (360, 740), (375, 667), (390, 844)):
+        c1 = b.new_context(viewport={"width": w, "height": h}, **phone)
+        q = c1.new_page()
+        q.goto(root + f"play/#k={first['field']}&w={week}&s=7")
+        cups_foot, react = foot("#cups", q), foot("#react", q)
+        ok(f"{w}x{h}: 놀이의 {pack}와 결과 한 줄이 첫 화면 안에 ({cups_foot:.0f}, {react:.0f} / {floor_of(q):.0f})", max(cups_foot, react) <= floor_of(q))
+        out(p=q)
+        q.wait_for_timeout(300)
+        ends = foot("#once", q)
+        ok(f"{w}x{h}: 누가 사는지와 [보내기] [한 판 더]가 스크롤 없이 ({ends:.0f} / {floor_of(q):.0f}) {text('#who', q)}", ends <= floor_of(q) and q.locator("#who").bounding_box()["y"] >= 0 and q.locator("#clash").bounding_box()["y"] >= 0)
+        c1.close()
+
+    pg.evaluate("localStorage.clear()")  # 위에서 뒤집던 것을 이어 하지 않고 새로 잰다
+    fresh()
+    took = out()
+    ok(f"놀이: 혼자 한 판이 20초 안에 끝남 ({took:.1f}초, {opened()}개)", took < 20)
+    line, end = text("#who"), text("#playing")
+    at = opened()
+    ok("놀이: 산 사람은 그것을 뒤집은 차례의 사람: " + line, line == ("오늘은 내가 삽니다" if at % 2 else "오늘은 상대가 삽니다"))
+    last = pg.locator("#card .turned h2").all_inner_texts()
+    nos = pg.locator("#card .key b").all_inner_texts()
+    pair = [next(x for x in cards.values() if x["label"] == a and x["no"] == b_) for a, b_ in zip(last, nos)]
+    ok("놀이: 만난 둘은 상표가 다르고 번호가 같음 " + " / ".join(last), len(pair) == 2 and pair[0]["brand"] != pair[1]["brand"] and nos[0] == nos[1])
+    ok("놀이: 도장이 찍히고 맞댄 번호 11칸 두 줄, 출처와 측정 주", pg.locator("#lock11 li").count() == 22 and pg.locator("#clash .seal").evaluate("n => getComputedStyle(n).opacity") == "1" and "출처: GenRank.com" in end and f"{week} 주, {at}번째 {pack}에서 만남" in end)
+    ok("놀이: ‘같은 제품은 아닙니다’는 한 번만", end.count("같은 제품은 아닙니다") == 1)
+    ok("놀이: 맞댄 그림의 색은 뒤집었을 때 본 그대로", pg.evaluate("""() => { const fill = (n) => [...n.querySelectorAll('path[fill]')].map((x) => x.getAttribute('fill')).join(); return [...document.querySelectorAll('#clash .hit')].map(fill).sort().join('|') === [...document.querySelectorAll('.cup.kin .up')].map(fill).sort().join('|'); }"""))
+    shot(pg, "play-end")
+    care = f"{pack}마다 번호가 다를 수 있으니 뒷면을 보세요."
+    other = any(x["other"] for x in pair)
+    ok("놀이: 같은 이름이 다른 번호로도 올라 있으면 결말 첫머리에서 말함", (care in text("#met")) == other and pair[0]["maker"] in text("#met"))
+    ok("놀이: 분야 바꾸기와 [여럿이 하기]가 [한 판 더] 바로 아래로", pg.evaluate("document.querySelector('#next').contains(document.querySelector('.decks')) && document.querySelector('#next').contains(document.querySelector('#party-open'))") and pg.locator("#next .decks").bounding_box()["y"] - foot("#once") < 40)
+    href = pg.locator("#to-pair").get_attribute("href")
+    ok("놀이: 두 상표 자세히 맞대기가 열림 " + unquote(href), c.request.get(root.rstrip("/") + href.split("#")[0]).ok and ("/pair/" in href or "/check/#a=" in unquote(href)))
+    no_share()
+    pg.locator("#send").tap()
+    pg.locator("#paper img").wait_for()
+    copied = pg.evaluate("navigator.clipboard.readText()")
+    link = copied.split()[-1]
+    ok("놀이: [보내기]가 결과 글, 결과 주소, 확인서 그림까지 한 번에", line in copied and "출처: GenRank.com" in copied and "r=1" in link and "&n=" not in link and (care in copied) == other and line in pg.locator("#paper img").get_attribute("alt") and pg.locator("#paper .save").get_attribute("href").startswith("blob:"))
+    ok("놀이: 그림을 보낼 수 있는 브라우저에는 그림과 글과 주소를 함께 넘김", pg.evaluate("""async () => { let got; Object.defineProperty(navigator, 'share', { value: async (x) => { got = x; }, configurable: true }); Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true }); document.querySelector('#send').click(); await new Promise((r) => setTimeout(r, 200)); return got.files.length === 1 && got.files[0].size > 20000 && got.text.includes('r=1'); }"""))
+    c2 = b.new_context(viewport={"width": 390, "height": 844}, **phone)
+    friend = c2.new_page()
+    friend.goto(link)
+    ok("놀이: 보낸 주소를 열면 결과가 바로 보임: " + text("#who", friend), text("#who", friend) == {"오늘은 내가 삽니다": "오늘은 보낸 사람이 삽니다", "오늘은 상대가 삽니다": "보낸 사람은 오늘 안 삽니다"}[line] and friend.locator("#card .turned h2").all_inner_texts() == last and friend.evaluate("localStorage.getItem('kin:play')") is None)
+    friend.locator("#once").tap()
+    ok("놀이: 결과를 본 사람도 [한 판 더]로 바로 시작", friend.locator("#cups .cup:enabled").count() == n and "#" not in friend.url)
+    c2.close()
+    pg.reload()
+    mine = pg.locator(f'[data-rows="{first["field"]}"] [data-week="{week}"] .mine').inner_text()
+    ok("놀이: 새로 고쳐도 지난 기록이 남음: " + mine, f"{at}번째에 만나" in mine and "1번" in mine and opened() == 0)
+
+    # 여럿이
+    pg.locator("#party-open").tap()
+    pg.locator("#more-who").tap()
+    boxes = pg.locator("#party [name=who]:visible")
+    for i, name in enumerate(("민준", "서연", "<b>철</b>")):
+        boxes.nth(i).fill(name)
+    pg.locator("#party [type=submit]").tap()
+    ok("놀이: 세 사람 이름이 차례로 놓이고 글자 그대로 보임", pg.locator("#seats li").all_inner_texts() == ["민준", "서연", "<b>철</b>"] and "민준 차례" in text("#turn"))
+    shut().nth(3).tap()
+    pg.wait_for_timeout(1800)
+    ok("놀이: 여럿이면 다음 사람이 직접 뒤집음", opened() == 1 and "서연 차례" in text("#turn"))
+    before = pg.locator("#cups .cup.open").get_attribute("aria-label")
+    pg.reload()
+    ok("놀이: 새로 고쳐도 하던 놀이가 이어짐", opened() == 1 and pg.locator("#cups .cup.open").get_attribute("aria-label") == before and "서연 차례" in text("#turn"))
+    no_share()
+    Handler.asked.clear()
+    pg.locator("#hand").tap()
+    pg.wait_for_timeout(200)
+    link = pg.evaluate("navigator.clipboard.readText()").split()[-1]
+    c2 = b.new_context(viewport={"width": 390, "height": 844}, **phone)
+    friend = c2.new_page()
+    friend.goto(link)
+    ok("놀이: 넘겨받은 친구도 같은 자리, 같은 차례", friend.locator("#cups .cup.open").get_attribute("aria-label") == before and "서연 차례" in text("#turn", friend))
+    ok("놀이: 이름은 서버로 가지 않음", not any("민준" in unquote(x) or "s=" in x for x in Handler.asked))
+    c2.close()
+    pg.goto(root + f"play/#k=coffee&w={P['decks'][2]['boards'][0]['week']}&s=5")
+    ok("놀이: 뒤집은 것이 없는 주소를 받아도 하던 놀이를 지우지 않음", opened() == 0 and pg.locator("#held").is_visible() and saved()["held"]["f"])
+    pg.locator("#held").tap()
+    ok("놀이: [하던 놀이로 돌아가기]", opened() == 1 and pg.locator("#cups .cup.open").get_attribute("aria-label") == before and "서연 차례" in text("#turn") and not pg.locator("#held").is_visible())
+    out()
+    at, line = opened(), text("#who")
+    ok(f"놀이: 여럿이 한 판도 끝나고 {at}번째의 사람이 삼: {line}", line == f"오늘은 {['민준이', '서연이', '<b>철</b>이'][(at - 1) % 3]} 삽니다" or (at % 3 == 0 and "<b>철</b>" in line))
+    pg.locator("#once").tap()
+    ok("놀이: [한 판 더]는 같은 사람들로", opened() == 0 and pg.locator("#seats li").count() == 3 and shut().count() == n)
+    pg.locator("#alone").tap()
+    ok("놀이: 여럿 뒤에 [혼자 하기]로 돌아감", not pg.locator("#seats").is_visible() and not pg.locator("#alone").is_visible() and "상대 차례는 저절로" in text("#turn"))
+    shut().first.tap()
+    pg.locator("#party-open").tap()
+    pg.locator("#party [name=who]").first.fill("지")
+    pg.wait_for_timeout(2200)
+    ok("놀이: 이름을 적는 동안 상대가 뒤집지 않고 초점도 그대로", opened() == 1 and pg.evaluate("document.activeElement.name") == "who")
+    pg.locator("#party-open").tap()
+    pg.wait_for_timeout(1900)
+    ok("놀이: 칸을 닫으면 상대 차례가 이어짐", opened() == 2)
+    pg.locator("#log-wipe").tap()
+    ok("놀이: [기록 지우기]는 하던 놀이와 이름까지 지움", pg.evaluate("localStorage.getItem('kin:play')") is None and pg.locator("#party [name=who]").first.input_value() == "")
+
+    # 분야 셋, 지난 주, 규칙이 화면에서도 같은지
+    pg.evaluate("localStorage.clear()")
+    fresh()
+    for deck in P["decks"]:
+        pg.locator(f'[data-deck="{deck["field"]}"]').tap()
+        b0 = deck["boards"][0]
+        ok(f"놀이: {deck['name']}를 고르면 {deck['pack']} {b0['n']}개", shut().count() == b0["n"] and f"{deck['pack']} {b0['n']}개" in text(".when") and text("#drew") == deck["note"] and pg.locator("#ask").get_attribute("href") == deck["ask"] and f"{deck['pack']}" in text("#react"))
+        ok(f"놀이: {deck['name']} 한 판도 끝남", out() < 40)
+        shot(pg, f"play-{deck['field']}")
+        old = deck["boards"][-1]
+        pg.locator(f'[data-rows="{deck["field"]}"] details > summary').tap()
+        pg.locator(f'[data-rows="{deck["field"]}"] [data-play="{old["week"]}"]').tap()
+        ok(f"놀이: {deck['name']} 지난 주의 것도 열림", old["week"] in text("#when") and shut().count() == old["n"])
+    rule = pg.evaluate("""() => { const P = JSON.parse($('#play').textContent), C = Object.values(P.cards), out = []; C.forEach((a, i) => C.forEach((b, k) => { if (i !== k) out.push(kinCups(a, b) === (a.brand !== b.brand && a.no === b.no)); })); return [out.every(Boolean), C.some((a) => C.some((b) => a.name === '서울우유 커피타운' && b.name === '서울우유 강릉커피' && a.no === b.no && !kinCups(a, b)))]; }""")
+    ok("놀이: 형제 규칙은 상표가 다르고 번호가 같을 때만. 커피타운과 강릉커피는 아님", all(rule))
+    seen = pg.evaluate("""() => { const P = JSON.parse($('#play').textContent), ends = {}; let bad = 0; for (const k of P.decks) for (const b of k.boards) for (let s = 0; s < 300; s++) { const r = shuffled(b.cards, s).map((x) => P.cards[x.card]), i = r.findIndex((x, i) => r.slice(0, i).some((y) => kinCups(x, y))); if (new Set(r).size !== b.cards.length || i < 1) bad++; else if (b === k.boards[0]) (ends[k.field] ||= {})[r[i].no] = 1; } return [bad, Object.fromEntries(Object.entries(ends).map(([k, v]) => [k, Object.keys(v).length]))]; }""")
+    ok(f"놀이: 분야와 주마다 300번씩 섞어도 빠지지 않고 반드시 끝남. 끝나는 번호의 가짓수 {seen[1]}", seen[0] == 0 and seen[1][first["field"]] >= 2 and seen[1]["protein"] >= 2)
+    future = pg.evaluate("""() => { const P = JSON.parse($('#play').textContent); return P.decks.flatMap((k) => k.boards.flatMap((b) => b.cards.filter((x) => P.cards[x.card].says[x.say].week > b.week || x.last > b.week))).length; }""")
+    ok("놀이: 고른 주보다 뒤에 나온 AI의 말은 보이지 않음", future == 0)
+
+    def turn(field, w, want):
+        """두 장이 want에 맞게 놓이는 씨앗을 찾아 그 둘을 뒤집고 한 줄을 읽는다."""
+        hit = pg.evaluate("""([field, w, want]) => { const P = JSON.parse($('#play').textContent), b = P.decks.find((x) => x.field === field).boards.find((x) => x.week === w), ok = eval(want); for (let s = 0; s < 400; s++) { const r = shuffled(b.cards, s).map((x) => P.cards[x.card]); for (let i = 0; i < r.length; i++) for (let k = 0; k < r.length; k++) if (i !== k && !kinCups(r[i], r[k]) && ok(r[i], r[k])) return [s, i, k]; } }""", [field, w, want])
+        fresh(f"play/#k={field}&w={w}&s={hit[0]}&n=%EA%B0%80,%EB%82%98%EB%9D%BC&f={hit[1]}")
+        pg.locator("#cups .cup").nth(hit[2]).tap()
+        return text("#react")
+    coffee = P["decks"][2]
+    old = next(x["week"] for x in coffee["boards"] if sum(cards[str(y["card"])]["brand"] == "서울우유" for y in x["cards"]) > 1)
+    ok("놀이: 같은 상표 둘은 형제가 아니라고 알림", "서울우유끼리는 번호가 같아도 형제로 치지 않습니다" in turn("coffee", old, "(a, b) => a.brand === '서울우유' && b.brand === '서울우유' && a.no === b.no"))
+    ok("놀이: 이름이 같고 번호가 다르면 그렇게", "이름은 같은데 번호가 다릅니다" in turn("coffee", coffee["boards"][0]["week"], "(a, b) => a.label === b.label"))
+    ok("놀이: 상표가 하나뿐이면 다른 상표와 견줬다고 하지 않음", "아직 커피빈만 나왔습니다" in turn("coffee", coffee["boards"][0]["week"], "(a, b) => a.brand === '커피빈' && b.brand === '커피빈' && a.label !== b.label && a.no !== b.no"))
+    past = first["boards"][3]
+    late = next(i for i, x in enumerate(past["cards"]) if x["last"] < past["week"]) if past["before"] else None
+    if late is None:
+        past = next(x for x in first["boards"] if x["before"])
+        late = next(i for i, x in enumerate(past["cards"]) if x["last"] < past["week"])
+    spot = pg.evaluate("([list, i]) => shuffled(list.map((_, k) => k), 3).indexOf(i)", [past["cards"], late])
+    fresh(f"play/#k={first['field']}&w={past['week']}&s=3&n=a,b&f={spot}")
+    ok("놀이: 앞선 주에 권한 것이면 마지막으로 권한 주를 말함", f"{past['week']} 주까지는 {past['cards'][late]['last']} 주에 마지막으로 권했습니다" in text("#card"))
+
+    fresh("play/#k=coin&w=1999-01-01&s=zz&n=,,&f=99.1.1.x")
+    ok("놀이: 깨진 주소면 새로 놓고 알림", "새로 놓았습니다" in text("#told") and shut().count() == n)
+    for junk in ('{"log":[1,{"w":3}],"now":{"w":"x"},"names":7}', '{"now":{"k":"coin","w":"%s","s":3,"n":[],"f":["a",null,99]}}' % week, '{"now":{"k":"coin","w":"%s","s":3,"n":5,"f":"12"},"held":[]}' % week, "[]", "null", "{{"):
+        pg.evaluate("x => localStorage.setItem('kin:play', x)", junk)
+        fresh()
+        ok("놀이: 저장한 것이 깨져도 열림 " + junk[:40], shut().count() == n and opened() == 0)
+    ok("놀이: 저장이 될 때는 이 기기에만 적힌다고", pg.locator("#log-kept").is_visible() and not pg.locator("#log-lost").is_visible())
+    c3 = b.new_context(viewport={"width": 390, "height": 844}, **phone)
+    c3.add_init_script("Storage.prototype.setItem = () => { throw new Error('막힘'); };")
+    q = c3.new_page()
+    q.on("pageerror", lambda e: errors.append(str(e)))
+    q.goto(root + "play/")
+    ok("놀이: 저장이 막히면 놀이 쪽에서 알리고, 이 기기에 적힌다고 하지 않음", "저장이 막혀" in text("#told", q) and q.locator("#log-lost").is_visible() and not q.locator("#log-kept").is_visible())
+    ok("놀이: 저장이 막혀도 한 판이 끝남", out(p=q) < 30)
+    c3.close()
+    ok(f"놀이: 화면 오류 없음 {errors}", not errors)
+    c.close()
+    c = b.new_context(viewport={"width": 1280, "height": 800})
+    pg = c.new_page()
+    pg.goto(root + "play/")
+    pg.locator("#cups .cup").first.focus()
+    pg.keyboard.press("Enter")
+    pg.wait_for_function("document.querySelectorAll('#cups .cup.open').length === 2")
+    pg.wait_for_timeout(100)
+    if not pg.locator("#cups .cup.kin").count():
+        ok("놀이: 자판만으로도 다음 것에 초점이 놓임", pg.evaluate("document.activeElement.matches('.cup:not(.open)')"))
+    c.close()
+    c = b.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
+    pg = c.new_page()
+    pg.goto(root + "play/")
+    pg.locator("details", has_text="코인육수: 이름과 번호 모두 보기").last.locator("summary").click()
+    ok("놀이: 스크립트가 꺼져도 하는 법과 번호가 보이고, 못 쓰는 단추는 감춤", "스크립트가 꺼져" in pg.locator("#playing").inner_text() and pg.locator(".cupcard:visible .key b").count() == sum(x["field"] == "coin" for x in cards.values()) and "형제를 찾은 사람이" in pg.locator("#playing").inner_text() and not any(pg.locator(x).first.is_visible() for x in ("#party-open", ".decks button", ".boards button")))
+    c.close()
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -180,6 +401,20 @@ def main():
             pg.wait_for_timeout(700)
             ok(f"{w}: 포장을 두드려도 맞물림", met(pg))
             c.close()
+
+        for w, h in ((320, 640), (360, 740), (375, 667), (375, 812), (390, 844)):  # 다시 올 이유가 첫 화면 안에: 커피 내기
+            c = b.new_context(viewport={"width": w, "height": h}, **phone)
+            pg = c.new_page()
+            pg.goto(root)
+            row = pg.locator(".weekrow").bounding_box()
+            floor = h - pg.locator(".nav").bounding_box()["height"]
+            told = " ".join(pg.locator(".weekrow").inner_text().split())
+            ok(f"{w}x{h}: 첫 화면 안에 [커피 내기 한 판] ({row['y'] + row['height']:.0f} / {floor:.0f}) {told}", row["y"] + row["height"] <= floor and re.fullmatch(r"커피 살 사람 정하기( 봉지 \d+개에서 형제 찾기)? 커피 내기 한 판", told) and ("형제 찾기" in told or w == 320))
+            pg.locator(".weekrow .btn").tap()
+            pg.wait_for_url("**/play/")
+            ok(f"{w}x{h}: 누르면 바로 뒤집을 수 있음", pg.locator("#cups .cup:enabled").count() >= 5)
+            c.close()
+        play_flow(b, ok, shot, root, phone)
 
         c = b.new_context(viewport={"width": 390, "height": 844}, **phone)
         c.grant_permissions(["clipboard-read", "clipboard-write"], origin=root.rstrip("/"))
@@ -752,7 +987,7 @@ def main():
         pg.clock.set_fixed_time("2026-12-26T03:00:00Z")
         pg.reload()
         told = again()
-        ok("같은 주에 다시 오면 지난 값을 먼저 보이고 다음 자료가 오는 날을 알림", all(x in told for x in ("지난번에 적은 값(2026-12-14)", "지금 자료는 2026-12-20 주 것입니다", "2026-12-28에 받습니다", "이번 주에는 빠졌습니다")))
+        ok("같은 주에 다시 오면 지난 값을 먼저 보이고 다음 자료가 오는 날을 알림", all(x in told for x in ("지난번에 적은 값(2026-12-14)", "지금 자료는 2026-12-20 주 것입니다", "다음 측정 주는 2026-12-27이고, 새 답을 받으면", "이번 주에는 빠졌습니다")))
         pg.evaluate("localStorage.clear()")
         pg.reload()
         ok("처음 온 사람에게는 띠가 없음", not pg.locator("#again").is_visible())

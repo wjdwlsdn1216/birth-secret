@@ -174,7 +174,7 @@ def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip=""):
     d = load()
     canonical = f'<link rel="canonical" href="{SITE_URL}/{quote(path)}">\n<meta property="og:url" content="{SITE_URL}/{quote(path)}">\n' if SITE_URL else ""
     og_url = f"{SITE_URL}/{quote(og)}" if SITE_URL else url(og)
-    nav = [("check/", "맞대기", "match"), ("note/", "수첩", "note"), ("where/", "번호 위치", "where"), ("found/", "찾은 것", "found")]
+    nav = [("check/", "맞대기", "match"), ("play/", "놀이", "cup"), ("note/", "수첩", "note"), ("where/", "번호 위치", "where"), ("found/", "찾은 것", "found")]
     links = "".join(f'<a href="{url(p)}"{" aria-current=page" if p == path else ""}>{ic(i)}<span>{t}</span></a>' for p, t, i in nav)
     robots = "" if index else '<meta name="robots" content="noindex">\n'
     doc = f"""<!doctype html>

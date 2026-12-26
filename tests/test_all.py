@@ -221,6 +221,146 @@ class Product(unittest.TestCase):
         self.assertEqual(self.go("라이필 더마 콜라겐 바이오틴맥스", regs, "농심 라이필"), ("product", "20070017035"))
 
 
+class Play(unittest.TestCase):
+    """놀이: 확인한 번호만 놓이고, 형제 규칙이 사이트와 같고, 어떤 차례로 뒤집어도 끝난다."""
+    def setUp(self):
+        self.t = core.load()["play"]
+        self.cards = lambda b: [self.t["cards"][x["card"]] for x in b["cards"]]
+        self.boards = [(k["field"], b) for k in self.t["decks"] for b in k["boards"]]
+        self.deck = lambda f: next(k for k in self.t["decks"] if k["field"] == f)
+
+    def test_only_numbers_we_looked_up(self):
+        """직접 조회했거나 실물 포장에서 읽은 번호만. 판매 페이지에서만 본 것, 세지 않기로 한 것은 놓지 않는다."""
+        seen = {(m["id"], r["no"], r["tail"]): r for m in MAKERS["members"] for r in m["regs"]}
+        for c in self.t["cards"]:
+            r = seen[c["member"], c["no"], c["tail"]]
+            self.assertIn(r["level"], ("direct", "label"), c["label"])
+            self.assertEqual(r["level"], c["level"])
+            self.assertRegex(c["no"], r"^\d{11}$")
+            self.assertTrue(r.get("count", True), c["label"])
+            self.assertRegex(r["checked"], r"^2026-\d\d-\d\d$")
+            if r["level"] == "direct":
+                self.assertTrue(r["source"].startswith("https://www.foodsafetykorea.go.kr/"), c["label"])
+            if r.get("elsewhere"):
+                self.assertIn("같은 이름이 다른 번호로도", c["care"])
+            if c["field"] == "coffee":
+                self.assertNotIn("note", r)  # 병이나 분말이라고 적어 둔 등록은 놓지 않는다
+        dropped = {(r["no"], r["tail"]) for m in MAKERS["members"] if m["field"] == "coffee" for r in m["regs"] if r.get("note")}
+        dropped |= {(r["no"], r["tail"]) for m in MAKERS["members"] for r in m["regs"] if not r.get("count", True) or r["level"] == "retail"}
+        self.assertTrue(dropped)
+        self.assertFalse(dropped & {(c["no"], c["tail"]) for c in self.t["cards"]})
+
+    def test_same_brand_is_not_a_sibling(self):
+        pick = lambda name: next(c for c in self.t["cards"] if c["name"] == name and c["no"] == "20080395120")
+        self.assertFalse(bd.siblings(pick("서울우유 커피타운"), pick("서울우유 강릉커피")))
+        self.assertTrue(bd.siblings(pick("맥심 T.O.P"), pick("서울우유 커피타운")))
+        bean = [c for c in self.t["cards"] if c["label"] == "커피빈 카페라떼"]
+        self.assertGreater(len(bean), 1)
+        self.assertFalse(any(bd.siblings(a, b) for a in bean for b in bean))
+
+    def test_siblings_are_the_pairs_of_the_site(self):
+        """놀이에서 형제인 상표 둘은 맞대기에서도 형제다: 쌍이 있으면 그 번호의 쌍이고, 없으면 한 답에 함께 나온 적이 없을 뿐 번호표에 함께 올라 있다."""
+        d, pairs, checked = core.load(), {}, 0
+        for p in d["pairs"].values():
+            pairs.setdefault(frozenset((p["a"], p["b"])), set()).add(p["key"])
+        for a in self.t["cards"]:
+            for b in self.t["cards"]:
+                if bd.siblings(a, b):
+                    checked += 1
+                    homes = {x["id"] for x in d["families"][a["no"]]["members"]}
+                    self.assertTrue({a["member"], b["member"]} <= homes, (a["label"], b["label"]))
+        self.assertGreater(checked, 50)
+        self.assertIn("20080395120", pairs[frozenset(("maxim", "cofftown"))])
+
+    def test_every_board_ends(self):
+        self.assertGreaterEqual(len(self.boards), 27)
+        for field, b in self.boards:
+            odds, where = bd.meets(self.cards(b))
+            self.assertNotIn(0, odds, (field, b["week"]))
+            self.assertAlmostEqual(sum(odds.values()), 1)
+            self.assertAlmostEqual(sum(where.values()), 1)
+            self.assertGreaterEqual(min(odds), 2)
+            self.assertLessEqual(max(odds), b["n"])
+            self.assertEqual(len(where), b["numbers"])
+        same = [c for c in self.t["cards"] if c["brand"] == "서울우유"]
+        self.assertEqual(bd.meets(same)[0], {0: 1.0})  # 같은 상표뿐이면 끝나지 않는다고 말한다
+
+    def test_the_first_board_can_end_several_ways(self):
+        """처음 열리는 분야에서는 만나는 번호가 한 가지로 정해져 있지 않다."""
+        first = self.t["decks"][0]["boards"][0]
+        where = bd.meets(self.cards(first))[1]
+        self.assertGreaterEqual(len(where), 3)
+        self.assertLess(max(where.values()), .6)
+        kin = {frozenset((a["label"], b["label"])) for a in self.cards(first) for b in self.cards(first) if bd.siblings(a, b)}
+        self.assertGreaterEqual(len(kin), 5)
+        for b in self.deck("protein")["boards"]:
+            self.assertGreaterEqual(b["numbers"], 2)
+
+    def test_odds_by_trying_every_order(self):
+        """몇 번째에 만나는지의 셈을, 작은 놀이의 모든 차례를 직접 뒤집어 본 것과 견준다."""
+        from itertools import permutations
+        for cards in (self.cards(min((b for _, b in self.boards), key=lambda b: b["n"])), self.cards(self.t["decks"][0]["boards"][0])[:7]):
+            tried, where = {}, {}
+            for order in permutations(cards):
+                at = next(i for i in range(1, len(order) + 1) if any(bd.siblings(order[i - 1], x) for x in order[:i - 1]))
+                tried[at] = tried.get(at, 0) + 1
+                where[order[at - 1]["no"]] = where.get(order[at - 1]["no"], 0) + 1
+            total = sum(tried.values())
+            for mine, got in zip((tried, where), bd.meets(cards)):
+                self.assertEqual({k: round(v / total, 9) for k, v in mine.items()}, {k: round(v, 9) for k, v in got.items()})
+
+    def test_board_changes_with_the_week(self):
+        """주가 다르면 놓이는 것도 대체로 다르다. 다만 이웃한 주끼리는 여러 개가 겹친다."""
+        for deck in self.t["decks"]:
+            sets = [frozenset(x["card"] for x in b["cards"]) for b in deck["boards"]]
+            self.assertGreater(len(set(sets)), len(sets) // 2)
+            self.assertTrue(any(a & b for a, b in zip(sets, sets[1:])))
+            for b in deck["boards"]:
+                self.assertTrue(all(x["last"] <= b["week"] for x in b["cards"]))
+                self.assertGreater(b["named"], 0)
+                self.assertEqual(b["named"] + b["before"], b["kinds"])
+                self.assertEqual(b["kinds"], len({c["label"] for c in self.cards(b)}))
+                self.assertLessEqual(b["kinds"], b["n"])
+
+    def test_quotes_are_not_from_the_future(self):
+        for _, b in self.boards:
+            for x in b["cards"]:
+                self.assertLessEqual(self.t["cards"][x["card"]]["says"][x["say"]]["week"], b["week"])
+
+    def test_taste_of_quote_and_number(self):
+        """인용이 말한 맛과 번호를 본 등록 이름의 맛이 다르면 카드가 그렇게 말하고, 같은 이름의 카드끼리는 등록 이름의 맛도 같다."""
+        self.assertIn("멸치디포리", bd.taste_note("coin", "개별포장·익숙한 멸치디포리 맛: 백설 1분링 50알", "육수에는 1분링 멸치다시마"))
+        self.assertEqual(bd.taste_note("coin", "CJ 백설 육수에는 1분링 (멸치디포리 / 멸치다시마 등)", "육수에는 1분링 멸치다시마"), "")
+        self.assertEqual(bd.taste_note("coin", "해통령: 통영산 멸치를 활용한 제품", "육수한알 진한맛"), "")
+        seen = {}
+        for c in self.t["cards"]:
+            self.assertEqual(seen.setdefault(c["label"], bd.tastes(c["field"], c["reg"])), bd.tastes(c["field"], c["reg"]), c["label"])
+            self.assertEqual(c["other"], "다른 번호로도" in c["care"], c["label"])
+
+    def test_check_catches_a_wrong_card(self):
+        html = (core.OUT / "play" / "index.html").read_text(encoding="utf-8") if (core.OUT / "play" / "index.html").is_file() else self.skipTest("사이트를 아직 만들지 않음")
+        d = core.load()
+        self.assertEqual(cs.check_play(d, html), [])
+
+        def broken(change):
+            bad = copy.deepcopy(d)
+            change(bad["play"], bad["play"]["decks"][0]["boards"][0])
+            return cs.check_play(bad, html)
+        found = lambda what, change: self.assertTrue(any(what in x for x in broken(change)), what)
+        found("직접 확인하지 않은 카드", lambda t, b: t["cards"][b["cards"][0]["card"]].update(no="20991234567"))
+        found("직접 확인하지 않은 카드", lambda t, b: t["cards"][b["cards"][0]["card"]].update(level="retail"))
+        found("형제가 될 카드가 없거나", lambda t, b: b.update(cards=[x for x in b["cards"] if t["cards"][x["card"]]["no"] != t["cards"][b["cards"][0]["card"]]["no"]]))
+        bold = next(c for c in d["play"]["cards"] if c["label"] == "맥심 T.O.P 볼드")
+        found("그 제품을 말하지 않는", lambda t, b: t["cards"][d["play"]["cards"].index(bold)]["says"][0].update(text="T.O.P 컵커피 시리즈는 견과류의 고소함이나 카라멜 특유의 풍미를 잘 살려서"))
+        k = next(i for i, x in enumerate(d["play"]["decks"][0]["boards"][-1]["cards"]) if len(d["play"]["cards"][x["card"]]["says"]) > 1)
+        found("뒤에 나왔거나", lambda t, b: t["decks"][0]["boards"][-1]["cards"][k].update(say=1))
+        found("첫 화면의 수가", lambda t, b: b.update(named=b["named"] - 1, before=b["before"] + 1))
+        found("제품 수가 맞지", lambda t, b: b.update(kinds=b["n"] + 1))
+        ring = next(i for i, c in enumerate(d["play"]["cards"]) if c["label"] == "백설 1분링")
+        found("단서가 없음", lambda t, b: t["cards"][ring]["says"][0].update(text="개별포장·익숙한 멸치디포리 맛: 백설 1분링 50알"))
+        found("말이 끝나지 않은", lambda t, b: t["cards"][ring]["says"][0].update(text="백설 1분링이 맞고"))
+
+
 class Site(unittest.TestCase):
     def page(self, body):
         return cs.Page(f"<html><head><title>t</title></head><body>{body}</body></html>")
@@ -491,6 +631,21 @@ class Readme(unittest.TestCase):
             for want in wants:
                 self.assertTrue(any(want in x for x in lines), f"README의 {name}: {want}")
 
+
+    def test_phone_table_is_the_css(self):
+        """휴대폰 화면의 설명과 표에 적은 색과 크기가 style.css의 값이거나 폭마다 잰 값인지."""
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        part = text[text.index("## 휴대폰 화면"):text.index("| 색 |")] + text[text.index("| 색 |"):].splitlines()[0]
+        part = re.sub(r"<img[^>]*>", "", part)
+        css = (ROOT / "src" / "style.css").read_text(encoding="utf-8")
+        sizes = {float(x) for x in re.findall(r"([\d.]+)px", css)} | {float(x) * 16 for x in re.findall(r"([\d.]+)rem", css)}
+        sizes |= {float(r["h1"]) for r in json.loads((ROOT / "data" / "screen_sizes.json").read_text(encoding="utf-8"))["rows"]}
+        self.assertGreater(len(re.findall(r"#[0-9A-F]{6}", part)), 8)
+        for c in re.findall(r"#[0-9A-F]{6}", part):
+            self.assertIn(c, css)
+        for a, b in re.findall(r"(?:([\d.]+)~)?([\d.]+)px", part):
+            for n in filter(None, (a, b)):
+                self.assertIn(float(n), sizes, f"README의 {n}px")
 
     def test_first_part_says_what_and_how(self):
         """앞 60줄만 읽어도 무엇인지, 돌리는 법, API 경로, 링크, 주소, 안 될 때의 문구를 알 수 있어야 한다."""

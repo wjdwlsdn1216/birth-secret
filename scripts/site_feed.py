@@ -47,9 +47,9 @@ def fold(line):
 
 def calendar():
     d = load()
-    start = datetime.fromisoformat(d["next"]["update"]).replace(hour=3)  # 월요일 정오(한국). 자료는 그날 아침에 받는다
+    start = datetime.fromisoformat(d["next"]["update"]).replace(hour=3)  # 월요일 정오(한국). 새 자료가 그때 있다고 약속하지는 않는다
     stamp = lambda t: t.strftime("%Y%m%dT%H%M%SZ")
     rows = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//birth-secret//week//KO", "BEGIN:VEVENT", "UID:birth-secret-week@wjdwlsdn1216.github.io",
             f"DTSTAMP:{stamp(datetime.fromisoformat(d['latest_week']))}", f"DTSTART:{stamp(start)}", f"DTEND:{stamp(start + timedelta(minutes=10))}", "RRULE:FREQ=WEEKLY;BYDAY=MO",
-            "SUMMARY:이번 주에 AI가 함께 권한 형제 보기 (출생의 비밀)", "DESCRIPTION:새 측정 주에 AI가 함께 권한 형제와 달라진 쌍을 봅니다. 장 볼 것이 있으면 수첩에 지난 값도 있습니다.", f"URL:{link('#week')}", "END:VEVENT", "END:VCALENDAR"]
+            "SUMMARY:AI가 함께 권한 형제 보기 (출생의 비밀)", "DESCRIPTION:새 답을 받은 주에는 이번 주의 형제와 달라진 쌍이 새로 나옵니다. 장 볼 것이 있으면 수첩에 지난 값도 있습니다.", f"URL:{link('#week')}", "END:VEVENT", "END:VCALENDAR"]
     (OUT / "week.ics").write_bytes(("\r\n".join(fold(x) for x in rows) + "\r\n").encode())

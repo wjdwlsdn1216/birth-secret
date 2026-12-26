@@ -6,7 +6,7 @@ import base64
 import io
 import shutil
 
-from site_art import back, front, ic, ring, seal, wordmark
+from site_art import back, front, ic, ring, seal, shut, wordmark
 from site_core import OUT, ROOT, SRC, e, load
 
 STORE = ROOT / "static" / "og"
@@ -54,6 +54,7 @@ def scenes():
     label = f'<div class="ph"><img src="{uri(ROOT / "static/photos" / real["crop"], "image/webp")}">{ring(real["box"])}</div>'
     yield "home.png", text("맥심 T.O.P 컵과<br>서울우유 커피타운,<br>등록 기록에는 같은 업소", f"AI가 한 답에서 따로 권한 커피 두 컵입니다. {e(first["quote_a"]["ai"])}, 측정 주 {first["quote_a"]["week"]}", digits(first["key"])), two(first, stamp=True), ""
     yield "check.png", text("손에 든 둘을<br>맞대 보세요", "뒷면 번호 앞 11자리", digits(first["key"])), two(first, turned=True, stamp=True), ""
+    yield "play.png", text("형제가 만나면<br>산다", "형제를 찾은 사람이 커피를 삽니다."), f'<div class="two"><span>{front("coin", "a", "해통령", "육수한알")}</span><span>{shut("coin")}</span></div>', ""
     yield "note.png", text("형제 수첩", "맞대 본 쌍과 그때 값을 적어 두면, 다음에 장 볼 때 올랐는지 나옵니다."), icon("note"), ""
     yield "where.png", text("번호는<br>뒷면에 있습니다", "작은 글씨 표의 ‘품목보고번호’ 줄"), label, "photo"
     yield "market.png", text("마트에서 직접<br>뒤집어 봤습니다", "국물 제품의 앞면과 뒷면"), shot("yondu-hanu.webp"), ""

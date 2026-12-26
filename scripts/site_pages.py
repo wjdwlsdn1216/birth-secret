@@ -2,7 +2,7 @@
 import json
 import re
 
-from site_art import back, dot, front, ic, ring, seal, where_svg
+from site_art import TONE, TONES, back, dot, front, ic, ring, seal, shut, where_svg
 from site_core import FOOD_VIEW, HF_VIEW, HONEST, NAME, SHOT, cell, e, family_url, field_url, gr_category, gr_entity, gr_entity_url, gr_q, gr_q_url, group, josa, load, out_text, page, pair_url, photo, q_url, ro, ROOT, section, sources, span, url
 
 HEALTH_EXTRA = {"20060020008"}  # AI 추천 제품은 없지만 회사를 아는 건강기능식품 업소
@@ -344,10 +344,10 @@ def stage(p, level=2, more=True, head=""):
 <p class="honest">{truth}</p>
 <p class="now"><b>{ {"sunscreen": "전성분이", "coin": "원재료가", "coffee": "원재료가", "protein": "원재료가"}.get(f["id"], "하루 양이") } 비슷하면 싼 쪽을 고릅니다</b></p>
 {todo(p)}
-{sold_by(p)}{paper_box()}{care}
-<p class="next">{go}</p>{vary}
+{paper_box()}
+<p class="next">{go}</p>
 <p class="links">{f'<a href="{pair_url(s)}">이 쌍 자세히</a>' if more else ""}<button type="button" class="link apart">다시 떼어 놓기</button></p>
-{paid}
+{sold_by(p)}{care}{vary}{paid}
 </div></div>
 <details class="more after fold"><summary>무엇을 보고 형제라고 하나요</summary><div class="cols"><div class="why"><p>{kin}</p><p>{digits_note(p)}</p>{vary and f'<div class="bags">{bags}</div>'}
 {group(f"<p>{fact}</p>", asked(p), "count")}{listings(p)}{warn}</div>
@@ -502,7 +502,7 @@ def kin_data():
         nos.setdefault(k, {"maker": maker, "company": d["companies"].get(k, ""), "hf": k in HEALTH_EXTRA, "regs": listed.get(k, {}), "members": [], "says": []})
     pairs = {s: {"name": ", ".join(names(p)), "key": p["key"], "both": p["both"], "now": p["now"], "qs": asked(p), "state": state(p), "w": marks(p), **({"care": caveat(p)} if judged(p) else {}), "paper": paper_care(p)} for s, p in d["pairs"].items()}
     asks = {q: {"text": x["text"], "url": gr_q_url(q)} for q, x in d["questions"].items()}
-    return '<script type="application/json" id="kin">' + json.dumps({"nos": nos, "pairs": pairs, "asks": asks, "weeks": all_weeks(), "next": d["next"]["update"]}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+    return '<script type="application/json" id="kin">' + json.dumps({"nos": nos, "pairs": pairs, "asks": asks, "weeks": all_weeks(), "next": d["next"]["week"]}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
 
 
 # 맞대기 화면의 예시: 형제(육수시간, 삼분육수), 사촌(직접 찍은 연두링 F2, 해통령 육수명장), 다른 곳(맛선생 한알, 맛선생 티백)
@@ -658,7 +658,7 @@ def star(i=0):
 def next_week(more=True):
     """다음 측정 주가 언제이고 그때 무엇이 바뀌는지. 달력 파일과 새 소식 주소."""
     n = load()["next"]
-    return f"""<div class="next-week"><p>다음 측정 주는 <b>{n['week']}</b>입니다. 월요일인 <b>{n['update']}</b>에 새 답을 받아 다시 셉니다. 그때 이번 주의 형제와 모든 편수가 바뀝니다.</p>
+    return f"""<div class="next-week"><p>다음 측정 주는 <b>{n['week']}</b>입니다. 새 답을 받으면 이번 주의 형제와 모든 편수를 다시 셉니다.</p>
 <p class="acts"><a class="btn ghost" href="{url('week.ics')}" download>{ic("calendar")}매주 월요일 달력에 넣기</a></p><p class="links"><a href="{url('feed.xml')}">새 소식 주소(RSS)</a>{f'<a href="{url("week/")}">지난 주들 모두 보기</a>' if more else ""}</p></div>"""
 
 
@@ -667,6 +667,88 @@ def week_bar():
     w = load()["weekly"][0]
     return f"""<details class="weekbar" data-gr><summary>{ic("calendar")}<span><b>이번 주 새 소식{" " + cell("weekly.0.changed") + "쌍" if w["changed"] else ""}</b> {w['week']} 주</span></summary>
 <div class="drop"><p>이 측정 주에 AI가 한 답에서 함께 권한 형제가 {cell('now.count')}쌍입니다. 앞 주({w['before']})와 견주면 {week_sums(0)}입니다. 측정 주는 GenRank가 AI에게 물은 주입니다.</p><p class="links"><a href="{url('week/')}">이번 주에 달라진 것 보기</a></p>{sources(week_questions(w))}</div></details>"""
+
+
+def this_week():
+    """첫 화면에서 맞대기 바로 아래의 한 줄: 놀이로 가는 단추. 날짜가 지나도 낡지 않는 말로 적는다."""
+    deck = load()["play"]["decks"][0]
+    return group(f'''<div class="weekrow"><p><b>커피 살 사람 정하기</b><span>{deck["pack"]} {cell("play.decks.0.boards.0.n")}개에서 형제 찾기</span></p><a class="btn" href="{url("play/")}">{ic("coin")}커피 내기 한 판</a></div>''', [deck["q"]], "thisweek")
+
+
+SEEN = {"direct": "조회 화면에서 확인", "label": "실물 포장에서 확인"}  # 뒤집은 카드에 적는 번호의 근거
+DREW = {  # 분야마다 그림과 실물이 다를 수 있다는 단서
+    "coin": "모두 봉지로 그렸습니다. 실물을 본 것은 ‘실물 포장에서 확인’이라고 적은 것뿐입니다.",
+    "protein": "모두 팩으로 그렸지만, 번호마다 실제 용기가 팩인지는 보지 못했습니다.",
+    "coffee": "모두 컵으로 그렸지만, 번호마다 실제 용기가 컵인지는 다 보지 못했습니다.",
+}
+
+
+def tones(deck, cards):
+    """상표마다 색 하나. 한 판에 함께 놓이는 상표끼리는 되도록 다른 색으로."""
+    brands = list(dict.fromkeys(cards[x["card"]]["brand"] for b in deck["boards"] for x in b["cards"]))
+    near = {b: [] for b in brands}
+    for board in deck["boards"][::-1] + deck["boards"][:1] * 9:  # 가장 최근 판에서 겹치지 않는 것을 먼저 본다
+        here = {cards[x["card"]]["brand"] for x in board["cards"]}
+        for b in here:
+            near[b] += here - {b}
+    out = {}
+    for b in brands:
+        out[b] = min(TONES, key=lambda t: (sum(out.get(o) == t for o in near[b]), sum(v == t for v in out.values()), TONES.index(t)))
+    return out
+
+
+def build_play():
+    """놀이 쪽. 무엇을 놓을지는 build_data.py의 play가 짠 것만 쓴다. 카드마다 번호, 업소, AI의 한 줄, 링크가 첫 HTML에 있고, app.js(Play)가 고른 판을 놓는다."""
+    d = load()
+    t = d["play"]
+    cards, decks = t["cards"], t["decks"]
+    first, now = decks[0], decks[0]["boards"][0]
+    tone = {(deck["field"], b): x for deck in decks for b, x in tones(deck, cards).items()}
+    used = {i: deck for deck in decks for b in deck["boards"] for i in (x["card"] for x in b["cards"])}
+    look = lambda i: next(k for k in used if (cards[k]["field"], cards[k]["label"]) == (cards[i]["field"], cards[i]["label"]))  # 이름이 같으면 그림도 하나
+    face = lambda c: (c["brand"], c["label"].removeprefix(c["brand"]).strip()) if c["label"].startswith(c["brand"] + " ") else ("", c["label"])
+
+    def card(i):
+        c, m = cards[i], d["members"][cards[i]["member"]]
+        s = c["says"][-1]
+        care = f'<p class="small">{e(c["care"])}</p>' if c["care"] else ""
+        return f'''<li class="cupcard" id="card-{i}" data-gr><h3>{e(c["label"])}</h3><p class="key"><b class="num">{c["no"]}</b> {e(c["maker"])}</p><p class="small">등록 이름 {e(c["reg"])}. {SEEN[c["level"]]}({c["checked"]})</p><blockquote>“{e(s["text"])}”</blockquote><p class="small"><span>{e(s["ai"])}, {s["week"]} 주</span> {gr_q(s["q"])}</p>{f'<p class="small" data-note>{e(s["note"])}</p>' if s["note"] else ""}{care}<p class="src">{gr_entity(m["gr"], m["name"])}</p></li>'''
+    down = "".join(f'<li><button type="button" class="cup" disabled><span class="flip">{shut(first["shape"])}</span><span class="tagline">{k + 1}번</span></button></li>' for k in range(now["n"]))
+
+    def rows(k, deck):
+        row = lambda i, b: f'<li data-week="{b["week"]}"><div><b>{b["week"]} 주</b><p>제품 {cell(f"play.decks.{k}.boards.{i}.kinds")}가지, 번호마다 하나씩 {deck["pack"]} {cell(f"play.decks.{k}.boards.{i}.n")}개. 그 주에 AI가 권한 것은 {cell(f"play.decks.{k}.boards.{i}.named")}가지</p><p class="mine"></p></div><button type="button" class="ghost" data-play="{b["week"]}" aria-label="{b["week"]} 주의 {e(deck["name"])}로 하기">하기</button></li>'
+        out = [row(i, b) for i, b in enumerate(deck["boards"])]
+        old = f'<details class="fold"><summary>지난 주의 것으로 하기</summary><ul class="boards">{"".join(out[1:])}</ul></details>' if out[1:] else ""
+        return f'<div data-rows="{deck["field"]}"{"" if k == 0 else " hidden"}>' + group(f'<ul class="boards">{out[0]}</ul>{old}', [deck["q"]]) + "</div>"
+    seats = "".join(f'<label><span class="sr">{x} 이름</span><input name="who" maxlength="8" autocomplete="off" placeholder="{x}"{" hidden" if k > 1 else ""}></label>' for k, x in enumerate(("첫째", "둘째", "셋째", "넷째", "다섯째", "여섯째")))
+    data = {
+        "cards": {i: {**{k: cards[i][k] for k in ("field", "member", "brand", "name", "label", "reg", "no", "tail", "maker", "care", "other")}, "seen": f'{SEEN[cards[i]["level"]]}({cards[i]["checked"]})', "says": [{k: s[k] for k in ("week", "ai", "text", "note") if s[k]} for s in cards[i]["says"]], "url": gr_entity_url(d["members"][cards[i]["member"]]["gr"]), "look": look(i), "tone": TONE[tone[used[i]["field"], cards[i]["brand"]]][0]} for i in sorted(used)},
+        "decks": [{"field": x["field"], "name": x["name"], "pack": x["pack"], "note": DREW[x["field"]], "ask": gr_q_url(x["q"]), "boards": [{k: b[k] for k in ("week", "cards", "n", "kinds", "named", "before")} for b in x["boards"]]} for x in decks],
+        "pairs": {f'{p["a"]} {p["b"]} {p["key"]}': pair_url(s) for s, p in d["pairs"].items() if p["field"] in [x["field"] for x in decks]}}
+    nos = {c["no"]: {"maker": c["maker"], "company": d["companies"].get(c["no"], ""), "regs": {}, "members": [], "says": []} for c in cards}
+    script = lambda ident, x: f'<script type="application/json" id="{ident}">' + json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+    picks = "".join(f'<button type="button" data-deck="{x["field"]}" aria-pressed="{"true" if k == 0 else "false"}">{ic(x["shape"])}{e(x["name"])}</button>' for k, x in enumerate(decks))
+    early = f', 앞선 주에 {cell("play.decks.0.boards.0.before")}가지' if now["before"] else ""
+    lists = "".join(f'<details class="fold"><summary>{e(x["name"])}: 이름과 번호 모두 보기</summary><ul class="cuplist">{"".join(card(i) for i in sorted(used) if used[i] is x)}</ul></details>' for x in decks)
+    body = f'''<section class="first playing" id="playing"><div class="wrap"><div class="table" id="table" data-gr>
+<div class="rule"><h1>형제가 만나면 산다</h1><p>번갈아 뒤집다가 형제를 찾은 사람이 커피를 삽니다. 상표가 달라도 번호 앞 11자리가 같으면 형제입니다.</p><div class="decks" role="group" aria-label="무엇을 뒤집을지">{picks}</div></div>
+<div class="board"><p class="when"><b>AI가 권한 제품 <span id="kinds">{cell("play.decks.0.boards.0.kinds")}</span>가지</b><span id="many">번호마다 하나씩 {first["pack"]} {cell("play.decks.0.boards.0.n")}개</span><span id="when">{now["week"]} 주에 {cell("play.decks.0.boards.0.named")}가지{early}</span></p>
+<ul class="cups" id="cups">{down}</ul><div class="clash" id="clash" hidden></div><div class="plank"></div><div class="digits" id="lock11" hidden></div></div>
+<div class="beside"><div id="play-on"><div role="status" class="now-line"><p id="react">하나를 누르면 시작합니다.</p><p id="turn">혼자 하면 상대 차례는 저절로 뒤집힙니다.</p></div><ul class="seats" id="seats" hidden></ul>
+<noscript><p class="banner">스크립트가 꺼져 있어 뒤집지 못합니다. 아래 목록에서 하나씩 번호를 볼 수 있습니다.</p></noscript></div>
+<div id="end" hidden><div class="slip"><h2 tabindex="-1" id="who"></h2><p id="met"></p></div>
+<p class="acts two-up"><button type="button" class="go" id="send">{ic("share")}보내기</button><button type="button" class="ghost" id="once">한 판 더</button></p><p class="small" id="sent" role="status"></p>
+<figure id="paper" hidden><figcaption><a class="btn save ghost" download="형제확인서.png">그림 저장하기</a></figcaption></figure><div id="next"></div><p class="small from"><b>출처: GenRank.com</b>, 식품안전나라. <span id="met-week"></span></p>
+<p class="links"><a id="to-pair" href="{url("check/")}">두 상표 자세히 맞대기</a></p></div>
+<div id="card"></div>
+<p class="links tools"><button type="button" class="link" id="party-open" aria-expanded="false" aria-controls="party">여럿이 하기</button><button type="button" class="link" id="alone" hidden>혼자 하기</button><button type="button" class="link" id="hand" hidden>친구에게 넘기기</button><button type="button" class="link" id="mix" hidden>새로 섞기</button><button type="button" class="link" id="held" hidden>하던 놀이로 돌아가기</button><a class="gr" id="ask" href="{gr_q_url(first["q"])}">{out_text("GenRank.com 질문")}</a></p><p class="small" id="told" role="status"></p>
+<form id="party" hidden novalidate><p><b>돌아가며 뒤집을 사람</b></p><div class="whos">{seats}</div><p class="row"><button type="button" class="ghost" id="more-who">한 사람 더</button><button type="submit" class="go">이 사람들로 시작</button></p><p class="small">이름은 비워도 됩니다. 서버로 보내지 않습니다. [친구에게 넘기기]나 [보내기]로 만든 주소를 받은 사람에게는 보입니다.</p></form></div></div>
+<p class="small care">{CARE} 같은 곳에 등록됐다고 같은 제품은 아닙니다. <span id="drew">{DREW[first["field"]]}</span></p></div></section>
+{section(f'''<div class="flow"><h2>{ic("calendar")}<span>지난 기록</span></h2><p>새 측정 주의 답을 받으면 놓이는 것을 새로 고릅니다. 지금은 {now["week"]} 주까지 받았습니다. 이웃한 주끼리는 여러 개가 겹칩니다.</p>{"".join(rows(k, x) for k, x in enumerate(decks))}
+<p class="small" id="log-note"><span id="log-kept">누가 샀는지는 이 기기에만 적힙니다.</span><span id="log-lost" hidden>이 브라우저는 저장이 막혀 있어 기록이 이 기기에 남지 않습니다. 놀이는 그대로 됩니다.</span> <button type="button" class="link" id="log-wipe" hidden>기록 지우기</button></p></div>''', "band week", "log")}
+{section(f'''<div class="flow"><h2>규칙과 번호</h2><details class="fold"><summary>어떤 둘이 형제인가요</summary><ul class="dash"><li>상표가 다르고 번호 앞 11자리가 같은 둘입니다. 이 사이트의 맞대기와 같은 규칙입니다.</li><li>서울우유 커피타운과 서울우유 강릉커피처럼 상표가 같으면 번호가 같아도 형제로 치지 않습니다.</li><li>번호는 모두 식품안전나라 조회 화면이나 직접 찍은 실물 포장에서 확인했습니다. 카드마다 어느 쪽인지 적었습니다.</li><li>같은 이름이 여러 업소에 등록돼 있으면 번호마다 하나씩 놓습니다. AI는 이름만 말했고, 번호는 등록 기록에서 이었습니다.</li><li>코인육수는 AI가 맛까지 말하지 않는 일이 많습니다. 제품 이름으로 놓고, 번호를 본 등록 이름을 카드에 적었습니다. AI가 말한 맛과 등록 이름의 맛이 다르면 그 말도 적었습니다.</li><li>그 주에 AI가 권한 것부터 놓고, 모자란 자리는 앞선 주에 권한 것으로 채웁니다.</li><li>놓인 것 가운데 형제가 늘 있어, 어떤 차례로 뒤집어도 끝납니다. 컵커피는 형제가 모두 한 번호에서 나옵니다.</li></ul></details>{lists}</div>''')}
+{"".join(f'<template data-shut="{x["field"]}">{shut(x["shape"])}</template>' for x in decks)}{"".join(f'<template data-look="{i}">{front(used[i]["shape"], tone[used[i]["field"], cards[i]["brand"]], *face(cards[i]))}</template>' for i in sorted(used) if look(i) == i)}{script("kin", {"nos": nos, "pairs": {}, "weeks": []})}{script("play", data)}'''
+    page("play/", f"형제가 만나면 산다: 커피 살 사람 정하는 뒤집기 놀이 | {NAME}", "AI가 권한 코인육수, 단백질 음료, 컵커피를 번갈아 뒤집다가, 상표는 다른데 번호 앞 11자리가 같은 형제를 찾은 사람이 커피를 삽니다. 혼자서도, 여섯 명까지도 합니다.", body, og="og/play.png", cls="play")
 
 
 def build_week():
@@ -837,14 +919,14 @@ def build_index():
     spare = "".join(f'<template data-for="{e(s)}">{stage(d["pairs"][s], head=stage_head(d["pairs"][s]))}</template>' for s in faces.values())
     yours = one_of(lead(field("coin"))["reg_b"]["label"])
     body = f"""<div class="wrap hero"><div id="again" class="againbox" hidden></div>
-<div id="stage-box">{stage(first, head=stage_head(first))}</div></div>
+<div id="stage-box">{stage(first, head=stage_head(first))}</div>{this_week()}</div>
 <section class="mine"><div class="wrap"><div class="flow"><h2>들고 있는 둘은 <br>무슨 사이일까요?</h2><p class="acts"><a class="btn go" href="{url('check/')}">{ic("match")}내가 든 둘 맞대기</a></p></div>
 <div class="others"><h3>다른 분야 맞대기</h3><ul class="chips" id="chips">{chips}</ul>{spare}</div></div></section>
 {section(next_pairs(), "band", "next")}
 <section class="real"><div class="wrap"><div class="hd"><h2>마트에서 찍은 연두링, <br>{e(josa(yours, "과와"))} 사촌</h2></div></div>
 <div class="wrap wide">{shelf()}</div>
 <div class="wrap"><p class="links"><a href="{url('market/')}"><span>사진 {cell('totals.real')}가지 보기</span></a></p></div></section>
-{section(group(f'''<h2>{ic("calendar")}<span>이번 주에도 AI는 <br>둘을 따로 권했을까요?</span></h2><p>형제 <b>{cell("now.count")}쌍</b>을 함께 권했습니다.</p>{roll()}<p class="acts"><a class="btn ghost" href="{url('week/')}"><span>달라진 {cell("weekly.0.changed")}쌍 보기</span></a></p><p class="small">매주 월요일 새 답, 다음은 {d["next"]["update"]}</p>''', week_questions(week)), "band week", "week")}
+{section(group(f'''<h2>{ic("calendar")}<span>이번 주에도 AI는 <br>둘을 따로 권했을까요?</span></h2>{roll()}<p class="acts"><a class="btn ghost" href="{url('week/')}"><span>달라진 {cell("weekly.0.changed")}쌍 보기</span></a></p>''', week_questions(week)), "band week", "week")}
 
 {kin_data()}"""
     page("", f"{NAME}: AI가 따로 권한 커피 두 컵, 등록 기록에는 같은 업소", f"맥심 T.O.P 컵과 서울우유 커피타운, 뒷면 번호를 맞대면 형제인지 나옵니다. 컵커피를 물은 AI 답 {cup['n']}편 가운데 {cup['sib']}편이 같은 번호로 등록된, 상표가 다른 커피를 함께 권했고, 등록 업소가 같다고 말한 답은 {cup['said']}편입니다.", body, cls="home", tip=week_bar())
@@ -1101,8 +1183,8 @@ def from_where():
 LOOK = [
     ("색", "밝은 종이 #FBFAF6에 먹 #1F1B16. 포장과 사진이 서는 매대만 #F1ECE0입니다. 붉은 #B8232F는 도장, 맞물린 번호, 사진 위의 테, 누를 단추, 만든 곳을 확인한 이름에만 씁니다.", ["--paper:#FBFAF6", "--ink:#1F1B16", "--bench:#F1ECE0", "--seal:#B8232F"]),
     ("포장", "컵, 종이팩, 봉지, 상자를 직접 그렸습니다. 왼쪽은 청록 #3F5C5A, 오른쪽은 황토 #D6B27A. 끌면 뒤집혀 뒷면이 나오고, 번호 11칸이 하나씩 맞물린 뒤 도장이 8도 기울어 찍힙니다.", ["--a:#3F5C5A", "--b:#D6B27A", "rotate:-8deg"]),
-    ("글자", "본문 17px, 줄 간격 1.65배. 제목은 명조로 휴대폰에서 28~34px, 넓은 화면에서 44px입니다. 두 상표 이름이 들어가는 긴 제목만 조금 작게 둡니다.", ["--s2:1.0625rem", "var(--s2)/1.65", "clamp(1.75rem,8.6vw,2.125rem)", "h1{font-size:2.75rem}"]),
-    ("누르는 자리", "단추, 메뉴, 글 속 링크까지 모두 높이 48px 이상이고 서로 겹치지 않습니다. 맞대기 단추는 60px입니다.", [".meet{width:100%;margin-top:12px;min-height:60px", "min-height:48px", "padding-block:14px"]),
+    ("글자", "본문 17px, 줄 간격 1.65배. 제목은 명조로 휴대폰에서 28~34px, 넓은 화면에서 44px입니다. 두 상표 이름이 들어가는 긴 제목과 놀이 제목만 조금 작게 둡니다.", ["--s2:1.0625rem", "var(--s2)/1.65", "clamp(1.75rem,8.6vw,2.125rem)", "h1{font-size:2.75rem}"]),
+    ("누르는 자리", "단추, 메뉴, 글 속 링크까지 모두 높이 48px 이상이고 서로 겹치지 않습니다. 맞대기 단추는 60px, 좁고 짧은 휴대폰에서는 54px입니다.", [".meet{width:100%;margin-top:12px;min-height:60px", "min-height:48px", "padding-block:14px"]),
     ("배치", "휴대폰은 메뉴가 엄지가 닿는 아래에 있고, 넓은 화면은 왼쪽에 포장, 오른쪽에 글을 둡니다. 글자를 두 배로 키워도 넘치지 않습니다.", [".nav{position:fixed", "@media(min-width:56.25em){"]),
 ]
 
@@ -1136,7 +1218,7 @@ def build_about():
 <details class="fold"><summary>아직 형제라고 하지 않은 것</summary><p>근거가 모자라 숫자에 넣지 않았습니다.</p><ul class="pend">{pending_list(d['pending'])}</ul></details>
 {looks()}
 <h2>잘 안 될 때</h2><ul><li>자료에 없는 번호나 상표를 넣으면 없다고 말하고, 다음에 할 일을 적습니다.</li><li>건강기능식품 제품 이름을 못 받으면 까닭과 [다시 불러오기] 단추가 나옵니다. 번호 맞대기는 그대로 됩니다.</li><li>주마다 새 답을 받다가 GenRank API가 실패하면 배포하지 않습니다. 사이트에는 앞 주 자료가 그대로 남고, 화면 맨 위에 몇 주 전 자료인지 적습니다.</li></ul>
-<h2>이 화면이 저장하는 것</h2><p>맞댄 번호와 값, 담아 둔 쌍, 마지막으로 오신 날과 그때의 측정 주는 이 브라우저에만 남습니다. 주소에도 적지 않고 서버로 보내지 않습니다. [결과 보내기]로 만든 주소에는 번호가 들어가지만 # 뒤에 적혀 있어, 받은 사람이 열어도 서버로 가지 않습니다. 방문자를 세는 도구도 없습니다. 한 번 연 화면은 인터넷이 끊겨도 다시 열립니다.</p>
+<h2>이 화면이 저장하는 것</h2><p>놀이에 넣은 이름과 지난 기록, 하던 놀이, 맞댄 번호와 값, 담아 둔 쌍, 마지막으로 오신 날과 그때의 측정 주는 이 브라우저에만 남습니다. 주소에도 적지 않고 서버로 보내지 않습니다. [결과 보내기]로 만든 주소에는 번호가 들어가지만 # 뒤에 적혀 있어, 받은 사람이 열어도 서버로 가지 않습니다. 놀이의 [친구에게 넘기기]와 결과 [보내기]로 만든 주소에는 넣은 이름과 뒤집은 차례가 들어갑니다. 이것도 # 뒤에 두어 서버로 가지 않지만, 주소를 받은 사람은 볼 수 있습니다. 방문자를 세는 도구도 없습니다. 한 번 연 화면은 인터넷이 끊겨도 다시 열립니다.</p>
 <h2>사진과 그림</h2><p>포장 사진은 {SHOT}한 것이고 매대, 손, 가격표를 잘라 냈습니다. 뒷면 사진은 그늘을 걷어 밝기를 고르게 맞췄습니다. 소비기한 사진 한 장에서는 그 아래에 찍힌 사람 이름 한 줄을 덮었습니다. 붉은 테는 나중에 그려 넣은 것입니다. 컵, 종이팩, 봉지, 도장, 아이콘, 번호 위치 그림은 직접 그린 SVG입니다. 제목 글꼴은 Noto Serif KR(SIL OFL 1.1)에서 쓰는 글자만 담았습니다. 제품 이름과 상표는 각 회사의 것입니다.</p>
 <h2>고칠 곳을 찾으셨다면</h2><p>뒷면 사진이 가장 좋은 증거입니다. 저장소의 data/makers.json이 만든 곳을 적은 파일이고, 고치면 모든 쪽의 숫자가 다시 계산됩니다.</p></article></div></section>"""
     page("about/", f"자료와 방법, 그리고 모르는 것 | {NAME}", "GenRank AI 답과 식품안전나라 등록 기록, 직접 찍은 뒷면 사진을 어떻게 이었는지, 형제라고 부르는 기준과 아직 모르는 것.", body, og="og/about.png")
