@@ -5,7 +5,7 @@ AI에게 편의점 컵커피를 물었더니 한 답에서 두 컵을 따로 권
 
 편의점이나 마트에서 비슷한 두 개를 들고 망설일 때 여는 휴대폰 화면입니다. 끌어 맞대면 번호가 맞물리고 '형제' 도장이 찍힙니다. 그다음 무엇을 보고 고를지까지 이어집니다. 출처: [GenRank.com](https://www.genrank.com)
 
-배포 주소: https://wjdwlsdn1216.github.io/birth-secret/ · 저장소: https://github.com/wjdwlsdn1216/birth-secret · 시연 영상: https://youtu.be/YW3dmVf60bI · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작
+배포 주소: https://wjdwlsdn1216.github.io/birth-secret/ · 저장소: https://github.com/wjdwlsdn1216/birth-secret · 시연 영상: https://youtu.be/4AhgcvnOgiQ · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작
 
 ## 휴대폰 화면
 | 첫 화면 | 맞댄 뒤 도장 | 결과 뒤 할 일 |
