@@ -1,9 +1,9 @@
 # 출생의 비밀
 **AI가 따로 권한 맥심 T.O.P 컵과 서울우유 커피타운, 등록 기록에는 같은 업소입니다.**
 
-AI에게 편의점 컵커피를 물었더니 한 답에서 두 컵을 따로 권했습니다. 두 제품의 등록 번호를 맞대 보니 앞 11자리가 똑같았습니다. 상표는 다르지만, 식품안전나라 등록 기록에는 같은 업소인 (주)서울에프엔비 횡성지점이 올라 있습니다. 확인한 T.O.P 라벨의 판매원 줄에는 서울우유협동조합도 적혀 있었습니다. 사촌이 아니라 형제입니다. 2026년 12월 26일에 본 등록 기록과 온라인몰 상품 정보 기준입니다. T.O.P는 2026년 8월 포장이 바뀌기 전 라벨을 확인했습니다. 실물 컵과 팩은 보지 않았습니다. 실제 제조원은 제품 뒷면에서 확인하세요. 맛과 배합은 저마다 다릅니다.
+AI에게 편의점 컵커피를 물었더니 한 답에서 두 컵을 따로 권했습니다. 두 제품의 등록 번호를 맞대 보니 앞 11자리가 똑같았습니다. 상표는 다르지만, 식품안전나라 등록 기록에는 같은 업소인 (주)서울에프엔비 횡성지점이 올라 있습니다. 확인한 T.O.P 라벨의 판매원 줄에는 서울우유협동조합도 적혀 있었습니다. 사촌이 아니라 형제입니다. 2026년 12월 26일에 본 등록 기록과 온라인몰 상품 정보 기준입니다. 맛과 배합은 저마다 다릅니다.
 
-편의점이나 마트에서 비슷한 두 개를 들고 망설일 때 여는 휴대폰 화면입니다. 끌어 맞대면 번호가 맞물리고 '형제' 도장이 찍힙니다. 그다음 무엇을 보고 고를지까지 이어집니다. 커피 살 사람을 정할 때는 [/play/](https://wjdwlsdn1216.github.io/birth-secret/play/)를 엽니다. AI가 권한 코인육수, 단백질 음료, 컵커피 가운데 하나를 골라 번갈아 뒤집다가, 상표는 다른데 번호 앞 11자리가 같은 형제를 찾은 사람이 삽니다. 출처: [GenRank.com](https://www.genrank.com)
+편의점이나 마트에서 비슷한 두 개를 들고 망설일 때, 그리고 뒤집기 놀이로 커피 살 사람을 정할 때 여는 휴대폰 화면입니다. 끌어 맞대면 번호가 맞물리고 '형제' 도장이 찍힙니다. 그다음 무엇을 보고 고를지까지 이어집니다. 놀이는 [/play/](https://wjdwlsdn1216.github.io/birth-secret/play/)에 있습니다. AI가 권한 코인육수, 단백질 음료, 컵커피 가운데 하나를 골라 번갈아 뒤집다가, 상표는 다른데 번호 앞 11자리가 같은 형제를 찾은 사람이 삽니다. 출처: [GenRank.com](https://www.genrank.com)
 
 배포 주소: https://wjdwlsdn1216.github.io/birth-secret/ · 저장소: https://github.com/wjdwlsdn1216/birth-secret · 시연 영상: https://youtu.be/NmaPHdc9Crc · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작
 
@@ -40,19 +40,19 @@ python scripts/build_site.py      # 키 없이 저장소의 자료로 site/에 8
 python scripts/serve.py           # http://127.0.0.1:8765/
 ```
 ## 쓴 GenRank API 경로 (`https://www.genrank.com/api/v2`, 받는 곳 [`fetch_genrank.py:114`](scripts/fetch_genrank.py#L114) main)
-- `GET /questions/{slug}/results?week=…` → 질문 13개의 AI 답 원문 457편과 답마다 뽑힌 추천 항목(entities). 함께 권한 편수가 적힌 쌍은 이 추천 항목에서 한 답에 함께 나온 둘을 세어 찾습니다([`build_data.py:61`](scripts/build_data.py#L61) hits). 컵커피와 단백질 음료는 이름만으로 맛을 알 수 없어, 답 원문을 읽고 가린 [data/judged.json](data/judged.json)으로 셉니다([`build_data.py:82`](scripts/build_data.py#L82) read_judged). 놀이 `/play/`에 놓이는 것도 이 답에서 고릅니다. 그 주에 AI가 이름을 부른 제품이 먼저 놓이고, 뒤집으면 나오는 AI의 한 줄도 여기서 옵니다([`build_data.py:195`](scripts/build_data.py#L195) play). 화면에 인용한 AI의 말과 값도 이 원문에서 오고, 글자 그대로 없으면 검사가 멈춥니다([`check_site.py:399`](scripts/check_site.py#L399) check_quotes).
+- `GET /questions/{slug}/results?week=…` → 질문 13개의 AI 답 원문 457편과 답마다 뽑힌 추천 항목(entities). 함께 권한 편수가 적힌 쌍은 이 추천 항목에서 한 답에 함께 나온 둘을 세어 찾습니다([`build_data.py:61`](scripts/build_data.py#L61) hits). 컵커피와 단백질 음료는 이름만으로 맛을 알 수 없어, 답 원문을 읽고 가린 [data/judged.json](data/judged.json)으로 셉니다([`build_data.py:82`](scripts/build_data.py#L82) read_judged). 놀이 `/play/`에 놓이는 것도 이 답에서 고릅니다. 그 주에 AI가 이름을 부른 제품이 먼저 놓이고, 뒤집으면 나오는 AI의 한 줄도 여기서 옵니다([`build_data.py:195`](scripts/build_data.py#L195) play). 화면에 인용한 AI의 말과 값도 이 원문에서 오고, 글자 그대로 없으면 검사가 멈춥니다([`check_site.py:420`](scripts/check_site.py#L420) check_quotes).
 - `GET /runs` → 측정 주 목록. 새 주가 나왔는지 봅니다. 등록 번호는 GenRank가 아니라 식품안전나라, 식약처 API, 실물 포장에서 왔습니다. 두 제품이 주고받는 대사는 손으로 썼습니다.
 ## 자료 옆의 GenRank.com 링크
-- AI가 한 말과 편수 옆: 그 답의 질문 쪽 `www.genrank.com/ko-kr/q/{slug}`. 예: "GenRank.com에서 이 질문 보기". 질문이 여럿이면 질문 글을 그대로 적습니다 ([`site_core.py:113`](scripts/site_core.py#L113) gr_q)
-- 상표 이름 옆: 그 상표 쪽 `/ko-kr/e/{slug}`. 예: "GenRank.com에서 해통령 보기" ([`site_core.py:122`](scripts/site_core.py#L122) gr_entity)
-- 분야와 질문 쪽: 카테고리 쪽 `/ko-kr/c/{key}`도 답니다([`site_core.py:127`](scripts/site_core.py#L127) gr_category).
-- 번호를 넣은 결과와 수첩에도 같은 링크가 붙습니다([`app.js:91`](src/app.js#L91) askLink, [`app.js:99`](src/app.js#L99) brandLink). GenRank에서 온 수와 인용 1,782곳 가운데 하나라도 링크가 없으면 배포를 멈춥니다([`check_site.py:120`](scripts/check_site.py#L120) check_links).
+- AI가 한 말과 편수 옆: 그 답의 질문 쪽 `www.genrank.com/ko-kr/q/{slug}`. 예: "GenRank.com에서 이 질문 보기". 질문이 여럿이면 질문 글을 그대로 적습니다 ([`site_core.py:109`](scripts/site_core.py#L109) gr_q)
+- 상표 이름 옆: 그 상표 쪽 `/ko-kr/e/{slug}`. 예: "GenRank.com에서 해통령 보기" ([`site_core.py:118`](scripts/site_core.py#L118) gr_entity)
+- 분야와 질문 쪽: 카테고리 쪽 `/ko-kr/c/{key}`도 답니다([`site_core.py:123`](scripts/site_core.py#L123) gr_category).
+- 번호를 넣은 결과와 수첩에도 같은 링크가 붙습니다([`app.js:106`](src/app.js#L106) askLink, [`app.js:114`](src/app.js#L114) brandLink). GenRank에서 온 수와 인용 1,806곳 가운데 하나라도 링크가 없으면 배포를 멈춥니다([`check_site.py:141`](scripts/check_site.py#L141) check_links).
 ## 주소 (쪽마다 HTML 파일 하나)
 - 쌍 27개: https://wjdwlsdn1216.github.io/birth-secret/pair/맥심-T-O-P-서울우유-커피타운/ · https://wjdwlsdn1216.github.io/birth-secret/pair/매일-셀렉스-프로핏-남양-테이크핏-맥스/ · https://wjdwlsdn1216.github.io/birth-secret/pair/샘표-연두-해통령/ · 분야 7개: https://wjdwlsdn1216.github.io/birth-secret/f/컵커피/
 - 질문 13개: https://wjdwlsdn1216.github.io/birth-secret/q/food-coffee-best-rtd-coffee/ · 만든 곳 33개: https://wjdwlsdn1216.github.io/birth-secret/family/20080395120/
 - `/check/` 내 둘 맞대기, `/play/` 뒤집기 놀이, `/note/` 수첩, `/where/` 번호 위치, `/market/` 직접 찍은 7가지, `/found/` 찾은 것, `/week/` 주마다 달라진 것, `/about/` 방법과 한계. `sitemap.xml`에 88개 주소, `robots.txt`는 배포 빌드 때 만듭니다.
-## 쪽마다 제목, 설명, 공유 그림 ([`site_core.py:171`](scripts/site_core.py#L171) page)
-- `/`: title "출생의 비밀: AI가 따로 권한 커피 두 컵, 등록 기록에는 같은 업소" / description "맥심 T.O.P 컵과 서울우유 커피타운, 뒷면 번호를 맞대면 형제인지 나옵니다. 컵커피를 물은 AI 답 66편 가운데 13편이 같은 번호로 등록된, 상표가 다른 커피를 함께 권했고, 등록 업소가 같다고 말한 답은 0편입니다." / og:image `/og/home.png`
+## 쪽마다 제목, 설명, 공유 그림 ([`site_core.py:167`](scripts/site_core.py#L167) page)
+- `/`: title "출생의 비밀: AI가 따로 권한 커피 두 컵, 등록 기록에는 같은 업소" / description "맥심 T.O.P 컵과 서울우유 커피타운, 뒷면 번호를 맞대면 형제인지 나옵니다. 컵커피를 물은 AI 답 66편 가운데 13편이 같은 번호로 등록된, 상표가 다른 커피를 함께 권했고, 등록 업소가 같다고 말한 답은 0편입니다. 형제를 찾은 사람이 커피를 사는 뒤집기 놀이도 있습니다." / og:image `/og/home.png`
 - `/pair/맥심-T-O-P-서울우유-커피타운/`: title "맥심 T.O.P와 서울우유 커피타운, 번호 앞 11자리가 같습니다 | 출생의 비밀" / description "맥심 T.O.P와 서울우유 커피타운: 번호 앞 11자리가 20080395120으로 같습니다. AI가 둘을 한 답에서 함께 권한 것은 2편, 같다고 말한 답은 0편. 등록 이름과 출처까지." / og:image `/og/pair/맥심-T-O-P-서울우유-커피타운.png`
 ## 안 될 때 화면에 보이는 문구
 - 자료에 없는 번호: "아직 자료에 없는 번호입니다. 틀린 번호라는 뜻은 아닙니다. 한 자리만 달라도 다른 곳으로 나오니 번호를 한 번 더 봐 주세요. …" + [식품안전나라에서 찾기]
@@ -60,18 +60,21 @@ python scripts/serve.py           # http://127.0.0.1:8765/
 - 자료에 없는 상표: "‘○○’는 아직 자료에 없는 상표입니다. 영어로 적었으면 한글로도 한 번 적어 보세요. AI 답에 안 나왔거나, 나왔어도 만든 곳을 확인하지 못한 제품입니다. 뒷면 번호 앞 11자리를 아래 칸에 넣으면 그대로 맞댈 수 있습니다." 화장품이면: "화장품은 번호가 없어 여기서 맞대지 못합니다. 상자의 ‘화장품제조업자’ 줄을 견주세요."
 - 주간 갱신에서 GenRank API가 실패: 배포하지 않아 앞 주 자료가 그대로 남습니다. 최근 측정 주에서 열흘이 지나면 화면 맨 위에 "자료가 1주 전 것입니다. 새 측정을 받지 못해 … 측정 주의 자료를 그대로 보입니다. 맞대기와 수첩은 그대로 됩니다."
 - 짧은 번호: "11자리가 안 됩니다. 지금 7자리입니다. 뒷면 번호를 앞에서부터 그대로 넣으세요." · 바코드: "바코드 숫자(880…)로 보입니다. …" · 번호 둘: "번호가 두 개 들어왔습니다. 소비기한 옆 글자와 같은 쪽을 골라 주세요." · 영문 O: "숫자 0 자리에 글자 O가 섞인 것 같습니다. …" · g와 개수: "단위가 섞였습니다. …"
-- 저장 막힘, 오프라인, 받아 둔 화면은 맨 위 띠로 알립니다. 스크립트가 꺼져도 첫 쌍의 결과가 보입니다. 문구는 첫 HTML에 있습니다([`site_pages.py:512`](scripts/site_pages.py#L512) checker). 위 상태를 모두 실제로 일으켜 보는 시험이 [walkthrough.py](scripts/walkthrough.py)에 있습니다.
+- 인터넷 끊김: "지금은 인터넷이 끊겨 있습니다. 전에 받아 둔 화면으로 맞대기는 그대로 됩니다."
+- 느린 응답: "인터넷이 느려 전에 받아 둔 화면을 먼저 보입니다. 연결이 나아진 뒤 다시 열면 새 화면이 나옵니다."
+- 저장 막힘: "이 브라우저는 저장이 막혀 있거나 자리가 없습니다. 맞대기는 그대로 되지만 수첩에는 남지 않습니다."
+- 위 세 가지와 오래된 자료는 맨 위 띠로 알립니다([`app.js:15`](src/app.js#L15) tell). 스크립트가 꺼져도 첫 쌍의 결과가 보입니다. 맞대기 화면의 문구는 `/check/`의 JSON에 들어 있고 스크립트가 때에 맞춰 보입니다([`site_pages.py:570`](scripts/site_pages.py#L570) checker). 위 상태를 모두 실제로 일으켜 보는 시험이 [walkthrough.py](scripts/walkthrough.py)에 있습니다.
 
 ## 다시 여는 때
-- 커피 살 사람을 정할 때 다시 엽니다. 첫 화면에서 맞대기 바로 아래에 [커피 내기 한 판]이 있습니다([`site_pages.py:672`](scripts/site_pages.py#L672) this_week). 코인육수와 단백질 음료는 형제가 되는 번호가 여럿이라 만나는 둘이 판마다 달라질 수 있습니다. 새 측정 주의 답을 받으면 놓이는 것을 새로 고르는데, 이웃한 주끼리는 여러 개가 겹칩니다. `/play/`의 "지난 기록"에는 몇 번 했고 누가 샀는지가 기기 안에 남고, 지난 주의 것으로도 할 수 있습니다([`site_pages.py:700`](scripts/site_pages.py#L700) build_play, [`app.js:854`](src/app.js#L854) Play).
-- 첫 화면 맨 위에 "이번 주 새 소식 9쌍, 2026-12-20 주"처럼 이번 측정 주의 날짜가 나오고, 펴면 달라진 쌍이 나옵니다([`site_pages.py:665`](scripts/site_pages.py#L665) week_bar). [/week/](https://wjdwlsdn1216.github.io/birth-secret/week/)의 "이번 주의 형제" 한 쌍은 주마다 바뀝니다. 지난주에 건 쌍은 쉽니다([`site_pages.py:641`](scripts/site_pages.py#L641) star).
-- 새 측정 주는 7일마다 나옵니다. 새 주의 답을 받으면 이번 주의 형제, 달라진 쌍, 모든 편수를 다시 셉니다. 지금은 2026-12-20 주까지 받았고, 월·화 아침에 저절로 받는 작업은 써 두었지만 아직 실제로 돌린 적은 없습니다. [매주 월요일 달력에 넣기](https://wjdwlsdn1216.github.io/birth-secret/week.ics)와 [새 소식 주소](https://wjdwlsdn1216.github.io/birth-secret/feed.xml)가 있습니다([`site_feed.py:48`](scripts/site_feed.py#L48) calendar, [`site_feed.py:27`](scripts/site_feed.py#L27) feed). 지난 주들은 [/week/](https://wjdwlsdn1216.github.io/birth-secret/week/)에 있습니다.
+- 커피 살 사람을 정할 때 다시 엽니다. 첫 화면에서 맞대기 바로 아래에 [커피 내기 한 판]이 있습니다([`site_pages.py:678`](scripts/site_pages.py#L678) this_week). 코인육수와 단백질 음료는 형제가 되는 번호가 여럿이라 만나는 둘이 판마다 달라질 수 있습니다. 새 측정 주의 답을 받으면 놓이는 것을 새로 고르는데, 이웃한 주끼리는 여러 개가 겹칩니다. `/play/`의 "지난 기록"에는 몇 번 했고 누가 샀는지가 기기 안에 남고, 지난 주의 것으로도 할 수 있습니다([`site_pages.py:706`](scripts/site_pages.py#L706) build_play, [`app.js:871`](src/app.js#L871) Play).
+- 첫 화면 맨 위에 "이번 주 새 소식 9쌍, 2026-12-20 주"처럼 이번 측정 주의 날짜가 나오고, 펴면 달라진 쌍이 나옵니다([`site_pages.py:671`](scripts/site_pages.py#L671) week_bar). [/week/](https://wjdwlsdn1216.github.io/birth-secret/week/)의 "이번 주의 형제" 한 쌍은 주마다 바뀝니다. 지난주에 건 쌍은 쉽니다([`site_pages.py:647`](scripts/site_pages.py#L647) star).
+- 새 측정 주는 7일마다 나옵니다. 새 주의 답을 받으면 이번 주의 형제, 달라진 쌍, 모든 편수를 다시 셉니다. 지금은 2026-12-20 주까지 받았고, 월·화 아침에 저절로 받는 작업의 상태는 아래 '저장·갱신·키'에 적었습니다. [매주 월요일 달력에 넣기](https://wjdwlsdn1216.github.io/birth-secret/week.ics)와 [새 소식 주소](https://wjdwlsdn1216.github.io/birth-secret/feed.xml)가 있습니다([`site_feed.py:48`](scripts/site_feed.py#L48) calendar, [`site_feed.py:27`](scripts/site_feed.py#L27) feed). 지난 주들은 [/week/](https://wjdwlsdn1216.github.io/birth-secret/week/)에 있습니다.
 - 첫 화면에서 값을 넣고 담은 쌍도, `/check/`에서 수첩에 적은 둘도 다음에 오면 첫 화면 맨 위와 수첩에 지난 값과 [오늘 값 넣기]가 나옵니다. 누르면 용량이 채워진 값 칸으로 바로 가고, 새 값을 넣으면 "지난번보다 30원 내렸습니다"처럼 오르내린 만큼이 나옵니다. 담아 둔 쌍의 편수가 바뀌어도 거기서 알립니다.
-- 다시 오면 같은 자리에 "지난번 뒤 달라진 것 5가지"처럼 새로 함께 권한 쌍과 빠진 쌍이 묶여 나옵니다. 두 주 모두 함께 나오지 않은 쌍은 세지 않습니다. 마지막으로 본 측정 주와 이번 주를 저장된 주별 자료로 견준 것이고, 그 주의 자료가 없으면 없다고 적습니다([`app.js:120`](src/app.js#L120) since). 첫 화면의 "이번 주에도 AI는 둘을 따로 권했을까요?"에는 형제 쌍마다 주별 기록이 있고(가장 자주 함께 나온 쌍부터, 나머지는 접어 둠), 세지 않은 주는 줄로 남깁니다([`site_pages.py:472`](scripts/site_pages.py#L472) roll).
-- 맞댄 결과는 '형제 확인서' 그림 한 장으로 보내거나 저장합니다. 두 이름, 번호 앞 11자리, AI가 한 말, 측정 주, 확인한 날과 단서, 출처가 들어가고 그림은 기기 안에서 그립니다([`app.js:161`](src/app.js#L161) drawPaper).
+- 다시 오면 같은 자리에 "지난번 뒤 달라진 것 5가지"처럼 새로 함께 권한 쌍과 빠진 쌍이 묶여 나옵니다. 두 주 모두 함께 나오지 않은 쌍은 세지 않습니다. 마지막으로 본 측정 주와 이번 주를 저장된 주별 자료로 견준 것이고, 그 주의 자료가 없으면 없다고 적습니다([`app.js:135`](src/app.js#L135) since). 첫 화면의 "이번 주에도 AI는 둘을 따로 권했을까요?"에는 형제 쌍마다 주별 기록이 있고(가장 자주 함께 나온 쌍부터, 나머지는 접어 둠), 세지 않은 주는 줄로 남깁니다([`site_pages.py:472`](scripts/site_pages.py#L472) roll).
+- 맞댄 결과는 '형제 확인서' 그림 한 장으로 보내거나 저장합니다. 두 이름, 번호 앞 11자리, AI가 한 말, 측정 주, 확인한 날과 단서, 출처가 들어가고 그림은 기기 안에서 그립니다([`app.js:176`](src/app.js#L176) drawPaper).
 
 ## 화면의 모양
-마트 매대에서 가져왔습니다. 밝은 종이 바탕에 매대를 놓고, 그 위에 직접 그린 컵, 팩, 봉지와 직접 찍은 사진을 세웁니다. 메뉴는 휴대폰에서 엄지가 닿는 아래에, 900px부터는 위에 있습니다. 적은 값은 모두 [style.css](src/style.css)의 값이고, 다르면 검사가 멈춥니다([`check_site.py:184`](scripts/check_site.py#L184) check_design).
+마트 매대에서 가져왔습니다. 밝은 종이 바탕에 매대를 놓고, 그 위에 직접 그린 컵, 팩, 봉지와 직접 찍은 사진을 세웁니다. 메뉴는 휴대폰에서 엄지가 닿는 아래에, 900px부터는 위에 있습니다. 적은 값은 모두 [style.css](src/style.css)의 값이고, 다르면 검사가 멈춥니다([`check_site.py:205`](scripts/check_site.py#L205) check_design).
 - **색:** 밝은 종이 #FBFAF6에 먹 #1F1B16. 포장과 사진이 서는 매대만 #F1ECE0입니다. 붉은 #B8232F는 도장, 맞물린 번호, 사진 위의 테, 누를 단추, 만든 곳을 확인한 이름에만 씁니다. ([`style.css:5`](src/style.css#L5))
 - **포장:** 컵, 종이팩, 봉지, 상자를 직접 그렸습니다. 왼쪽은 청록 #3F5C5A, 오른쪽은 황토 #D6B27A. 끌면 뒤집혀 뒷면이 나오고, 번호 11칸이 하나씩 맞물린 뒤 도장이 8도 기울어 찍힙니다. ([`style.css:5`](src/style.css#L5), [`style.css:78`](src/style.css#L78))
 - **글자:** 본문 17px, 줄 간격 1.65배. 제목은 명조로 휴대폰에서 28~34px, 넓은 화면에서 44px입니다. 두 상표 이름이 들어가는 긴 제목과 놀이 제목만 조금 작게 둡니다. ([`style.css:6`](src/style.css#L6), [`style.css:10`](src/style.css#L10), [`style.css:22`](src/style.css#L22), [`style.css:253`](src/style.css#L253))
@@ -85,9 +88,9 @@ python scripts/serve.py           # http://127.0.0.1:8765/
 |---|---|---|
 | 어떤 둘을 맞댈지, 함께 권한 편수, 주마다 달라진 것 | GenRank API 응답의 추천 항목(entities)에서 계산 | [`build_data.py:61`](scripts/build_data.py#L61) hits, [`build_data.py:311`](scripts/build_data.py#L311) weekly |
 | 컵커피와 단백질 음료에서 AI가 말한 제품 | 답 원문을 읽고 손으로 가림. 적어 둔 글이 원문에 없거나 등록 뒤 번호가 비면 빌드가 멈춤 | [data/judged.json](data/judged.json) |
-| 놀이에 놓인 것 | 번호를 조회 화면이나 실물 포장에서 확인한 등록과 GenRank 답을 이어 분야와 주마다 계산. 무엇을 놓을지와 AI의 한 줄은 [data/play.json](data/play.json)에 손으로 적음. 확인하지 않은 번호, 그 제품을 말하지 않는 문장, 그 주보다 뒤에 나온 문장이 섞이거나, 문장이 말한 맛과 등록 이름의 맛이 다른데 단서가 없거나, 형제가 없으면 검사가 멈춤 | [`build_data.py:195`](scripts/build_data.py#L195) play, [`check_site.py:325`](scripts/check_site.py#L325) check_play |
-| 두 제품의 소개 문장, AI 이름, 측정 주 | GenRank API 응답의 답 원문. 글자 그대로 없으면 검사가 멈춤 | [`check_site.py:399`](scripts/check_site.py#L399) check_quotes |
-| 상표와 질문 목록, GenRank.com 주소 | GenRank API 응답의 이름과 slug | [`site_core.py:122`](scripts/site_core.py#L122) gr_entity |
+| 놀이에 놓인 것 | 번호를 조회 화면이나 실물 포장에서 확인한 등록과 GenRank 답을 이어 분야와 주마다 계산. 무엇을 놓을지와 AI의 한 줄은 [data/play.json](data/play.json)에 손으로 적음. 확인하지 않은 번호, 그 제품을 말하지 않는 문장, 그 주보다 뒤에 나온 문장이 섞이거나, 문장이 말한 맛과 등록 이름의 맛이 다른데 단서가 없거나, 형제가 없으면 검사가 멈춤 | [`build_data.py:195`](scripts/build_data.py#L195) play, [`check_site.py:346`](scripts/check_site.py#L346) check_play |
+| 두 제품의 소개 문장, AI 이름, 측정 주 | GenRank API 응답의 답 원문. 글자 그대로 없으면 검사가 멈춤 | [`check_site.py:420`](scripts/check_site.py#L420) check_quotes |
+| 상표와 질문 목록, GenRank.com 주소 | GenRank API 응답의 이름과 slug | [`site_core.py:118`](scripts/site_core.py#L118) gr_entity |
 | 건강기능식품의 번호와 업소 | 식약처 건강기능식품정보 API 응답(제품 542개). 응답에 없는 번호가 있으면 빌드가 멈춤 | [`build_data.py:349`](scripts/build_data.py#L349) health_numbers |
 | 식품의 번호, 화장품제조업자 | 손으로 찾아 적음(조회 화면, 상품고시, 온라인몰 상품 정보, 실물 포장). 근거 주소와 날짜도 함께 | [data/makers.json](data/makers.json) |
 | AI가 말한 이름과 등록 제품 잇기, 보여 줄 문장 고르기, 두 제품의 대사 | 손으로 적음 | [data/makers.json](data/makers.json) |
@@ -128,6 +131,7 @@ python scripts/serve.py           # http://127.0.0.1:8765/
 - 컵커피와 단백질 음료는 2026-12-20 주까지 답을 읽고 제품을 가렸습니다. 그 뒤 주는 추천 항목의 이름에 맛까지 또렷한 답만 셉니다.
 - 건강기능식품은 상표가 아니라 제품으로 가립니다([htfs.py](scripts/htfs.py)). 상표만 말한 답은 형제로 세지 않습니다.
 - 코인육수는 제품 이름까지 말한 답을 셉니다. 맛까지 말하지 않은 답이 많고, 같은 이름이 두 곳에 올라 있기도 해서 "내 봉지의 번호를 보라"고 적었습니다.
+- 맥심 T.O.P와 서울우유 커피타운: T.O.P는 2026년 8월 포장이 바뀌기 전 라벨을 확인했습니다. 실물 컵과 팩은 보지 않았습니다. 실제 제조원은 제품 뒷면에서 확인하세요.
 - 다른 글을 옮긴 자료뿐인 쌍은 숫자에 넣지 않고 "아직 확인 중"으로 따로 둡니다.
 
 ## 자료 다시 만들기와 검사

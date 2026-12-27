@@ -509,11 +509,70 @@ def kin_data():
 EXAMPLES = (("형제", "20250565377-3", "20250565377-13"), ("사촌", "20220857364-17", "20180596498-1"), ("다른 곳", "20240683424-161", "19800347002-603"))
 
 
+MSGS = {  # 맞대기 화면이 때에 맞춰 보이는 문구. {이름}은 app.js의 say()가 채운다. 채우기 전의 글이 본문에 나오지 않게 JSON으로 넣는다
+    "empty": "번호를 넣어 주세요. 앞 11자리면 됩니다.",
+    "date": "소비기한 날짜로 보입니다. 번호는 뒷면 표의 ‘품목보고번호’ 줄에 있습니다. 앞 11자리를 넣어 주세요.",
+    "none": "번호를 찾지 못했습니다. ‘품목보고번호’ 줄의 숫자 앞 11자리를 넣어 주세요.",
+    "short": "11자리가 안 됩니다. 지금 {n}자리입니다. 뒷면 번호를 앞에서부터 그대로 넣으세요.",
+    "barcode": "바코드 숫자(880…)로 보입니다. 바코드로는 만든 곳을 알 수 없습니다. 뒷면 표의 ‘품목보고번호’를 찾아 주세요.",
+    "year": "이 번호는 보통 19나 20으로 시작합니다. 다른 줄의 번호가 아닌지 봐 주세요.",
+    "two": "번호가 두 개 들어왔습니다. 소비기한 옆 글자와 같은 쪽을 골라 주세요.",
+    "long": "숫자가 너무 깁니다. 지금 {n}자리입니다. 이 번호는 길어야 15자리입니다. 한 줄만 넣어 주세요.",
+    "letter": "숫자 0 자리에 글자 O가 섞인 것 같습니다. 숫자로 바꿔 넣어 주세요.",
+    "unknown": "아직 자료에 없는 번호입니다. 틀린 번호라는 뜻은 아닙니다. 한 자리만 달라도 다른 곳으로 나오니 번호를 한 번 더 봐 주세요. 업소 이름은 식품안전나라에서 제품 이름으로 찾을 수 있습니다.",
+    "cosmetic": "화장품은 번호가 없어 여기서 맞대지 못합니다. 상자의 ‘화장품제조업자’ 줄을 견주세요.",
+    "nobrand": "‘{word}’는 아직 자료에 없는 상표입니다. 영어로 적었으면 한글로도 한 번 적어 보세요. AI 답에 안 나왔거나, 나왔어도 만든 곳을 확인하지 못한 제품입니다. 뒷면 번호 앞 11자리를 아래 칸에 넣으면 그대로 맞댈 수 있습니다.",
+    "regs-fail": "건강기능식품 제품 이름을 불러오지 못했습니다({why}). 번호 맞대기와 값 견주기는 그대로 됩니다. 제품 이름만 덜 나옵니다.",
+    "regs-http": "응답 {n}",
+    "regs-broken": "자료가 깨져 있음",
+    "regs-net": "인터넷 연결이 안 되거나 답이 늦음",
+    "price": "값과 양은 0보다 큰 숫자로 넣어 주세요. 1kg은 1000g, 1L는 1000ml로 바꿔 넣습니다.",
+    "fix": "값을 고친 뒤에 적을 수 있습니다.",
+    "mixed": "단위가 섞였습니다. 지금은 ‘{by}’로 견주는 중입니다. 양쪽 모두 {by} 숫자를 넣거나, 위에서 단위를 바꿔 주세요.",
+    "near": "{no}{ro} 시작하는 번호로 올라 있는 제품 가운데 AI가 권한 것들입니다. 내 손의 것이 어느 제품인지는 뒤 번호까지 넣어야 압니다.",
+    "mine": "{who}: AI가 이 이름의 제품을 소개한 말입니다.",
+    "nosay": "{who}: 이 제품을 소개한 AI 문장은 아직 자료에 없습니다.",
+    "plan-same": "같은 제품이면 싼 쪽을 고릅니다",
+    "plan-kin": "형제면 원재료를 보고, 비슷하면 싼 쪽을 고릅니다",
+    "plan-kin-health": "형제면 하루 양을 보고, 비슷하면 싼 쪽을 고릅니다",
+    "plan-cousin": "사촌이면 원재료부터 견줍니다",
+    "plan-cousin-health": "사촌이면 하루 양부터 견줍니다",
+    "plan-apart": "다른 곳이면 값보다 원재료가 먼저입니다",
+    "plan-apart-health": "다른 곳이면 값보다 하루 양이 먼저입니다",
+    "plan-maybe": "모르는 번호면 제조업소 이름부터 봅니다",
+    "retype": "{side} 번호 다시 보기",
+    "others": "{side} 번호에 올라 있는 다른 제품 보기",
+    "byname": "이름으로 골랐습니다. 손에 든 포장의 번호가 다르면 번호 칸에 넣어 다시 맞대세요.",
+    "care": CARE,
+    "picked": "{side}: {name}. {next}",
+    "same": "같은 제품입니다. 하나당 값과 소비기한만 견주면 됩니다.",
+    "kin": "같은 곳에 올라 있어도 배합은 다를 수 있습니다. 견준 답을 누르고 값을 넣으세요.",
+    "kin-health": "같은 곳에 올라 있어도 배합은 다를 수 있습니다. 견준 답을 누르고 값을 넣으세요.",
+    "cousin": "회사는 같습니다. 원재료명 앞쪽 다섯 가지와 하나당 값을 견주세요.",
+    "cousin-health": "회사는 같습니다. 기능성분의 하루 양과 하루치 값을 견주세요.",
+    "apart": "번호로는 다른 곳입니다. 제조업소 이름을 한 번 더 보고, 값과 원재료로 고르세요.",
+    "apart-health": "번호로는 다른 곳입니다. 제조업소 이름을 한 번 더 보고, 기능성분의 하루 양과 하루치 값으로 고르세요.",
+    "maybe": "번호는 다릅니다. 회사가 같은지는 아직 모릅니다. 두 포장의 제조업소 이름을 견줘 보고, 값과 원재료로 고르세요.",
+    "which": "같은 번호로 적어 둔 쌍이 있습니다. 같은 제품이면 고르세요. 아니면 이름을 새로 적습니다.",
+    "over": "수첩에 있는 쌍입니다. 새 값을 적으면 {day}에 적은 값은 지난번 값으로 남습니다.",
+    "overblank": "수첩에 있는 쌍입니다. 아직 적은 값은 없습니다.",
+    "less": "뒤 번호 없이 적어 둔 쌍이 있습니다. 같은 제품이면 고르세요. 적어 둔 값이 이어지고, 이번에 넣은 뒤 번호도 함께 남습니다.",
+    "half": "아직 적지 않았습니다. {side} {what} 비어 있습니다. 값과 양을 둘 다 넣어야 하나에 얼마인지 적을 수 있습니다.",
+    "overday": "오늘 이미 적은 쌍입니다. 새 값을 적으면 오늘 적은 값을 고칩니다.",
+    "needname": "뒤 번호가 없거나 두 번호가 같으면 이름으로 가립니다. 수첩에 적으려면 이름을 넣어 주세요.",
+    "name": "아직 적지 않았습니다. 이 칸에 이름을 넣어 주세요. 앞 11자리만으로는 어느 제품인지 가릴 수 없습니다.",
+    "samename": "아직 적지 않았습니다. 번호도 이름도 같습니다. 두 이름을 서로 다르게 적어 주세요.",
+    "full": "수첩이 가득 찼습니다. 수첩에서 안 보는 쌍을 지운 뒤 적어 주세요.",
+    "honest": HONEST,
+}
+
+
 def checker(level=2):
-    """번호 두 개를 넣는 칸. 안내 문구는 모두 여기 첫 HTML에 있고 app.js는 골라 보이기만 한다."""
+    """번호 두 개를 넣는 칸. 안내 문구(MSGS)는 이 쪽의 JSON(#msgs)에 들어 있고 app.js가 골라 채워 보인다."""
     box = lambda s, t: f"""<div class="no {s}"><label for="no-{s}">{dot(s)}{t}</label><input id="no-{s}" data-side="{s}" inputmode="numeric" autocomplete="off" placeholder="20…" aria-describedby="err-{s}"><div class="live" aria-hidden="true"></div><p class="err" id="err-{s}" role="alert"></p><p class="row pick" id="pick-{s}" hidden></p></div>"""
     side = lambda s, t, ph: f'<fieldset class="{s}"><legend>{dot(s)}<span>{t}</span></legend><label>값(원)<input name="p{s}" inputmode="numeric" maxlength="9" autocomplete="off"></label><label><span class="amount">개수</span><input name="c{s}" inputmode="decimal" maxlength="9" autocomplete="off"></label><label>이름<input name="n{s}" maxlength="20" placeholder="{ph}" autocomplete="off"></label></fieldset>'
     r = load()["real"][2]
+    msgs = {"text": MSGS, "food": {"href": FOOD_VIEW, "text": "식품안전나라에서 찾기"}, "cosmetics": [m["name"] for m in d_members() if not any(r["no"] for r in m["regs"])]}
     # 번호 칸에 name이 없고 단추가 꺼져 있어, app.js가 늦거나 안 와도 번호가 주소에 붙어 서버로 가지 않는다. app.js가 단추를 켠다
     return f"""<div class="chk"><div class="l"><h{level}>번호로 정확히 맞대기</h{level}>
 <figure class="here">{crop(r)}<figcaption>뒷면 작은 글씨 표의 <b>품목보고번호</b>(영양제는 품목제조신고번호)에서 <b>앞 11자리</b>를 넣습니다. <a href="{url('where/')}">사진으로 위치 보기</a></figcaption></figure></div>
@@ -525,7 +584,7 @@ def checker(level=2):
 <p class="small" id="wait">맞대기를 준비하고 있습니다. 번호는 미리 넣어도 됩니다. 오래 걸리면 눈으로 견주세요. 앞 11자리가 모두 같으면 같은 곳에 올라 있는 제품입니다.</p>
 <noscript><p class="banner">스크립트가 꺼져 있어 계산은 못 합니다. 눈으로 보셔도 됩니다. 앞 11자리가 모두 같으면 같은 곳에 올라 있는 제품입니다.</p></noscript>
 </form></div>
-<div class="banner" id="regs-fail" role="status" hidden><p>건강기능식품 제품 이름을 불러오지 못했습니다(<span id="regs-why"></span>). 번호 맞대기와 값 견주기는 그대로 됩니다. 제품 이름만 덜 나옵니다.</p><button type="button" class="ghost" id="regs-again">다시 불러오기</button></div>
+<div class="banner" id="regs-fail" role="status" hidden><p id="regs-told"></p><button type="button" class="ghost" id="regs-again">다시 불러오기</button></div>
 <div class="res"><section class="result" id="result" aria-live="polite" hidden></section>
 <form class="price" id="price" hidden novalidate>
 <h3 id="plan"></h3>
@@ -545,60 +604,7 @@ def checker(level=2):
 <p class="links" id="then" hidden></p>
 </form>
 <div class="rest"><div id="sheet" hidden>{paper_box()}</div><section class="result" id="proof" hidden></section></div></div>
-<div id="msgs" hidden>
-<p data-m="empty">번호를 넣어 주세요. 앞 11자리면 됩니다.</p>
-<p data-m="date">소비기한 날짜로 보입니다. 번호는 뒷면 표의 ‘품목보고번호’ 줄에 있습니다. 앞 11자리를 넣어 주세요.</p>
-<p data-m="none">번호를 찾지 못했습니다. ‘품목보고번호’ 줄의 숫자 앞 11자리를 넣어 주세요.</p>
-<p data-m="short">11자리가 안 됩니다. 지금 {{n}}자리입니다. 뒷면 번호를 앞에서부터 그대로 넣으세요.</p>
-<p data-m="barcode">바코드 숫자(880…)로 보입니다. 바코드로는 만든 곳을 알 수 없습니다. 뒷면 표의 ‘품목보고번호’를 찾아 주세요.</p>
-<p data-m="year">이 번호는 보통 19나 20으로 시작합니다. 다른 줄의 번호가 아닌지 봐 주세요.</p>
-<p data-m="two">번호가 두 개 들어왔습니다. 소비기한 옆 글자와 같은 쪽을 골라 주세요.</p>
-<p data-m="long">숫자가 너무 깁니다. 지금 {{n}}자리입니다. 이 번호는 길어야 15자리입니다. 한 줄만 넣어 주세요.</p>
-<p data-m="letter">숫자 0 자리에 글자 O가 섞인 것 같습니다. 숫자로 바꿔 넣어 주세요.</p>
-<p data-m="unknown">아직 자료에 없는 번호입니다. 틀린 번호라는 뜻은 아닙니다. 한 자리만 달라도 다른 곳으로 나오니 번호를 한 번 더 봐 주세요. 업소 이름은 식품안전나라에서 제품 이름으로 찾을 수 있습니다.</p>
-<p data-m="cosmetic" data-names="{e("|".join(m["name"] for m in d_members() if not any(r["no"] for r in m["regs"])))}">화장품은 번호가 없어 여기서 맞대지 못합니다. 상자의 ‘화장품제조업자’ 줄을 견주세요.</p>
-<p data-m="nobrand">‘{{word}}’는 아직 자료에 없는 상표입니다. 영어로 적었으면 한글로도 한 번 적어 보세요. AI 답에 안 나왔거나, 나왔어도 만든 곳을 확인하지 못한 제품입니다. 뒷면 번호 앞 11자리를 아래 칸에 넣으면 그대로 맞댈 수 있습니다.</p>
-<p data-m="regs-http">응답 {{n}}</p><p data-m="regs-broken">자료가 깨져 있음</p><p data-m="regs-net">인터넷 연결이 안 되거나 답이 늦음</p>
-<p data-m="price">값과 양은 0보다 큰 숫자로 넣어 주세요. 1kg은 1000g, 1L는 1000ml로 바꿔 넣습니다.</p>
-<p data-m="fix">값을 고친 뒤에 적을 수 있습니다.</p>
-<p data-m="mixed">단위가 섞였습니다. 지금은 ‘{{by}}’로 견주는 중입니다. 양쪽 모두 {{by}} 숫자를 넣거나, 위에서 단위를 바꿔 주세요.</p>
-<p data-m="near">{{no}}{{ro}} 시작하는 번호로 올라 있는 제품 가운데 AI가 권한 것들입니다. 내 손의 것이 어느 제품인지는 뒤 번호까지 넣어야 압니다.</p>
-<p data-m="mine">{{who}}: AI가 이 이름의 제품을 소개한 말입니다.</p>
-<p data-m="nosay">{{who}}: 이 제품을 소개한 AI 문장은 아직 자료에 없습니다.</p>
-<p data-m="plan-same">같은 제품이면 싼 쪽을 고릅니다</p>
-<p data-m="plan-kin">형제면 원재료를 보고, 비슷하면 싼 쪽을 고릅니다</p>
-<p data-m="plan-kin-health">형제면 하루 양을 보고, 비슷하면 싼 쪽을 고릅니다</p>
-<p data-m="plan-cousin">사촌이면 원재료부터 견줍니다</p>
-<p data-m="plan-cousin-health">사촌이면 하루 양부터 견줍니다</p>
-<p data-m="plan-apart">다른 곳이면 값보다 원재료가 먼저입니다</p>
-<p data-m="plan-apart-health">다른 곳이면 값보다 하루 양이 먼저입니다</p>
-<p data-m="plan-maybe">모르는 번호면 제조업소 이름부터 봅니다</p>
-<p data-m="retype">{{side}} 번호 다시 보기</p>
-<p data-m="others">{{side}} 번호에 올라 있는 다른 제품 보기</p>
-<p data-m="byname">이름으로 골랐습니다. 손에 든 포장의 번호가 다르면 번호 칸에 넣어 다시 맞대세요.</p>
-<p data-m="care">{CARE}</p>
-<p data-m="picked">{{side}}: {{name}}. {{next}}</p>
-<p data-m="same">같은 제품입니다. 하나당 값과 소비기한만 견주면 됩니다.</p>
-<p data-m="kin">같은 곳에 올라 있어도 배합은 다를 수 있습니다. 견준 답을 누르고 값을 넣으세요.</p>
-<p data-m="kin-health">같은 곳에 올라 있어도 배합은 다를 수 있습니다. 견준 답을 누르고 값을 넣으세요.</p>
-<p data-m="cousin">회사는 같습니다. 원재료명 앞쪽 다섯 가지와 하나당 값을 견주세요.</p>
-<p data-m="cousin-health">회사는 같습니다. 기능성분의 하루 양과 하루치 값을 견주세요.</p>
-<p data-m="apart">번호로는 다른 곳입니다. 제조업소 이름을 한 번 더 보고, 값과 원재료로 고르세요.</p>
-<p data-m="apart-health">번호로는 다른 곳입니다. 제조업소 이름을 한 번 더 보고, 기능성분의 하루 양과 하루치 값으로 고르세요.</p>
-<p data-m="maybe">번호는 다릅니다. 회사가 같은지는 아직 모릅니다. 두 포장의 제조업소 이름을 견줘 보고, 값과 원재료로 고르세요.</p>
-<p data-m="which">같은 번호로 적어 둔 쌍이 있습니다. 같은 제품이면 고르세요. 아니면 이름을 새로 적습니다.</p>
-<p data-m="over">수첩에 있는 쌍입니다. 새 값을 적으면 {{day}}에 적은 값은 지난번 값으로 남습니다.</p>
-<p data-m="overblank">수첩에 있는 쌍입니다. 아직 적은 값은 없습니다.</p>
-<p data-m="less">뒤 번호 없이 적어 둔 쌍이 있습니다. 같은 제품이면 고르세요. 적어 둔 값이 이어지고, 이번에 넣은 뒤 번호도 함께 남습니다.</p>
-<p data-m="half">아직 적지 않았습니다. {{side}} {{what}} 비어 있습니다. 값과 양을 둘 다 넣어야 하나에 얼마인지 적을 수 있습니다.</p>
-<p data-m="overday">오늘 이미 적은 쌍입니다. 새 값을 적으면 오늘 적은 값을 고칩니다.</p>
-<p data-m="needname">뒤 번호가 없거나 두 번호가 같으면 이름으로 가립니다. 수첩에 적으려면 이름을 넣어 주세요.</p>
-<p data-m="name">아직 적지 않았습니다. 이 칸에 이름을 넣어 주세요. 앞 11자리만으로는 어느 제품인지 가릴 수 없습니다.</p>
-<p data-m="samename">아직 적지 않았습니다. 번호도 이름도 같습니다. 두 이름을 서로 다르게 적어 주세요.</p>
-<p data-m="full">수첩이 가득 찼습니다. 수첩에서 안 보는 쌍을 지운 뒤 적어 주세요.</p>
-<p data-m="honest">{HONEST}</p>
-<a data-m="food" href="{FOOD_VIEW}">식품안전나라에서 찾기</a>
-</div>"""
+<script type="application/json" id="msgs">{json.dumps(msgs, ensure_ascii=False, separators=(",", ":")).replace("</", "<" + chr(92) + "/")}</script>"""
 
 
 def pair_link(s):
@@ -672,7 +678,7 @@ def week_bar():
 def this_week():
     """첫 화면에서 맞대기 바로 아래의 한 줄: 놀이로 가는 단추. 날짜가 지나도 낡지 않는 말로 적는다."""
     deck = load()["play"]["decks"][0]
-    return group(f'''<div class="weekrow"><p><b>커피 살 사람 정하기</b><span>{deck["pack"]} {cell("play.decks.0.boards.0.n")}개에서 형제 찾기</span></p><a class="btn" href="{url("play/")}">{ic("coin")}커피 내기 한 판</a></div>''', [deck["q"]], "thisweek")
+    return group(f'''<div class="weekrow"><p><b>커피 살 사람 정하기</b><span>{deck["pack"]} {cell("play.decks.0.boards.0.n")}개 뒤집기 놀이로</span></p><a class="btn" href="{url("play/")}">{ic("coin")}커피 내기 한 판</a></div>''', [deck["q"]], "thisweek")
 
 
 SEEN = {"direct": "조회 화면에서 확인", "label": "실물 포장에서 확인"}  # 뒤집은 카드에 적는 번호의 근거
@@ -745,7 +751,7 @@ def build_play():
 <form id="party" hidden novalidate><p><b>돌아가며 뒤집을 사람</b></p><div class="whos">{seats}</div><p class="row"><button type="button" class="ghost" id="more-who">한 사람 더</button><button type="submit" class="go">이 사람들로 시작</button></p><p class="small">이름은 비워도 됩니다. 서버로 보내지 않습니다. [친구에게 넘기기]나 [보내기]로 만든 주소를 받은 사람에게는 보입니다.</p></form></div></div>
 <p class="small care">{CARE} 같은 곳에 등록됐다고 같은 제품은 아닙니다. <span id="drew">{DREW[first["field"]]}</span></p></div></section>
 {section(f'''<div class="flow"><h2>{ic("calendar")}<span>지난 기록</span></h2><p>새 측정 주의 답을 받으면 놓이는 것을 새로 고릅니다. 지금은 {now["week"]} 주까지 받았습니다. 이웃한 주끼리는 여러 개가 겹칩니다.</p>{"".join(rows(k, x) for k, x in enumerate(decks))}
-<p class="small" id="log-note"><span id="log-kept">누가 샀는지는 이 기기에만 적힙니다.</span><span id="log-lost" hidden>이 브라우저는 저장이 막혀 있어 기록이 이 기기에 남지 않습니다. 놀이는 그대로 됩니다.</span> <button type="button" class="link" id="log-wipe" hidden>기록 지우기</button></p></div>''', "band week", "log")}
+<p class="small" id="log-note"><span id="log-kept">누가 샀는지는 이 기기에만 적힙니다.</span> <button type="button" class="link" id="log-wipe" hidden>기록 지우기</button></p></div>''', "band week", "log")}
 {section(f'''<div class="flow"><h2>규칙과 번호</h2><details class="fold"><summary>어떤 둘이 형제인가요</summary><ul class="dash"><li>상표가 다르고 번호 앞 11자리가 같은 둘입니다. 이 사이트의 맞대기와 같은 규칙입니다.</li><li>서울우유 커피타운과 서울우유 강릉커피처럼 상표가 같으면 번호가 같아도 형제로 치지 않습니다.</li><li>번호는 모두 식품안전나라 조회 화면이나 직접 찍은 실물 포장에서 확인했습니다. 카드마다 어느 쪽인지 적었습니다.</li><li>같은 이름이 여러 업소에 등록돼 있으면 번호마다 하나씩 놓습니다. AI는 이름만 말했고, 번호는 등록 기록에서 이었습니다.</li><li>코인육수는 AI가 맛까지 말하지 않는 일이 많습니다. 제품 이름으로 놓고, 번호를 본 등록 이름을 카드에 적었습니다. AI가 말한 맛과 등록 이름의 맛이 다르면 그 말도 적었습니다.</li><li>그 주에 AI가 권한 것부터 놓고, 모자란 자리는 앞선 주에 권한 것으로 채웁니다.</li><li>놓인 것 가운데 형제가 늘 있어, 어떤 차례로 뒤집어도 끝납니다. 컵커피는 형제가 모두 한 번호에서 나옵니다.</li></ul></details>{lists}</div>''')}
 {"".join(f'<template data-shut="{x["field"]}">{shut(x["shape"])}</template>' for x in decks)}{"".join(f'<template data-look="{i}">{front(used[i]["shape"], tone[used[i]["field"], cards[i]["brand"]], *face(cards[i]))}</template>' for i in sorted(used) if look(i) == i)}{script("kin", {"nos": nos, "pairs": {}, "weeks": []})}{script("play", data)}'''
     page("play/", f"형제가 만나면 산다: 커피 살 사람 정하는 뒤집기 놀이 | {NAME}", "AI가 권한 코인육수, 단백질 음료, 컵커피를 번갈아 뒤집다가, 상표는 다른데 번호 앞 11자리가 같은 형제를 찾은 사람이 커피를 삽니다. 혼자서도, 여섯 명까지도 합니다.", body, og="og/play.png", cls="play")
@@ -929,7 +935,7 @@ def build_index():
 {section(group(f'''<h2>{ic("calendar")}<span>이번 주에도 AI는 <br>둘을 따로 권했을까요?</span></h2>{roll()}<p class="acts"><a class="btn ghost" href="{url('week/')}"><span>달라진 {cell("weekly.0.changed")}쌍 보기</span></a></p>''', week_questions(week)), "band week", "week")}
 
 {kin_data()}"""
-    page("", f"{NAME}: AI가 따로 권한 커피 두 컵, 등록 기록에는 같은 업소", f"맥심 T.O.P 컵과 서울우유 커피타운, 뒷면 번호를 맞대면 형제인지 나옵니다. 컵커피를 물은 AI 답 {cup['n']}편 가운데 {cup['sib']}편이 같은 번호로 등록된, 상표가 다른 커피를 함께 권했고, 등록 업소가 같다고 말한 답은 {cup['said']}편입니다.", body, cls="home", tip=week_bar())
+    page("", f"{NAME}: AI가 따로 권한 커피 두 컵, 등록 기록에는 같은 업소", f"맥심 T.O.P 컵과 서울우유 커피타운, 뒷면 번호를 맞대면 형제인지 나옵니다. 컵커피를 물은 AI 답 {cup['n']}편 가운데 {cup['sib']}편이 같은 번호로 등록된, 상표가 다른 커피를 함께 권했고, 등록 업소가 같다고 말한 답은 {cup['said']}편입니다. 형제를 찾은 사람이 커피를 사는 뒤집기 놀이도 있습니다.", body, cls="home", tip=week_bar())
 
 
 def name_book():

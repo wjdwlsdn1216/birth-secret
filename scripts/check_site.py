@@ -7,7 +7,7 @@
 4 링크: GenRank 답에서 온 수와 인용마다 같은 묶음(data-gr) 안에 그 질문이나 상표의 GenRank.com 쪽 링크가 있는가
 5 주별: 달라진 쌍의 수를 답 표에서 다른 방법으로 다시 세어도 같은가. feed.xml과 week.ics가 그 값을 담았는가
 6 모양: 그라데이션, 흐린 유리, 한쪽 색 띠, 큰 둥근 모서리, 보라색, 같은 칸 격자가 style.css에 없는가
-7 쪽: 제목, 설명, 공유 그림, 안쪽 링크와 #자리, 출처 표기, 금지어, 이모지, 키 모양
+7 쪽: 채워지지 않은 {빈칸}, 첫 HTML에 미리 나온 상태 알림, 제목, 설명, 공유 그림, 안쪽 링크와 #자리, 출처 표기, 금지어, 이모지, 키 모양
 """
 import json
 import os
@@ -27,6 +27,8 @@ from site_pages import LOOK, lead  # noqa: E402
 
 BANNED = ["AI 기반", "한눈에", "인사이트", "스마트한", "AI가 틀렸", "AI가 속였", "속았", "싸구려", "꼼수", "바가지", "들통", "폭로", "판매 1위", "품질 1위", "정반대", "소문", "둔갑", "들켰", "들킨", "숨겼", "몰래", "처음 나타난 쌍", "만든 곳이 같은 두 제품", "경쟁 상표", "경쟁 제품", "경쟁사", "서로 다른 회사"]
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
+BLANK = re.compile(r"\{\s*[A-Za-z_]\w*\s*\}")  # app.js가 채우기 전의 빈칸
+EARLY = ("주 전 것입니다", "인터넷이 끊겨 있습니다", "받아 둔 화면을 먼저 보입니다", "저장이 막혀 있", "이름을 불러오지 못했습니다")  # app.js가 때가 됐을 때만 만드는 알림
 SECRET = re.compile(r"serviceKey=|Bearer [A-Za-z0-9]|gr_(?:live|test)_|[A-Za-z0-9+/]{60,}={0,2}|\b[0-9a-f]{64}\b")
 OUTSIDE = ("https://www.genrank.com", "https://www.foodsafetykorea.go.kr/", "https://www.data.go.kr/", "https://lottemartzetta.com/products/")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -42,11 +44,13 @@ class Page(HTMLParser):
         super().__init__()
         self.stack, self.text, self.free, self.cells, self.links, self.ids, self.metas = [], [], [], [], [], set(), {}
         self.quotes, self.photos, self.images, self.title, self.pair = [], [], [], "", ""
+        self.attrs, self.msgs = [], ""  # 속성에 적힌 글, app.js가 골라 보이는 문구(#msgs의 JSON)
         self.groups, self.need = [], []  # data-gr 묶음마다 든 GenRank 링크 수, 링크가 있어야 하는 자리(이름, 묶음 번호들)
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        self.attrs += [v for v in a.values() if v]
         if "id" in a:
             self.ids.add(a["id"])
         if tag == "section" and "data-pair" in a:
@@ -77,7 +81,7 @@ class Page(HTMLParser):
             self.quotes.append("")
             self.need.append(("인용", inside))
         if tag not in VOID:
-            self.stack.append((tag, a.get("class") or "", "data-f" in a, len(self.groups) - 1 if "data-gr" in a else None))
+            self.stack.append((tag, (a.get("id") if tag == "script" else a.get("class")) or "", "data-f" in a, len(self.groups) - 1 if "data-gr" in a else None))
             if tag not in ("a", "b", "span", "i"):
                 self.text.append(" ")
                 self.free.append(" ")
@@ -91,6 +95,8 @@ class Page(HTMLParser):
         tags = [t for t, *_ in self.stack]
         if "title" in tags:
             self.title += data
+        if self.stack and self.stack[-1][:2] == ("script", "msgs"):
+            self.msgs += data
         if {"script", "style", "title"} & set(tags):
             return
         self.text.append(data)
@@ -115,6 +121,21 @@ def check_cells(page):
         if real != shown:
             out.append(f"{path}: 화면 {shown}, 자료 {real}")
     return out
+
+
+def check_blanks(page):
+    """app.js가 채울 {빈칸}이 글이나 속성에 그대로 나오거나, 일이 생겼을 때만 보일 알림이 첫 HTML의 글에 미리 있는지."""
+    text = "".join(page.text)
+    return [f"채워지지 않은 빈칸 {m}" for x in (text, page.title, *page.attrs) for m in BLANK.findall(x)] + [f"첫 HTML에 미리 나온 상태 알림: {w}" for w in EARLY if w in text]
+
+
+def check_msgs(page, known):
+    """화면 글과 같은 잣대로 #msgs의 문구를 본다: 근거 없는 숫자, 쓰지 않기로 한 말, 이모지, 바깥 주소."""
+    if not page.msgs:
+        return []
+    m = json.loads(page.msgs)
+    text = " ".join([*m["text"].values(), m["food"]["text"]])
+    return check_free(Page(f"<p>{escape(text)}</p>"), known) + [f"쓰지 않기로 한 말: {w}" for w in BANNED if w in text] + [f"이모지 {x}" for x in EMOJI.findall(text)] + ([] if m["food"]["href"].startswith(OUTSIDE) else [f"모르는 바깥 주소 {m['food']['href']}"])
 
 
 def check_links(page):
@@ -447,7 +468,7 @@ def main():
         say = lambda x, name=name: bad.append((name, x))
         text = re.sub(r"\s+", " ", "".join(pg.text).replace("\u00a0", " "))
         cells += len(pg.cells)
-        for x in check_cells(pg) + check_free(pg, known | sizes if name == "about/index.html" else known) + check_links(pg):
+        for x in check_cells(pg) + check_free(pg, known | sizes if name == "about/index.html" else known) + check_links(pg) + check_blanks(pg) + check_msgs(pg, known):
             say(x)
         desc = pg.metas.get("description", "")
         body = known_numbers(text)

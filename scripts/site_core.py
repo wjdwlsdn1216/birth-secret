@@ -21,7 +21,6 @@ FOOD_VIEW = "https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProd
 HF_VIEW = "https://www.foodsafetykorea.go.kr/portal/healthyfoodlife/searchHomeHF.do?menu_grp=MENU_NEW01&menu_no=2823"
 HONEST = "같은 곳에 올라 있다고 같은 제품은 아닙니다. 원료와 배합, 등급은 브랜드마다 다를 수 있습니다."
 SHOT = "2026-12-24 직접\u00a0촬영"
-STORE_FAIL = "이 브라우저는 저장이 막혀 있거나 자리가 없습니다. 맞대기는 그대로 되지만 수첩에는 남지 않습니다."
 ARROW = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 17 7M9.5 6.5h8v8"/></svg>'  # 바깥(GenRank.com)으로 나가는 링크의 표시
 
 
@@ -29,9 +28,6 @@ def out_text(text):
     """바깥 링크의 글. 화살표가 혼자 다음 줄로 떨어지지 않게 마지막 낱말과 묶는다."""
     head, _, last = text.rpartition(" ")
     return f'{e(head)} <span class="nb">{e(last)}{ARROW}</span>'
-
-
-OLD_WEEK = "자료가 {n}주 전 것입니다. 새 측정을 받지 못해 {day} 측정 주의 자료를 그대로 보입니다. 맞대기와 수첩은 그대로 됩니다."
 
 
 def e(text, quote=True):
@@ -205,12 +201,7 @@ def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip=""):
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top"><div class="wrap"><a class="mark" href="{url()}"><img src="{url('assets/wordmark.svg')}" alt="출생의 비밀" width="157" height="32"></a>{tip}<nav class="nav" aria-label="주 메뉴">{links}</nav></div></header>
 <main id="main">
-<div class="wrap tell">
-<p class="banner" id="store-warning" role="status" data-fail="{STORE_FAIL}" hidden></p>
-<p class="banner" id="old-week" role="status" hidden>{OLD_WEEK.replace("{day}", d["latest_week"])}</p>
-<p class="banner" id="offline" hidden>지금은 인터넷이 끊겨 있습니다. 전에 받아 둔 화면으로 맞대기는 그대로 됩니다.</p>
-<p class="banner" id="kept-copy" role="status" hidden>인터넷이 느려 전에 받아 둔 화면을 먼저 보입니다. 연결이 나아진 뒤 다시 열면 새 화면이 나옵니다.</p>
-</div>
+<div class="wrap tell"></div>
 {body}
 </main>
 <footer class="foot"><div class="wrap">

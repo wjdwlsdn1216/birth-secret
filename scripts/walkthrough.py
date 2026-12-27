@@ -409,7 +409,7 @@ def main():
             row = pg.locator(".weekrow").bounding_box()
             floor = h - pg.locator(".nav").bounding_box()["height"]
             told = " ".join(pg.locator(".weekrow").inner_text().split())
-            ok(f"{w}x{h}: 첫 화면 안에 [커피 내기 한 판] ({row['y'] + row['height']:.0f} / {floor:.0f}) {told}", row["y"] + row["height"] <= floor and re.fullmatch(r"커피 살 사람 정하기( 봉지 \d+개에서 형제 찾기)? 커피 내기 한 판", told) and ("형제 찾기" in told or w == 320))
+            ok(f"{w}x{h}: 첫 화면 안에 [커피 내기 한 판] ({row['y'] + row['height']:.0f} / {floor:.0f}) {told}", row["y"] + row["height"] <= floor and re.fullmatch(r"커피 살 사람 정하기( 봉지 \d+개 뒤집기 놀이로)? 커피 내기 한 판", told) and ("뒤집기 놀이로" in told or w == 320))
             pg.locator(".weekrow .btn").tap()
             pg.wait_for_url("**/play/")
             ok(f"{w}x{h}: 누르면 바로 뒤집을 수 있음", pg.locator("#cups .cup:enabled").count() >= 5)

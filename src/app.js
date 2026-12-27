@@ -5,6 +5,21 @@ const BASE = document.body.dataset.base, WEEK = document.body.dataset.week;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.append(...String(text).split(/(\d{4}-\d\d-\d\d)/).map((x, i) => { if (!(i % 2)) return x; const t = document.createElement("time"); t.textContent = x; return t; })); return n; }; // 날짜는 줄 끝에서 갈라지지 않게 묶는다
 /** 쪽마다 들어 있는 그림(도장, 아이콘)을 하나 베껴 온다. */
 const bit = (c) => $("#bits").content.querySelector("." + c).cloneNode(true);
+/** 맨 위의 상태 띠. 첫 HTML에는 없고, 알릴 일이 생겼을 때 만든다. 자리의 차례는 TELL에 적힌 차례다. */
+const TELL = {
+  "store-warning": () => "이 브라우저는 저장이 막혀 있거나 자리가 없습니다. 맞대기는 그대로 되지만 수첩에는 남지 않습니다.",
+  "old-week": (weeks) => `자료가 ${weeks}주 전 것입니다. 새 측정을 받지 못해 ${WEEK} 측정 주의 자료를 그대로 보입니다. 맞대기와 수첩은 그대로 됩니다.`,
+  offline: () => "지금은 인터넷이 끊겨 있습니다. 전에 받아 둔 화면으로 맞대기는 그대로 됩니다.",
+  "kept-copy": () => "인터넷이 느려 전에 받아 둔 화면을 먼저 보입니다. 연결이 나아진 뒤 다시 열면 새 화면이 나옵니다.",
+};
+function tell(id, on = true, value) {
+  $("#" + id)?.remove();
+  if (!on) return null;
+  const p = el("p", "banner"), ids = Object.keys(TELL); p.id = id; p.setAttribute("role", "status");
+  $(".tell").insertBefore(p, ids.slice(ids.indexOf(id) + 1).map((x) => $("#" + x)).find(Boolean) || null);
+  p.append(...el("p", "", TELL[id](value)).childNodes); // 읽어 주는 기기가 알아채게 빈 칸을 먼저 놓고 글을 넣는다
+  return p;
+}
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const KINDS = { same: "같은 제품", kin: "형제", cousin: "사촌", apart: "다른 곳" };
@@ -71,7 +86,7 @@ const Store = {
   },
   write(v, quiet) {
     try { localStorage.setItem(KEY, JSON.stringify(v)); return true; }
-    catch { if (quiet) return false; const w = $("#store-warning"); w.textContent = w.dataset.fail; w.hidden = false; w.scrollIntoView({ block: "nearest" }); return false; }
+    catch { if (quiet) return false; tell("store-warning").scrollIntoView({ block: "nearest" }); return false; }
   },
 };
 
@@ -352,7 +367,9 @@ $("#chips")?.addEventListener("click", (e) => {
 
 /* ── 번호 읽기와 판정 */
 let REGS = { makers: {}, items: {} }; // 공공데이터포털에서 미리 받아 둔 건강기능식품 등록 제품
-const say = (m, v = {}) => $(`#msgs [data-m="${m}"]`).textContent.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+const MSGS = $("#msgs") && JSON.parse($("#msgs").textContent); // 맞대기 화면의 문구
+const say = (m, v = {}) => MSGS.text[m].replace(/\{(\w+)\}/g, (_, k) => v[k]);
+const foodLink = () => { const a = el("a", "", MSGS.food.text); a.href = MSGS.food.href; return a; };
 
 /** 사람이 넣은 글에서 번호를 모두 찾는다. 날짜와 무게·개수, F1·F2 글자를 먼저 떼고, 11자리 이상 이어진 덩어리를 번호로 본다. */
 const trim0 = (x) => x.replace(/^0+(?=\d)/, ""); // 뒤 번호 0039와 39는 같은 번호
@@ -459,7 +476,7 @@ function checker() {
     if (mine) box.append(el("p", "", `등록 이름: ${mine}`));
     if (!k) {
       box.append(el("p", "", say("unknown")));
-      const a = $('#msgs [data-m="food"]').cloneNode(true); a.removeAttribute("data-m"); box.append(a);
+      box.append(foodLink());
     } else if (k.members.length) {
       const ul = el("ul");
       k.members.forEach((m) => { const li = el("li", "", m.n ? `${m.name} (AI 답 ${m.n}편에 나옴) ` : `${m.name} (AI는 상표만 말함) `); li.append(brandLink(m)); ul.append(li); });
@@ -549,7 +566,7 @@ function checker() {
     $('[name=by][value="일"]', price).parentNode.hidden = !hf;
     then.replaceChildren(...(way === "maybe" ? [["왼손", a, inA], ["오른손", b, inB]].filter(([, r]) => !known(r)).map(([side, , box]) => { const go = el("button", "link", say("retype", { side })); go.type = "button"; go.addEventListener("click", () => { box.focus({ preventScroll: true }); box.select(); box.scrollIntoView({ block: "center" }); }); return go; })
       : way === "cousin" || way === "apart" ? [["왼손", a], ["오른손", b]].filter(([, r]) => names(r.no).length > 1).map(([side, r]) => { const go = el("a", "", say("others", { side })); go.href = `${BASE}/family/${r.no}/`; return go; }) : []));
-    if (way === "maybe") { const a = $('#msgs [data-m="food"]').cloneNode(true); a.removeAttribute("data-m"); then.append(a); $("#how").after(then); } else $("#kept").after(then); // 모르는 번호는 번호부터 다시 본다
+    if (way === "maybe") { then.append(foodLink()); $("#how").after(then); } else $("#kept").after(then); // 모르는 번호는 번호부터 다시 본다
     then.hidden = !then.children.length;
     const more = [...mine(a, b), ...near(a, b), place(a)];
     if (a.no !== b.no) more.push(place(b));
@@ -684,7 +701,7 @@ function checker() {
     REGS = x; fail.hidden = true;
     if (last && !result.hidden && !price.hidden) { const held = result.contains(document.activeElement), { h, kind } = draw(last.a, last.b); last.kind = kind; unit(); if (held) h.focus({ preventScroll: true }); }
   }).catch((why) => {
-    $("#regs-why").textContent = typeof why === "number" ? say("regs-http", { n: why }) : say(why === "broken" ? "regs-broken" : "regs-net");
+    $("#regs-told").textContent = say("regs-fail", { why: typeof why === "number" ? say("regs-http", { n: why }) : say(why === "broken" ? "regs-broken" : "regs-net") });
     fail.hidden = false;
   }).finally(() => { again.disabled = false; });
   again.addEventListener("click", () => { again.disabled = true; load(); });
@@ -699,7 +716,7 @@ function checker() {
     puts.forEach((x) => { x.parentNode.hidden = ![x.dataset.name, ...(x.dataset.aka || "").split("|")].some((n) => flat(n).includes(w)); }); // 티오피, TOP처럼 달리 적은 이름도 함께 찾는다
     $$("li", list).forEach((x) => { x.hidden = !$("div:not([hidden])", x); });
     const found = puts.some((x) => !x.parentNode.hidden);
-    none.hidden = found; none.textContent = found ? "" : $('#msgs [data-m="cosmetic"]').dataset.names.split("|").some((n) => flat(n).includes(w)) ? say("cosmetic") : say("nobrand", { word: word.value.trim() });
+    none.hidden = found; none.textContent = found ? "" : MSGS.cosmetics.some((n) => flat(n).includes(w)) ? say("cosmetic") : say("nobrand", { word: word.value.trim() });
     list.open = (!!w && found) || innerWidth >= 1024;
   };
   sift();
@@ -868,7 +885,11 @@ function Play() {
       return { names: cleanNames(v?.names), log: (Array.isArray(v?.log) ? v.log : []).filter((x) => x && boardOf(x.k, x.w) && typeof x.who === "string" && x.at > 1), now: goodNow(v?.now), held: goodNow(v?.held) };
     } catch { return { names: [], log: [], now: null, held: null }; }
   };
-  const kept = (ok) => { $("#log-kept").hidden = !ok; $("#log-lost").hidden = ok; return ok; };
+  const kept = (ok) => {
+    $("#log-kept").hidden = !ok; $("#log-lost")?.remove();
+    if (!ok) { const p = el("span", "", "이 브라우저는 저장이 막혀 있어 기록이 이 기기에 남지 않습니다. 놀이는 그대로 됩니다."); p.id = "log-lost"; $("#log-kept").after(p); }
+    return ok;
+  };
   const write = (v) => { try { localStorage.setItem(PLAY_KEY, JSON.stringify(v)); return kept(true); } catch { return kept(false); } };
   let g = null, wait = 0;
   const decks = $(".decks", stage), tools = $(".tools", stage), extras = [decks, tools, told, party]; // 끝 화면에서는 [한 판 더] 바로 아래로 옮긴다
@@ -1078,16 +1099,13 @@ if (location.hash.startsWith("#w-")) { const t = document.getElementById(locatio
 
 /* ── 상태 띠와 오프라인 */
 /* 새 주는 일요일에 나오고 이 사이트는 월·화에 받는다. 열흘이 넘도록 새 주가 없으면 받지 못한 것이다 */
-{
-  const days = (Date.now() - Date.parse(WEEK)) / 864e5, w = $("#old-week");
-  if (days >= 10) { w.textContent = w.textContent.replace("{n}", Math.floor(days / 7)); w.hidden = false; }
-}
-const net = () => { $("#offline").hidden = navigator.onLine; };
+{ const days = (Date.now() - Date.parse(WEEK)) / 864e5; if (days >= 10) tell("old-week", true, Math.floor(days / 7)); }
+const net = () => { tell("offline", !navigator.onLine); };
 addEventListener("online", net); addEventListener("offline", net); net();
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register(BASE + "/sw.js").catch(() => { /* 못 켜도 화면은 그대로 된다 */ });
 /* 인터넷이 느려 보관본이 나온 쪽이면 그렇다고 알린다. 서비스 워커에게 물어본다 */
 if (navigator.serviceWorker?.controller && navigator.onLine) {
-  navigator.serviceWorker.addEventListener("message", (e) => { if (e.data === "kept") $("#kept-copy").hidden = false; });
+  navigator.serviceWorker.addEventListener("message", (e) => { if (e.data === "kept") tell("kept-copy"); });
   navigator.serviceWorker.startMessages();
   navigator.serviceWorker.controller.postMessage(location.pathname);
 }

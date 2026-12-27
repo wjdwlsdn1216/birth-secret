@@ -415,9 +415,26 @@ class Site(unittest.TestCase):
 
     def test_each_result_has_its_own_plan(self):
         import site_pages as sp
-        html = sp.checker()
-        said = [re.search(f'data-m="plan-{k}">(.*?)</p>', html)[1] for k in ("same", "kin", "cousin", "apart", "maybe")]
+        text = json.loads(self.page(sp.checker()).msgs)["text"]
+        said = [text[f"plan-{k}"] for k in ("same", "kin", "cousin", "apart", "maybe")]
         self.assertEqual(len(set(said)), 5)
+
+    def test_blank_or_early_words_are_caught(self):
+        """전에 있던 잘못: “자료가 {n}주 전”이라는 채우기 전의 글과, 아직 일어나지 않은 일의 알림이 첫 HTML에 글로 있었다."""
+        self.assertTrue(cs.check_blanks(self.page("<p hidden>자료가 {n}주 전</p>")))
+        self.assertTrue(cs.check_blanks(self.page('<p><img alt="{name} 사진"></p>')))
+        self.assertTrue(cs.check_blanks(self.page("<p hidden>지금은 인터넷이 끊겨 있습니다.</p>")))
+        self.assertEqual(cs.check_blanks(self.page('<p>자료</p><script type="application/json" id="msgs">{"a":"{n}자리"}</script>')), [])
+
+    def test_messages_are_whole(self):
+        """app.js가 부르는 문구가 모두 있고, 화면 글과 같은 잣대로 검사된다."""
+        import site_pages as sp
+        page, code = self.page(sp.checker()), (ROOT / "src" / "app.js").read_text(encoding="utf-8")
+        text = json.loads(page.msgs)["text"]
+        used = set(re.findall(r'say\("([\w-]+)"[,)]', code))
+        self.assertGreater(len(used), 10)
+        self.assertEqual(used - set(text), set())
+        self.assertTrue(cs.check_msgs(self.page('<script id="msgs">{"text":{"a":"한눈에 777편"},"food":{"href":"https://x","text":""}}</script>'), {"1"}))
 
     def test_words_in_the_script_are_checked_too(self):
         """check_site.py는 HTML만 본다. app.js가 적는 말에도 쓰지 않기로 한 말과 바깥 가게 주소가 없는지."""
