@@ -7,8 +7,10 @@
 4 링크: GenRank 답에서 온 수와 인용마다 같은 묶음(data-gr) 안에 그 질문이나 상표의 GenRank.com 쪽 링크가 있는가
 5 주별: 달라진 쌍의 수를 답 표에서 다른 방법으로 다시 세어도 같은가. feed.xml과 week.ics가 그 값을 담았는가
 6 모양: 그라데이션, 흐린 유리, 한쪽 색 띠, 큰 둥근 모서리, 보라색, 같은 칸 격자가 style.css에 없는가
+8 비추기: /scan/의 숫자를 묶음에서 다시 센다. 조각(site/scan/)에서 등록 업소와 제품을 scan.js와 같은 길로 모두 찾아 묶음과 맞대고, 한 번에 받는 양이 300KB를 넘지 않는지 본다. 읽는 도구가 받은 그대로인지 본다
 7 쪽: 채워지지 않은 {빈칸}, 첫 HTML에 미리 나온 상태 알림, 제목, 설명, 공유 그림, 안쪽 링크와 #자리, 출처 표기, 금지어, 이모지, 키 모양
 """
+import hashlib
 import json
 import os
 import re
@@ -22,8 +24,11 @@ from urllib.parse import unquote, urldefrag
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_data import RESULTS, flavor, load_answers, plain  # noqa: E402
 from make_font import title_text  # noqa: E402
-from site_core import BASE, HONEST, OUT, ROOT, at, load, webp_size  # noqa: E402
+from site_core import BASE, HONEST, OUT, ROOT, SRC, at, load, scan_facts, webp_size  # noqa: E402
 from site_pages import LOOK, lead  # noqa: E402
+import build_scan  # noqa: E402
+import scan_join as join  # noqa: E402
+import site_scan  # noqa: E402
 
 BANNED = ["AI 기반", "한눈에", "인사이트", "스마트한", "AI가 틀렸", "AI가 속였", "속았", "싸구려", "꼼수", "바가지", "들통", "폭로", "판매 1위", "품질 1위", "정반대", "소문", "둔갑", "들켰", "들킨", "숨겼", "몰래", "처음 나타난 쌍", "만든 곳이 같은 두 제품", "경쟁 상표", "경쟁 제품", "경쟁사", "서로 다른 회사"]
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
@@ -33,7 +38,7 @@ SECRET = re.compile(r"serviceKey=|Bearer [A-Za-z0-9]|gr_(?:live|test)_|[A-Za-z0-
 OUTSIDE = ("https://www.genrank.com", "https://www.foodsafetykorea.go.kr/", "https://www.data.go.kr/", "https://lottemartzetta.com/products/")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 GR_PAGE = re.compile(r"https://www\.genrank\.com/ko-kr/[qe]/[^/]+$")
-GR_CELL = re.compile(r"(?!totals\.(?:number_pairs|pairs|families|members|real|real_matched)$)(?:fields|questions|pairs|members|families|cousins|now|weekly|totals|play\.decks\.\d+\.boards)\.")  # GenRank 답에서 센 값의 자리. 나머지는 등록 기록과 사진에서 센 값
+GR_CELL = re.compile(r"(?!totals\.(?:number_pairs|pairs|families|members|real|real_matched)$)(?:fields|questions|pairs|members|families|cousins|now|weekly|totals|play\.decks\.\d+\.boards)\.|scan\.(?:totals\.(?:questions|answers|items|linked|homes_ai)|top\.\d+\.ai$)")  # GenRank 답에서 센 값의 자리. 나머지는 등록 기록과 사진에서 센 값
 VOID = {"meta", "link", "br", "img", "input", "hr", "path", "rect", "circle", "ellipse"}
 
 
@@ -202,7 +207,7 @@ def check_letters(site):
     return "".join(sorted({c for c in title_text(site) if c.isprintable()} - have))
 
 
-def check_design(css):
+def check_design(css, look=LOOK):
     """이 화면에 쓰지 않기로 한 꾸밈이 style.css에 없는지, 화면의 모양을 적은 글(site_pages.LOOK)이 실제 값과 같은지."""
     css, out = re.sub(r"/\*.*?\*/", "", css, flags=re.S), []
     rules = [("그라데이션", r"gradient\("), ("흐린 유리", r"backdrop-filter|filter:\s*blur"), ("한쪽 색 띠", r"border-(?:left|right|inline-start|inline-end):\s*(?:[3-9]|\d{2,})px|inset\s+-?(?:[2-9]|\d{2,})px\s+0"), ("같은 카드를 셋 넘게 늘어놓은 격자", r"repeat\([3-9],\s*(?:minmax|1fr)")]
@@ -214,7 +219,97 @@ def check_design(css):
         r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
         if b > g + 40 and r > g + 25 and b > r * .8:
             out.append(f"보라색 {m.group()}")
-    return out + [f"화면 모양 설명과 다른 값: {name}의 {want}" for name, _, wants in LOOK for want in wants if want not in css]
+    return out + [f"화면 모양 설명과 다른 값: {name}의 {want}" for name, _, wants in look for want in wants if want not in css]
+
+
+def check_scan():
+    """뒷면 번호 비추기(/scan/). 조각을 휴대폰이 찾는 길 그대로 따라가 등록 업소와 제품이 모두 나오는지 보고, 숫자와 크기를 다시 센다."""
+    out, folder, facts = [], site_scan.made(), scan_facts()
+    t, read = facts["totals"], lambda name: json.loads((folder / name).read_text(encoding="utf-8"))
+    homes, numbers, items = site_scan.homes(), site_scan.read("numbers.json"), site_scan.read("items.json")
+    linked = {s for v in homes.values() for s in v["ai"]}
+    per = [len(build_scan.bundles(items["items"], v["ai"], h)) for h, v in homes.items() if v["ai"]]
+    rec = join.recommended()
+    again = {"registry_homes": len(homes), "registry": sum(v["n"] for v in homes.values()), "linked": len(items["items"]), "homes_ai": len(per), "homes_ai_2": sum(n > 1 for n in per)}
+    out += [f"묶음에서 다시 센 {k} {n}, 적힌 값 {t[k]}" for k, n in again.items() if n != t[k]]
+    if linked != set(items["items"]):
+        out.append("이은 제품과 업소의 제품이 다름")
+    if [x["ai"] for x in facts["top"]] != sorted((len(x) for x in rec.values()), reverse=True)[:len(facts["top"])]:
+        out.append("가장 많이 모인 업소가 아님")
+    quotes = {(a[0], a[1], a[2], join.tidy(a[3], a[5] if len(a) > 5 else "")) for x in items["items"].values() for a in x["asks"]} | {(s["q"], s["ai"], s["week"], s["text"]) for s in join.siblings()["says"]}
+    seals = site_scan.read("quotes.json")
+    out += [f"인용이 원문과 맞대 본 때와 다름: {k}" for k in sorted(set(items["items"]) | set(seals["items"])) if k not in items["items"] or build_scan.seal(items["items"][k]) != seals["items"].get(k)]
+    if {f"{a[0]}/{a[2]}/{a[1]}" for x in items["items"].values() for a in x["asks"]} != set(seals["answers"]):
+        out.append("인용한 답과 원문을 맞대 본 답이 다름")
+    index, last, ids = read("i.json"), 0, []
+    for g in index["d"].split(","):
+        last += int(g, 36)
+        ids.append(str(last))
+    if ids != sorted(homes):
+        out.append("색인의 업소번호가 묶음과 다름")
+    where = [ids[i] for i in index["h"]]
+    names = [(ids[int(a)], len(b), b) for a, b in (x.split("-") for x in index["n"].split(","))]
+    pieces = {d: [read(f"{d}/{i}.json") for i in range(n)] for d, n in (("h", len(where)), ("n", len(names)))}
+    from bisect import bisect_right
+    for h, row in site_scan.every_name(numbers):
+        got = pieces["h"][bisect_right(where, h) - 1].get(h)
+        if not got or (got["n"], got["c"]) != (homes[h]["name"], homes[h]["n"]):
+            out.append(f"업소 조각에서 {h}를 찾지 못함")
+            continue
+        tails = set()
+        for r in filter(None, got["t"].split(",")):
+            a, _, b = r.partition("-")
+            tails |= {str(n) for n in range(int(a), int(b) + 1)} if b else {a}
+        if tails != {x[0] for x in row}:
+            out.append(f"{h}의 뒷번호가 묶음과 다름")
+        out += [f"이름 조각에서 {h}{tail}를 찾지 못함" for tail, kind, name in row if pieces["n"][bisect_right(names, (h, len(tail), tail)) - 1].get(h, {}).get(tail) != f"{kind}:{name}"][:3]
+        mine = got.get("m", [])
+        if not set(homes[h]["ai"]) <= {s for m in mine for s, _ in m["s"]} or len(mine) != len(rec.get(h, [])):
+            out.append(f"{h}의 AI가 권한 제품이 묶음과 다름")
+        tied = [t for m in mine for t in {join.plain0(x[1]) for x in m["r"]}]
+        if len(tied) != len(set(tied)):
+            out.append(f"{h}의 한 등록 제품이 둘로 세어짐")
+        out += [f"같은 답이 두 번 실림 {h} {m['n']}" for m in mine if len({(q[0], q[1], q[3]) for q in m["q"]}) != len(m["q"])]
+        out += [f"자료에 없는 인용 {h} {m['n']}" for m in mine for q in m["q"] if (q[0], q[1], q[3], q[2]) not in quotes]
+    out += check_same(pieces["h"], where)
+    last = max(w for d in pieces["h"] for v in d.values() for m in v.get("m", []) for w in [q[3] for q in m["q"]] + m.get("c", [0])[1:])
+    if f'"upto":"{last}"' not in (OUT / "scan" / "index.html").read_text(encoding="utf-8") or f'data-week="{last}"></div><div id="book"' not in (OUT / "note" / "index.html").read_text(encoding="utf-8"):
+        out.append(f"비추기 쪽이나 수첩이 아는 주가 조각의 가장 최근 주 {last}와 다름")
+    bars = sum(len(json.loads(p.read_text(encoding="utf-8"))) for p in (folder / "b").glob("*.json"))
+    if bars != t["barcodes"]:
+        out.append(f"바코드 조각 {bars}개, 묶음 {t['barcodes']}개")
+    big = {d: max(p.stat().st_size for p in (folder / d).glob("*.json")) for d in "hnb"}
+    most = (folder / "i.json").stat().st_size + 2 * big["h"] + 2 * big["n"] + max(big["b"], (folder / "k.json").stat().st_size)
+    if len([p for p in (OUT / "scan").iterdir() if p.is_dir()]) != 1 or f'/scan/{folder.name}/i.json"' not in (OUT / "sw.js").read_text(encoding="utf-8") or f'"ver":"{folder.name}"' not in (OUT / "scan" / "index.html").read_text(encoding="utf-8") or f'data-ver="{folder.name}"' not in (OUT / "note" / "index.html").read_text(encoding="utf-8"):
+        out.append("조각의 판 이름이 쪽, 수첩, 서비스 워커에서 서로 다름")
+    short = [f.name for f in site_scan.VENDOR.glob("*LICENSE*") if not any((OUT / "vendor" / "tesseract" / n).is_file() for n in (f.name, f.name + ".txt"))]
+    out += [f"읽는 도구의 라이선스 글이 빠짐: {n}" for n in short]
+    if most > site_scan.ONCE:
+        out.append(f"한 번 찾을 때 받는 양 {most:,}바이트가 {site_scan.ONCE:,}바이트를 넘음")
+    code = (SRC / "scan.js").read_text(encoding="utf-8")
+    out += [f"scan.js에 쓰지 않기로 한 말: {w}" for w in BANNED if w in code] + (["scan.js에 바깥 주소가 있음"] if "https://" in code else [])
+    want = dict(line.split("  ")[::-1] for line in (site_scan.VENDOR / "SHA256SUMS").read_text(encoding="utf-8").splitlines())
+    out += [f"읽는 도구 {n}가 받은 것과 다름" for n, sha in want.items() if hashlib.sha256((OUT / "vendor" / "tesseract" / n).read_bytes()).hexdigest() != sha]
+    return out, most
+
+
+def check_same(chunks, where):
+    """가족 쪽(/family/번호/)과 비추기 결과가 같은 번호를 두고 같은 말을 하는지. 가족 쪽에 'AI 답 N편'으로 적힌 제품은 결과의 AI가 권한 제품에 같은 편수와 같은 뒷번호로 있어야 하고, 결과의 가족 자료는 모두 가족 쪽에 있어야 한다."""
+    from bisect import bisect_right
+    d, out, homes = load(), [], site_scan.homes()
+    for key, fam in d["families"].items():
+        if not fam["number"] or key not in homes:
+            continue
+        got = chunks[bisect_right(where, key) - 1][key]
+        found = {(m["n"], m["c"][0]): {join.plain0(x[1]) for x in m["r"] if len(x) == 2} for m in got.get("m", []) if "c" in m}
+        page = unescape((OUT / "family" / key / "index.html").read_text(encoding="utf-8"))
+        want = {(m["name"], m["n"]): {join.plain0(r["tail"]) for r in d["members"][m["id"]]["regs"] if r["no"] == key} for m in fam["members"] if m["n"]}
+        if set(found) != set(want) or any(want[k] != found[k] for k in want):
+            out.append(f"가족 쪽과 비추기 결과가 다름 {key}: {sorted(set(found) ^ set(want))}")
+        out += [f"가족 쪽에 없는 제품 {key} {n}" for n, _ in found if n not in page]
+        if not got.get("f"):
+            out.append(f"비추기 결과에서 가족 쪽으로 가는 길이 없음 {key}")
+    return out
 
 
 def known_numbers(*texts):
@@ -454,7 +549,10 @@ def main():
     for part in list(known):  # 날짜 2026-12-24는 2026, 12, 24로도 읽힌다
         known.add(part.lstrip("0") or "0")
     bad += [("자료", x) for x in check_verified(verified, d["latest_week"], at) + check_evidence(d, verified) + check_first(d, (OUT / "index.html").read_text(encoding="utf-8")) + check_says(d, kin_of((OUT / "check" / "index.html").read_text(encoding="utf-8"))["nos"]) + check_counts(d) + check_weekly(d) + check_files(d) + check_play(d, (OUT / "play" / "index.html").read_text(encoding="utf-8"))]
-    bad += [("모양", x) for x in check_design(css)]
+    bad += [("모양", x) for x in check_design(css) + check_design((ROOT / "src" / "scan.css").read_text(encoding="utf-8"), ())]
+    scanned, most = check_scan()
+    bad += [("비추기", x) for x in scanned]
+    scan_known = known | known_numbers(json.dumps(scan_facts(), ensure_ascii=False))
     texts = {q["text"] for p in d["pairs"].values() for q in (p["quote_a"], p["quote_b"])}
     cup_says = {s["text"] for c in d["play"]["cards"] for s in c["says"]}  # 놀이 쪽에만 있는 인용. 제품마다 맞는 문장인지는 check_play가 본다
     checked = 0
@@ -468,7 +566,7 @@ def main():
         say = lambda x, name=name: bad.append((name, x))
         text = re.sub(r"\s+", " ", "".join(pg.text).replace("\u00a0", " "))
         cells += len(pg.cells)
-        for x in check_cells(pg) + check_free(pg, known | sizes if name == "about/index.html" else known) + check_links(pg) + check_blanks(pg) + check_msgs(pg, known):
+        for x in check_cells(pg) + check_free(pg, known | sizes if name == "about/index.html" else scan_known if name in ("scan/index.html", "index.html") else known) + check_links(pg) + check_blanks(pg) + check_msgs(pg, known):
             say(x)
         desc = pg.metas.get("description", "")
         body = known_numbers(text)
@@ -529,14 +627,19 @@ def main():
             elif target == "check/index.html" and re.fullmatch(r"a=\d{11}", frag):  # 맞대기 화면에 번호를 건네는 주소. # 뒤라서 서버로 가지 않는다
                 if frag[2:] not in d["families"]:
                     say(f"자료에 없는 번호를 건넴 {h}")
+            elif target == "scan/index.html" and re.fullmatch(r"no=\d{11}", frag):
+                if frag[3:] not in site_scan.homes():
+                    say(f"자료에 없는 번호를 건넴 {h}")
+            elif target == "scan/index.html" and frag in ("shoot", "try", "type"):  # 열자마자 카메라, 보기 제품, 번호 넣기(scan.js의 byHash)
+                pass
             elif frag and frag not in pages[target].ids:
                 say(f"없는 자리 {h}")
     for p in OUT.rglob("*"):
-        if p.suffix in (".html", ".js", ".json", ".css", ".txt", ".xml", ".ics"):
+        if p.suffix in (".html", ".js", ".json", ".css", ".txt", ".xml", ".ics") and "vendor" not in p.parts:  # 남이 만든 읽는 도구는 check_scan이 sha256으로 본다
             m = SECRET.search(p.read_text(encoding="utf-8"))
             if m:
                 bad.append((p.name, f"키로 보이는 글 {m.group()[:6]}…"))
-    for p in (OUT / "photos").glob("*"):
+    for p in [*(OUT / "photos").glob("*"), *(OUT / "scan").glob("*.webp")]:
         raw = p.read_bytes()
         if max(webp_size(p)) > 1200 or b"EXIF" in raw[:400] or b"Exif" in raw:
             bad.append((p.name, "사진이 크거나 촬영 정보가 남아 있음"))
@@ -544,7 +647,7 @@ def main():
         print(f"- {where}: {what}")
     if check_letters(OUT):
         print(f"알림: 제목 글꼴에 없는 글자 {check_letters(OUT)} (make_font.py를 다시 돌리면 담긴다)")
-    print(f"쪽 {len(pages)}개, 자료와 맞댄 숫자 {cells}개, GenRank 링크를 확인한 자리 {sum(len(p.need) for p in pages.values())}개, 링크 {links}개, 따로 센 값 {len(verified['values'])}개, 원문과 맞댄 인용과 항목 {checked}개" + ("" if checked else "(원문이 없어 건너뜀)") + f": 문제 {len(bad)}개")
+    print(f"쪽 {len(pages)}개, 자료와 맞댄 숫자 {cells}개, GenRank 링크를 확인한 자리 {sum(len(p.need) for p in pages.values())}개, 링크 {links}개, 따로 센 값 {len(verified['values'])}개, 비추기 한 번에 받는 양 {most:,}바이트까지, 원문과 맞댄 인용과 항목 {checked}개" + ("" if checked else "(원문이 없어 건너뜀)") + f": 문제 {len(bad)}개")
     return 1 if bad else 0
 
 

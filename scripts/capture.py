@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from serve import SITE, serve  # noqa: E402
 
 WIDTHS = (320, 360, 375, 390, 412, 768, 1024, 1280, 1440)
+RESULTS = ("20100543066", "20240683424161", "2018059649858,2022085736419", "1980034700299999", "19550509001", "12345678901234")  # 비추기 결과의 여러 꼴
 BIG = ["--blink-settings=defaultFontSize=32"]  # 브라우저 설정에서 글자를 두 배로 키운 사람
 PROBE = """() => {
   const tall = (n) => { const q = [...n.getClientRects()]; return Math.max(...q.map(x => x.bottom)) - Math.min(...q.map(x => x.top)); }; // 글 속 링크는 줄마다 네모가 따로라 합쳐서 잰다
@@ -32,10 +33,21 @@ PROBE = """() => {
     if (n.childElementCount === 0 && n.textContent.trim() && parseFloat(getComputedStyle(n).fontSize) < 13) bad.push('작은 글자 ' + n.textContent.slice(0, 12));
   }
   for (const i of document.images) if (i.complete && !i.naturalWidth) bad.push('그림 없음 ' + i.src);
+  // 메뉴 위에 붙어 있는 띠(.dock)는 메뉴처럼 뒤로 글이 지나간다. 띠 안의 것과 밖의 것은 짝으로 보지 않는 대신, 끝까지 내렸을 때 띠나 메뉴에 가려 끝내 못 보는 것이 없는지 잰다
+  const dock = document.querySelector('.dock'), apart = (a, b) => dock && dock.contains(a) !== dock.contains(b);
+  if (dock && dock.checkVisibility()) {
+    const y = scrollY; scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    const edge = dock.getBoundingClientRect(), nav = document.querySelector('.nav').getBoundingClientRect();
+    if (nav.top > innerHeight / 2 && edge.bottom > nav.top + 1) bad.push('띠가 메뉴를 덮음');
+    if (edge.height > innerHeight * .3) bad.push('띠가 너무 높음 ' + Math.round(edge.height));
+    for (const n of document.querySelectorAll('main *, footer *')) if (!dock.contains(n) && !n.closest('svg, .sr, .scroll') && !n.childElementCount && n.textContent.trim() && n.checkVisibility({ visibilityProperty: true }) && n.getBoundingClientRect().bottom > edge.top + 1) bad.push('끝까지 내려도 띠에 가림 ' + n.textContent.trim().slice(0, 14));
+    scrollTo({ top: y, behavior: 'instant' });
+  }
   // 누르는 자리끼리 겹치는 곳: 겹치면 엉뚱한 것이 눌린다
   const taps = [...document.querySelectorAll('main a, main button, main summary, main input:not([type=radio]), footer a')].filter(n => !n.closest('.shelf, .weekbar, .drop, #again') && inView(n) && n.checkVisibility({ visibilityProperty: true })).map(n => [n, [...n.getClientRects()]]);
   for (let i = 0; i < taps.length; i++) for (let k = i + 1; k < Math.min(taps.length, i + 12); k++) {
     const [a, p] = taps[i], [b, q] = taps[k];
+    if (apart(a, b)) continue;
     if (p.some(r => q.some(s => Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 2))) bad.push('누르는 자리 겹침 ' + a.textContent.trim().slice(0, 16) + ' / ' + b.textContent.trim().slice(0, 16));
   }
   // 글끼리 겹치는 곳: 글을 바로 담은 칸들의 자리를 둘씩 견준다
@@ -43,7 +55,7 @@ PROBE = """() => {
     .map(n => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return [n, { left: r.left, right: r.right, top: r.top + parseFloat(s.paddingTop), bottom: r.bottom - parseFloat(s.paddingBottom) }]; }); // 링크의 누르는 여백은 빼고 글자리만
   for (let i = 0; i < t.length; i++) for (let k = i + 1; k < t.length; k++) {
     const [a, r] = t[i], [b, q] = t[k];
-    if (a.contains(b) || b.contains(a)) continue;
+    if (a.contains(b) || b.contains(a) || apart(a, b)) continue;
     if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) bad.push('겹침 ' + a.textContent.slice(0, 14) + ' / ' + b.textContent.slice(0, 14));
   }
   const seen = [...document.querySelectorAll('main *, header *, footer *')].filter(n => !n.closest('svg, .sr, .skip') && n.checkVisibility({ visibilityProperty: true }));
@@ -71,9 +83,9 @@ def play_out(pg):
 
 SIZES = """() => {
   const box = (s) => document.querySelector(s).getBoundingClientRect(), px = (s) => Math.round(parseFloat(getComputedStyle(document.querySelector(s)).fontSize) * 10) / 10;
-  return { h1: px('.stage h1'), bag: document.querySelector('.pack.a .turn').offsetWidth, digit: Math.round(box('.digits .ra li').width), nav: Math.round(box('.top').height), side: parseFloat(getComputedStyle(document.querySelector('.top .wrap')).paddingLeft), seal: Math.round(document.querySelector('.packs .seal').clientWidth || parseFloat(getComputedStyle(document.querySelector('.packs .seal')).width)) };
+  return { h1: px('.lead h1'), bag: document.querySelector('.pack.a .turn').offsetWidth, digit: Math.round(box('.digits .ra li').width), nav: Math.round(box('.top').height), side: parseFloat(getComputedStyle(document.querySelector('.top .wrap')).paddingLeft), seal: Math.round(document.querySelector('.packs .seal').clientWidth || parseFloat(getComputedStyle(document.querySelector('.packs .seal')).width)) };
 }"""
-NOTES = {320: "번호 11칸이 한 줄에 들어가는 가장 좁은 폭, 메뉴는 화면 아래", 360: "같은 배치에서 컵과 번호가 커짐", 390: "한 화면에 제목, 두 컵, AI의 소개, 단추가 다 들어옴", 412: "제목과 컵이 조금 더 커짐", 768: "단추가 글 길이만큼만 넓고 번호 위치 사진 옆에 글", 1024: "메뉴가 위로 가고, 왼쪽에 컵과 번호, 오른쪽에 제목과 소개", 1280: "같은 두 단에서 컵이 가장 커짐", 1440: "글이 놓이는 폭은 그대로 두고 양옆을 비움"}
+NOTES = {320: "번호 11칸이 한 줄에 들어가는 가장 좁은 폭, 메뉴는 화면 아래", 360: "같은 배치에서 컵과 번호가 커짐", 390: "첫 화면에 제목과 번호 비추기, 정말 나오는 기록 하나. 내리면 한 화면에 두 컵, AI의 소개, 단추", 412: "제목과 컵이 조금 더 커짐", 768: "단추가 글 길이만큼만 넓고 번호 위치 사진 옆에 글", 1024: "메뉴가 위로 가고, 왼쪽에 컵과 번호, 오른쪽에 제목과 소개", 1280: "같은 두 단에서 컵이 가장 커짐", 1440: "글이 놓이는 폭은 그대로 두고 양옆을 비움"}
 
 
 def sizes():
@@ -99,7 +111,7 @@ def sizes():
 
 
 def screens():
-    """README의 휴대폰 화면. 실제로 눌러 가며 첫 화면부터 수첩까지 여섯 장면과 놀이 네 장면을 찍고, 색 수를 줄여 가볍게 저장한다."""
+    """README의 휴대폰 화면. 실제로 눌러 가며 첫 화면부터 수첩까지 여덟 장면과 놀이 네 장면을 찍고, 색 수를 줄여 가볍게 저장한다."""
     import io
     from PIL import Image
     folder = SITE.parent / "docs" / "screens"
@@ -120,6 +132,14 @@ def screens():
             pg = c.new_page()
             pg.goto(root)
             save(pg, f"first-{tag}")
+            if w < 900:  # 비추기 결과와, 첫 화면을 내린 두 컵
+                pg.goto(root + "scan/#no=20100543066")
+                pg.locator(".birth").wait_for()
+                pg.wait_for_timeout(500)
+                save(pg, "scan-390")
+                pg.goto(root)
+                pg.evaluate(top, ["#stage-box", 6])
+                save(pg, "pair-390")
             pg.locator(".meet").click()
             pg.locator(".stage.met").wait_for()
             pg.wait_for_timeout(500)
@@ -179,7 +199,7 @@ def main():
     srv = serve()
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     root = f"http://127.0.0.1:{srv.server_address[1]}/"
-    paths = sorted(p.relative_to(SITE).as_posix().removesuffix("index.html") for p in SITE.rglob("*.html"))
+    paths = sorted((p.relative_to(SITE).as_posix().removesuffix("index.html") for p in SITE.rglob("*.html")), key=lambda x: (x == "note/", x))  # 수첩은 담은 것이 생긴 뒤에
     wrong = seen = 0
     print("| 폭 | 연 쪽 | 옆으로 넘침 | 가장 낮은 누르는 곳 | 가장 작은 글자 | 문제 있는 쪽 |\n|--:|--:|--:|--:|--:|--:|")
     with sync_playwright() as pw:
@@ -221,6 +241,21 @@ def main():
                     pg.locator("#send").click()  # 저장할 그림까지 나온 화면
                     pg.locator("#paper img").wait_for()
                     bad += probe()
+                if p == "scan/":  # 결과: AI가 권한 제품이 많은 집, 없는 집, 번호 둘, 뒷번호를 고르는 집, 못 찾은 번호, 데워 둔 보기
+                    for no in RESULTS:
+                        pg.goto("about:blank")
+                        pg.goto(root + "scan/#no=" + no, wait_until="load")
+                        pg.locator("#hand:not([hidden]) .err" if no.startswith("1234") else ".birth").wait_for()
+                        bad += [f"{no[:11]} {x}" for x in probe()]
+                        pg.evaluate("document.querySelectorAll('details').forEach(n => { n.open = true; })")
+                        bad += [f"{no[:11]} 펼침 {x}" for x in probe()]
+                    pg.locator("#no").fill("19800347002603")
+                    pg.locator("#hand .go").click()
+                    pg.locator("#keep-it").click()
+                    bad += probe()
+                if p == "note/":  # 찾은 집을 담은 수첩
+                    bad += probe()
+                    pg.evaluate("localStorage.clear()")
                 if pg.locator("details").count():  # 접힌 것도 모두 펼쳐서 다시 잰다
                     pg.evaluate("document.querySelectorAll('details').forEach(n => { n.open = true; })")
                     bad += probe()

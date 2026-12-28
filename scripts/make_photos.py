@@ -41,6 +41,9 @@ BACK = {
     "maker-yondu": ("sempio_yeonduring_hanu_back.jpg", (190, 465, 1460, 745), 2.6),
 }
 
+# /scan/의 [보기 제품으로 해 보기]가 실제로 읽는 뒷면 조각. 손, 매장 배경, 가격표가 없는 자리만 자른다. 밝기와 글자는 손대지 않는다
+SCAN = {"teabag": ("chungjungone_teabag_myeolchi_back.jpg", (260, 300, 1500, 1380)), "yeonduring": ("sempio_yeonduring_sagol_back.jpg", (10, 640, 1480, 1290))}
+
 
 def smooth(points, steps=8):
     """점을 지나는 매끈한 곡선(캣멀롬)."""
@@ -102,6 +105,11 @@ def main():
         flat(*how).save(OUT / f"{name}.webp", quality=84, method=6)
     for name, how in BACK.items():
         back(*how).save(OUT / f"{name}.webp", quality=82, method=6)
+    (ROOT / "static" / "scan").mkdir(exist_ok=True)
+    for name, (src, box) in SCAN.items():
+        im = ImageOps.exif_transpose(Image.open(RAW / src)).convert("RGB").crop(box)
+        im.thumbnail((1200, 1200))
+        im.save(ROOT / "static" / "scan" / f"{name}.webp", quality=80, method=6, exif=b"")
     for f in sorted(OUT.glob("*.webp")):
         print(f.name, Image.open(f).size, f"{f.stat().st_size // 1024}KB")
     return 0

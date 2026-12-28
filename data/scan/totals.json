@@ -1,0 +1,56 @@
+{
+ "questions": 183,
+ "answers": 1098,
+ "items": 4022,
+ "mentions": 6362,
+ "linked": 235,
+ "linked_same": 189,
+ "linked_in": 46,
+ "not_linked": {
+  "끝났거나 오래됐거나 수출용인 등록뿐": 17,
+  "등록에 없음": 2794,
+  "사람이 뺌": 21,
+  "식품 유형이 질문과 다름": 16,
+  "업소 3곳 넘음": 98,
+  "이름 앞자리나 낱말이 안 맞음": 79,
+  "이은 제품명 15가지 넘음": 3,
+  "짧거나 한글이 없는 이름": 724,
+  "짧은 이름이 여러 회사에 있음": 11,
+  "흔한 말뿐인 이름": 24
+ },
+ "homes_ai": 188,
+ "homes_ai_2": 48,
+ "homes_ai_brands_2": 29,
+ "brand_rule": "추천 항목 이름의 첫 낱말이 다르면 다른 상표로 셈. 한쪽 첫 낱말로 다른 쪽 이름이 시작하면 하나로 묶고, 제로·제주·무설탕·저당·유기농·고단백은 상표로 세지 않음. 한 회사의 다른 제품 이름도 다른 상표로 셀 수 있음",
+ "barcodes": 230181,
+ "barcodes_live": 85531,
+ "barcodes_ended": 123553,
+ "barcodes_to_home": 154568,
+ "homes_by_barcode": 7687,
+ "homes_by_live_barcode": 6447,
+ "homes_ai_by_live_barcode": 130,
+ "linked_with_barcode": 58,
+ "homes": 31227,
+ "homes_with_area": 7713,
+ "quotes": 405,
+ "quotes_by_shape": {
+  "링크": 4,
+  "문장": 275,
+  "없음": 34,
+  "제목": 63,
+  "표": 29
+ },
+ "registry": 1092889,
+ "registry_homes": 31227,
+ "rows": {
+  "I1250": 1092889,
+  "I2570": 53246,
+  "C005": 259904
+ },
+ "c005_whole": true,
+ "week": "2026-12-27",
+ "weeks": [
+  "2026-12-27"
+ ],
+ "fetched": "2026-12-28"
+}

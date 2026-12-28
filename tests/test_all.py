@@ -1,5 +1,6 @@
 """단위 시험. 인터넷과 키 없이 돈다: python -m unittest discover -s tests"""
 import copy
+import importlib.util
 import io
 import json
 import os
@@ -438,9 +439,10 @@ class Site(unittest.TestCase):
 
     def test_words_in_the_script_are_checked_too(self):
         """check_site.py는 HTML만 본다. app.js가 적는 말에도 쓰지 않기로 한 말과 바깥 가게 주소가 없는지."""
-        code = (ROOT / "src" / "app.js").read_text(encoding="utf-8")
-        self.assertEqual([w for w in cs.BANNED if w in code], [])
-        self.assertNotIn("https://", code)
+        for name in ("app.js", "scan.js"):
+            code = (ROOT / "src" / name).read_text(encoding="utf-8")
+            self.assertEqual([w for w in cs.BANNED if w in code], [])
+            self.assertNotIn("https://", code)
 
     def test_sentence_belongs_to_the_number(self):
         """전에 있던 잘못: 해통령 육수명장 사골(20180596498-9)에 샘표 연두의 소개가 붙었다. 등록된 모든 번호를 넣어 본다."""
@@ -461,8 +463,9 @@ class Site(unittest.TestCase):
     def test_numbers_never_reach_the_server(self):
         """주소의 ? 뒤는 서버로 간다. 번호는 # 뒤나 브라우저 안에만 둔다."""
         code = (ROOT / "src" / "app.js").read_text(encoding="utf-8") + (ROOT / "scripts" / "site_pages.py").read_text(encoding="utf-8")
-        self.assertNotIn("?a=", code)
-        self.assertNotIn("location.search", code)
+        code += (ROOT / "src" / "scan.js").read_text(encoding="utf-8")
+        for x in ("?a=", "?no=", "location.search", "sendBeacon", 'method: "POST"'):
+            self.assertNotIn(x, code)
 
     def test_no_number_button_where_there_is_no_number(self):
         import site_pages as sp
@@ -697,6 +700,8 @@ class Weekly(unittest.TestCase):
                 self.assertEqual(json.loads((home / "data" / "siblings.json").read_text(encoding="utf-8"))["latest_week"], new)
                 self.run_in(home, "scripts/build_site.py")
                 self.run_in(home, "scripts/check_site.py", "--release")
+                if importlib.util.find_spec("playwright"):  # GitHub의 작업에는 없다. 비추기의 펼친 글과 출처의 주가 새 주에도 맞는지
+                    self.run_in(home, "scripts/walk_scan.py")
                 self.run_in(home, *tests)
 
 

@@ -81,13 +81,35 @@ const Store = {
         [a, b].forEach((x) => { if (!x.tail || full(a) === full(b)) x.typed ||= x.name; }); // 이름으로 가리는 쌍은 이름이 비어 있으면 안 된다
         return { a, b, said: typeof p.said === "string" ? p.said : "", kind: KINDS[p.kind] ? p.kind : "", by: PER[p.by] ? p.by : "개", day: typeof p.day === "string" ? p.day : "" };
       });
-      return { pairs, seen: typeof v?.seen === "string" ? v.seen : "", last: typeof v?.last === "string" ? v.last : "", watch: some(v?.watch, (w) => w && typeof w.week === "string" && Number.isFinite(w.both)), kin: some(v?.kin, Array.isArray) };
+      return { ...obj(v), pairs, seen: typeof v?.seen === "string" ? v.seen : "", last: typeof v?.last === "string" ? v.last : "", watch: some(v?.watch, (w) => w && typeof w.week === "string" && Number.isFinite(w.both)), kin: some(v?.kin, Array.isArray) };
     } catch { return { pairs: [], seen: "", last: "", watch: {}, kin: {} }; }
   },
   write(v, quiet) {
     try { localStorage.setItem(KEY, JSON.stringify(v)); return true; }
     catch { if (quiet) return false; tell("store-warning").scrollIntoView({ block: "nearest" }); return false; }
   },
+};
+
+/* ── 비춰서 찾은 집(/scan/). 받은 자료째 남겨 끊겨도 다시 열고, 수첩에서도 읽는다. 담은 것(pin)에는 그때의 주와 AI가 권한 제품 이름을 함께 적는다 */
+const FINDS = "kin:scan";
+const Finds = {
+  read() {
+    try {
+      const v = JSON.parse(localStorage.getItem(FINDS) || "[]"), row = (r) => r && /^\d{11}$/.test(r.h) && typeof r.tail === "string" && typeof r.home?.n === "string" && Array.isArray(r.home.i);
+      return (Array.isArray(v) ? v : []).filter((x) => x?.k === 2 && Array.isArray(x.nos) && x.nos.length && x.nos.every((n) => /^\d{11,16}$/.test(n)) && Array.isArray(x.rows) && x.rows.length && x.rows.every(row))
+        .map((x) => ({ ...x, pin: x.pin && typeof x.pin === "object" && Array.isArray(x.pin.names) && typeof x.pin.week === "string" ? x.pin : null }));
+    } catch { return []; }
+  },
+  write(list) {
+    const pinned = list.filter((x) => x.pin).slice(0, 60), rest = list.filter((x) => !x.pin).slice(0, 12);
+    try { localStorage.setItem(FINDS, JSON.stringify(list.filter((x) => pinned.includes(x) || rest.includes(x)))); return true; } catch { return false; }
+  },
+  id: (v) => v.nos.join(","),
+  put(v) { const list = this.read(), old = list.find((x) => this.id(x) === this.id(v)); if (old && v.pin === undefined) v.pin = old.pin; return this.write([v, ...list.filter((x) => x !== old)]); },
+  /** 그 기록의 업소들에 등록된, AI가 권한 제품. 두 업소에 함께 있는 것은 한 번만. */
+  ai(v) { const seen = new Set(); return v.rows.flatMap((r) => (r.home.m || []).map((m) => ({ m, r }))).filter(({ m }) => !m.s.some(([s]) => seen.has(s)) && m.s.forEach(([s]) => seen.add(s)) === undefined); },
+  title: (v) => v.rows.find((r) => r.name)?.name || v.bar?.name || v.rows[0].home.n,
+  href: (v) => `${BASE}/scan/#no=${v.nos.join(",")}`,
 };
 
 /* ── 적어 둔 쌍 가리기: 뒤 번호가 있으면 번호가 곧 그 제품이다. 뒤 번호가 없거나 두 번호가 똑같으면 적은 이름까지 같아야 같은 제품으로 본다 */
@@ -747,6 +769,33 @@ async function send(text, link, out) {
   }
 }
 
+/* ── 수첩: 내가 찾은 집. 담은 뒤 주가 바뀌어 AI가 권한 제품이 달라졌으면 알린다 */
+async function finds() {
+  const box = $("#finds"), list = Finds.read().filter((v) => v.pin), week = box.dataset.week;
+  if (!list.length) { box.replaceChildren(); return; }
+  const rows = list.map((v) => {
+    const li = el("li", "kept"), a = el("a", "", Finds.title(v)), del = el("button", "link", "빼기"), n = v.pin.names.length, acts = el("p", "row"), open = el("a", "btn ghost", "다시 열기");
+    a.href = open.href = Finds.href(v); del.type = "button";
+    open.setAttribute("aria-label", `${Finds.title(v)} 다시 열기`); del.setAttribute("aria-label", `${Finds.title(v)} 빼기`);
+    del.addEventListener("click", () => { if (Finds.put({ ...v, pin: null })) book(); });
+    acts.append(open, del);
+    li.append(a, el("p", "small", `${v.rows.map((r) => r.home.n).join(", ")}. AI가 권한 제품 ${n}개(${v.pin.week} 주까지의 자료)`), el("p", "small", `${v.pin.day}에 담음`), acts);
+    return li;
+  }), ul = el("ul");
+  ul.append(...rows);
+  box.replaceChildren(el("h2", "", "내가 찾은 집"), ul);
+  if (!list.some((v) => v.pin.week < week)) return;
+  let now;
+  try { const r = await fetch(`${BASE}/scan/${box.dataset.ver}/ai.json`); now = r.ok ? await r.json() : null; } catch { now = null; }
+  if (!now) return;
+  list.forEach((v, i) => {
+    if (!(v.pin.week < week)) return;
+    const was = new Set(v.pin.names), is = new Set(v.rows.flatMap((r) => now[r.h] || [])), more = [...is].filter((x) => !was.has(x)), less = [...was].filter((x) => !is.has(x));
+    const p = el("p", more.length || less.length ? "moved" : "small", more.length || less.length ? `${week} 주에 달라졌습니다. ${[more.length && `새로 나온 이름: ${more.join(", ")}`, less.length && `빠진 이름: ${less.join(", ")}`].filter(Boolean).join(". ")}` : `${week} 주에도 그대로입니다.`);
+    rows[i].insertBefore(p, rows[i].lastChild);
+  });
+}
+
 /* ── 형제 수첩 */
 function book() {
   const box = $("#book"), v = Store.read(), news = since(v), rows = [...changes(v), ...news.rows], kept = Object.entries(v.watch).filter(([s]) => KIN.pairs[s]);
@@ -764,12 +813,14 @@ function book() {
     m.append(a);
     if (paid) ["a", "b"].forEach((x, i) => { const now = paid[x], old = paid.was?.[x]; m.append(el("p", "", `${call[i]}: ${PER[paid.by]} ${won(now, paid.by)}(${paid.day})` + (!old ? "" : won(now, paid.by) === won(old, paid.by) ? `, ${paid.was.day}과 같은 값` : `, ${paid.was.day}보다 ${gap(now, old, paid.by)} ${now > old ? "올랐습니다" : "내렸습니다"}`))); });
     const acts = el("p", "row"); acts.append(go, del);
-    m.append(acts, el("span", "small", `함께 권한 답 지금까지 ${p.both}편, 이번 주 ${p.now}편`), record(p));
+    m.append(acts, el("span", "small", `함께 권한 답 지금까지 ${p.both}편, ${WEEK} 주 ${p.now}편`), record(p));
     if (w.said) m.append(el("p", "small", `견준 답: ${w.said}`));
     return m;
   })] : []));
-  $("#wipe").hidden = !v.pairs.length && !kept.length;
-  $("#demo").hidden = !!(v.pairs.length || kept.length); document.body.classList.toggle("noted", !!(v.pairs.length || kept.length));
+  finds();
+  const any = !!(v.pairs.length || kept.length || Finds.read().some((x) => x.pin));
+  $("#wipe").hidden = !any && !Finds.read().length;
+  $("#demo").hidden = any; document.body.classList.toggle("noted", any);
   if (!v.pairs.length) return;
   box.replaceChildren(...v.pairs.map((p, i) => {
     const m = el("article", "memo entry"), top = el("header");
@@ -812,7 +863,7 @@ if ($("#book")) {
   book();
   $("#wipe-ask").addEventListener("click", () => { $("#wipe-sure").hidden = false; $("#wipe-no").focus(); });
   $("#wipe-no").addEventListener("click", () => { $("#wipe-sure").hidden = true; $("#wipe-ask").focus(); });
-  $("#wipe-yes").addEventListener("click", () => { try { localStorage.removeItem(KEY); } catch { /* 막혀 있으면 지울 것도 없다 */ } location.reload(); });
+  $("#wipe-yes").addEventListener("click", () => { try { localStorage.removeItem(KEY); localStorage.removeItem(FINDS); } catch { /* 막혀 있으면 지울 것도 없다 */ } location.reload(); });
   $("#book-share").addEventListener("click", (e) => send(Store.read().pairs.slice(0, 10).map((p) => `${p.a.name}, ${p.b.name}: ${KINDS[p.kind]}`).join("\n"), `${location.origin}${BASE}/check/`, e.target));
 }
 

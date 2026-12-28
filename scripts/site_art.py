@@ -20,6 +20,7 @@ ICON = {
     "where": '<path d="M19.5 10V5A1.5 1.5 0 0 0 18 3.5H6A1.5 1.5 0 0 0 4.5 5v14A1.5 1.5 0 0 0 6 20.5h5"/><path d="M8 7.5h8M8 11h3.5"/><circle cx="15.5" cy="15" r="3.5"/><path d="m18 17.5 3 3"/>',
     "found": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.8 10.7l2 2 3.5-4"/>',
     "ingredient": '<path d="M4 12.5h16a8 8 0 0 1-5 7.5H9a8 8 0 0 1-5-7.5z"/><path d="M8 9.5c-1.2-1.8 1.2-2.7 0-5M12 9.5c-1.2-1.8 1.2-2.7 0-5M16 9.5c-1.2-1.8 1.2-2.7 0-5"/>',
+    "scan": '<path d="M3.5 8V5A1.5 1.5 0 0 1 5 3.5h3M16 3.5h3A1.5 1.5 0 0 1 20.5 5v3M20.5 16v3a1.5 1.5 0 0 1-1.5 1.5h-3M8 20.5H5A1.5 1.5 0 0 1 3.5 19v-3"/><path d="M7 9.5v5M10.3 9.5v5M13.7 9.5v5M17 9.5v5"/>',
     "price": '<path d="M4 11.5V5.5A1.5 1.5 0 0 1 5.5 4h6l8.5 8.5a1.5 1.5 0 0 1 0 2L14.5 20a1.5 1.5 0 0 1-2 0z"/><circle cx="8.3" cy="8.3" r="1.3"/><path d="m11.5 14.5 3-3"/>',
     "calendar": '<path d="M5 5.5h14A1.5 1.5 0 0 1 20.5 7v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5zM3.5 10h17M8 3.5v4M16 3.5v4"/><path d="M8 14h3M8 17h6"/>',
     "share": '<path d="M12 14.5v-11M8 7l4-3.5L16 7"/><path d="M8 10.5H6A1.5 1.5 0 0 0 4.5 12v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/>',
@@ -194,9 +195,9 @@ def back(shape, side, name, maker, labels=("등록 이름", "제조업소")):
     return f"""<svg viewBox="0 0 200 262" aria-hidden="true" class="pouch">{SHADOW}<path d="M12 22 28 8H190V240L176 252H12Z" fill="{dark}"/><path d="M12 22 28 8H190L176 22Z" fill="{base}"/><path d="M12 22H176V252H12Z" fill="{WHITE}"/><path d="M12 22H176V44H12ZM12 232H176V252H12Z" fill="{base}"/><path d="M12 22H176V252H12Z" fill="none" stroke="{INK}" stroke-width="1.2" opacity=".35"/>{table}</svg>"""
 
 
-def seal(cls="seal"):
-    """번호가 맞물리면 찍히는 붉은 도장. 글자는 윤곽선이라 어느 기기에서나 같다."""
-    return f'<svg class="{cls}" viewBox="0 0 120 120" aria-hidden="true"><path fill="var(--slip,none)" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round" d="M9 11 60 8l51 3 2 49-3 51-50 2-51-3-2-50z"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M17 18l43-2 43 2 1 42-2 43-42 1-43-2-1-42z"/><path fill="currentColor" d="{LETTERS["seal"]}"/><g stroke="var(--nick,#FBFAF6)" stroke-width="1.5" stroke-linecap="round" opacity=".85"><path d="M30 9l7 1M104 92l6 3M12 88l3 9M70 111l9-1M44 52l3 4M88 71l5 2M61 14l2 6M27 74l5-1"/></g></svg>'
+def seal(cls="seal", word="seal"):
+    """번호가 맞물리면 찍히는 붉은 도장. word가 born이면 /scan/의 '등록' 도장. 글자는 윤곽선이라 어느 기기에서나 같다."""
+    return f'<svg class="{cls}" viewBox="0 0 120 120" aria-hidden="true"><path fill="var(--slip,none)" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round" d="M9 11 60 8l51 3 2 49-3 51-50 2-51-3-2-50z"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M17 18l43-2 43 2 1 42-2 43-42 1-43-2-1-42z"/><path fill="currentColor" d="{LETTERS[word]}"/><g stroke="var(--nick,#FBFAF6)" stroke-width="1.5" stroke-linecap="round" opacity=".85"><path d="M30 9l7 1M104 92l6 3M12 88l3 9M70 111l9-1M44 52l3 4M88 71l5 2M61 14l2 6M27 74l5-1"/></g></svg>'
 
 
 def wordmark():

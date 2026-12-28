@@ -45,9 +45,25 @@ def load():
     return _data
 
 
+_scan = None
+
+
+def scan_facts():
+    """뒷면 번호로 찾는 쪽(/scan/)의 숫자. totals는 data/scan/totals.json에서 센 값, top은 AI가 권한 제품이 많이 모인 업소 다섯 곳(scan_join.together가 묶은 수), wide는 둘이나 세 업소에 이어진 이름의 수."""
+    global _scan
+    if _scan is None:
+        import scan_join as join
+        items, top = join.items(), []
+        for h, x in sorted(join.recommended().items(), key=lambda x: (-len(x[1]), x[0]))[:5]:
+            home, q = join.homes()[h], x[0]["q"][0][0]
+            top.append({"no": h, "name": home["name"], "area": home["area"], "n": home["n"], "ai": len(x), "items": [{"slug": y["names"][0][0], "name": y["names"][0][1]} for y in x], "ask": {"slug": q, "text": join.question(q)}})
+        _scan = {"totals": join.read("totals.json"), "top": top, "wide": sum(len({r[2] for r in x["regs"]}) > 1 for x in items["items"].values())}
+    return _scan
+
+
 def at(path):
-    """자료 안의 자리. at("fields.coin.sib") → 12"""
-    v = load()
+    """자료 안의 자리. at("fields.coin.sib") → 12. scan.으로 시작하면 /scan/의 자료(scan_facts)를 본다."""
+    v = {"scan": scan_facts()} if path.startswith("scan.") else load()
     for k in path.split("."):
         v = v[int(k)] if isinstance(v, list) else v[k]
     return v
@@ -164,13 +180,13 @@ def section(body, cls="", ident=""):
     return f'<section{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}{f" id={chr(34)}{ident}{chr(34)}" if ident else ""}><div class="wrap">{body}</div></section>'
 
 
-def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip=""):
-    """tip은 머리 오른쪽에 놓는 한 줄(첫 화면의 이번 주 띠)."""
+def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip="", scripts=(), styles=(), week="", checked="2026-12-24, 2026-12-26 확인"):
+    """tip은 머리 오른쪽에 놓는 한 줄(첫 화면의 이번 주 띠). scripts와 styles는 그 쪽에서만 쓰는 파일. week와 checked는 발에 적는 측정 주와 등록 기록을 본 날."""
     from site_art import ic, seal
     d = load()
     canonical = f'<link rel="canonical" href="{SITE_URL}/{quote(path)}">\n<meta property="og:url" content="{SITE_URL}/{quote(path)}">\n' if SITE_URL else ""
     og_url = f"{SITE_URL}/{quote(og)}" if SITE_URL else url(og)
-    nav = [("check/", "맞대기", "match"), ("play/", "놀이", "cup"), ("note/", "수첩", "note"), ("where/", "번호 위치", "where"), ("found/", "찾은 것", "found")]
+    nav = [("scan/", "비추기", "scan"), ("check/", "맞대기", "match"), ("play/", "놀이", "cup"), ("note/", "수첩", "note"), ("found/", "찾은 것", "found")]
     links = "".join(f'<a href="{url(p)}"{" aria-current=page" if p == path else ""}>{ic(i)}<span>{t}</span></a>' for p, t, i in nav)
     robots = "" if index else '<meta name="robots" content="noindex">\n'
     doc = f"""<!doctype html>
@@ -194,7 +210,7 @@ def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip=""):
 <link rel="alternate" type="application/rss+xml" title="{NAME}: 주마다 달라진 형제" href="{url('feed.xml')}">
 <link rel="icon" href="{url('assets/icon.svg')}" type="image/svg+xml">
 <link rel="preload" href="{url('assets/title.woff2')}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{url('assets/style.css')}">
+<link rel="stylesheet" href="{url('assets/style.css')}">{"".join(f'<link rel="stylesheet" href="{url("assets/" + x)}">' for x in styles)}
 <script>document.documentElement.className = "js"</script>
 </head>
 <body class="{cls}" data-base="{BASE}" data-week="{d['latest_week']}">
@@ -205,13 +221,13 @@ def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip=""):
 {body}
 </main>
 <footer class="foot"><div class="wrap">
-<p class="s"><b>출처: <a href="https://www.genrank.com">GenRank.com</a></b> (AI 답 원문과 추천 항목, 최근 측정 주 {d['latest_week']}).</p>
-<p class="s">번호와 제조 업소는 <a href="{FOOD_VIEW}">식품안전나라</a> (2026-12-24, 2026-12-26 확인), 포장 사진은 {SHOT}.</p>
+<p class="s"><b>출처: <a href="https://www.genrank.com">GenRank.com</a></b> (AI 답 원문과 추천 항목, 최근 측정 주 {week or d['latest_week']}).</p>
+<p class="s">번호와 제조 업소는 <a href="{FOOD_VIEW}">식품안전나라</a> ({checked}), 포장 사진은 {SHOT}.</p>
 <details class="know"><summary>알아둘 것</summary><p>{HONEST} AI가 이름을 꺼낸 횟수는 품질이나 판매 순위가 아닙니다. 형제 확인서는 놀이용이며 실제 증명서가 아닙니다. 이 사이트는 여기 나오는 회사들과 관계가 없습니다.</p></details>
-<p class="footlinks"><a href="{url('about/')}">방법과 한계</a><a href="{url('found/')}#fields">분야별 형제</a><a href="{url('week/')}">주별 기록</a><a href="{url('market/')}">직접 찍은 사진</a></p>
+<p class="footlinks"><a href="{url('where/')}">번호 위치</a><a href="{url('about/')}">방법과 한계</a><a href="{url('found/')}#fields">분야별 형제</a><a href="{url('week/')}">주별 기록</a><a href="{url('market/')}">직접 찍은 사진</a></p>
 </div></footer>
 <template id="bits">{ic("out", "out")}{ic("note", "note")}{ic("match", "match")}{seal()}</template>
-<script src="{url('assets/app.js')}" defer></script>
+<script src="{url('assets/app.js')}" defer></script>{"".join(f'<script src="{url("assets/" + x)}" defer></script>' for x in scripts)}
 </body>
 </html>
 """

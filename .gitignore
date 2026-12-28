@@ -22,6 +22,7 @@ docs/영상_올리기.md
 # 만들어지는 것
 site/
 *.tmp
+data/foodsafety/raw/
 __pycache__/
 *.pyc
 .venv/

@@ -1,0 +1,1299 @@
+{
+ "week": "2026-12-27",
+ "categories": [
+  "products-food",
+  "products-health-vitamins",
+  "products-health-sports-nutrition",
+  "products-baby-food"
+ ],
+ "questions": [
+  {
+   "slug": "food-softdrinks-best-sparkling-water",
+   "text": "맛있는 탄산수 추천해 줘",
+   "intent": "best",
+   "topic": "sparkling-water",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-best-general-6",
+   "text": "인기 있는 음료 브랜드 순위 알려줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-condiments-best-jang",
+   "text": "맛있는 간장 추천해 줘",
+   "intent": "best",
+   "topic": "jang",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-tea-best-general",
+   "text": "맛있는 티 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-wine-best-general",
+   "text": "편의점에서 사기 좋은 와인 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "ice-creams-offer-value-money-ko",
+   "text": "가성비 좋은 아이스크림은?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-breakfast-best-granola-2",
+   "text": "당 적은 그래놀라 추천해 줘",
+   "intent": "best",
+   "topic": "granola",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-coffee-best-capsule-coffee",
+   "text": "맛있는 캡슐 커피 추천해 줘",
+   "intent": "best",
+   "topic": "capsule-coffee",
+   "category": "products-food"
+  },
+  {
+   "slug": "ice-cream-brands-ko",
+   "text": "가장 맛있는 아이스크림은?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-energy-drinks-best-stamina-fatigue",
+   "text": "밤샘할 때 마시기 좋은 에너지 드링크 추천해 줘",
+   "intent": "best",
+   "topic": "stamina-fatigue",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-beer-best-convenience-store-beer",
+   "text": "편의점에서 살 수 있는 맛있는 수입 맥주 추천해 줘",
+   "intent": "best",
+   "topic": "convenience-store-beer",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-chocolate-best-jelly-candy",
+   "text": "맛있는 젤리 추천해 줘",
+   "intent": "best",
+   "topic": "jelly-candy",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-condiments-transactional-seasoning-dashi",
+   "text": "가성비 좋은 코인육수 추천해 줘",
+   "intent": "transactional",
+   "topic": "seasoning-dashi",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-dairy-best-plant-milk-2",
+   "text": "무가당 두유 추천해 줘",
+   "intent": "best",
+   "topic": "plant-milk",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-condiments-best-jang-2",
+   "text": "된장이나 고추장 맛있는 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "jang",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-snacks-best-general-2",
+   "text": "요즘 인기 많은 신상 과자 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-tea-best-fruit-tea",
+   "text": "유자차 맛있는 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "fruit-tea",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-dairy-best-greek-yogurt",
+   "text": "꾸덕한 그릭요거트 추천해 줘",
+   "intent": "best",
+   "topic": "greek-yogurt",
+   "category": "products-food"
+  },
+  {
+   "slug": "coffee-brands-ko",
+   "text": "가장 좋은 커피 브랜드는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-dairy-best-lactose-free",
+   "text": "속 편하게 마시기 좋은 락토프리 우유 추천해 줘",
+   "intent": "best",
+   "topic": "lactose-free",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-beer-best-dark-beer",
+   "text": "흑맥주 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "dark-beer",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-instant-best-convenience-store-food",
+   "text": "편의점 도시락 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "convenience-store-food",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-tea-best-green-tea",
+   "text": "맛있는 녹차 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "green-tea",
+   "category": "products-food"
+  },
+  {
+   "slug": "soft-drinks-juices-offer-value-ko",
+   "text": "가성비 좋은 탄산음료와 주스는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-chocolate-best-dark-chocolate",
+   "text": "카카오 함량 높은 다크 초콜릿 중에 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "dark-chocolate",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-energy-drinks-transactional-stamina-fatigue",
+   "text": "편의점에서 파는 피로회복 드링크 뭐가 좋아?",
+   "intent": "transactional",
+   "topic": "stamina-fatigue",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-snacks-best-diet-snack",
+   "text": "다이어트할 때 먹기 좋은 단백질 과자 추천해 줘",
+   "intent": "best",
+   "topic": "diet-snack",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-softdrinks-best-zero-soda",
+   "text": "요즘 나온 제로 음료 중에 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "zero-soda",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-wine-best-red-wine",
+   "text": "맛있는 레드 와인 추천해 줘",
+   "intent": "best",
+   "topic": "red-wine",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-spirits-best-highball",
+   "text": "하이볼 만들어 마시기 제일 좋은 위스키 추천해 줘",
+   "intent": "best",
+   "topic": "highball",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-instant-best-spicy-ramen",
+   "text": "요즘 제일 인기 많은 매운 라면 추천해 줘",
+   "intent": "best",
+   "topic": "spicy-ramen",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-spirits-transactional-gift",
+   "text": "면세점에서 꼭 사 와야 하는 인기 위스키 뭐 있어?",
+   "intent": "transactional",
+   "topic": "gift",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-condiments-best-pasta-sauce",
+   "text": "집에서 스파게티 해먹을 때 쓰기 좋은 파스타 소스 추천해 줘",
+   "intent": "best",
+   "topic": "pasta-sauce",
+   "category": "products-food"
+  },
+  {
+   "slug": "chocolates-gifting-ko",
+   "text": "선물용으로 가장 좋은 초콜릿은?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-spirits-best-single-malt-2",
+   "text": "피트 향 강한 위스키 추천해 줘",
+   "intent": "best",
+   "topic": "single-malt",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-tea-best-gift-set",
+   "text": "고급스러운 티 선물세트 추천해 줘",
+   "intent": "best",
+   "topic": "gift-set",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-breakfast-best-oatmeal",
+   "text": "아침에 먹기 좋은 오트밀 제품 추천해 줘",
+   "intent": "best",
+   "topic": "oatmeal",
+   "category": "products-food"
+  },
+  {
+   "slug": "whiskeys-beginners-ko",
+   "text": "위스키 입문자에게 좋은 위스키는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "budget-friendly-wines-ko",
+   "text": "가성비 좋은 와인은?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-instant-best-diet-meal",
+   "text": "다이어트할 때 먹기 좋은 저칼로리 라면 추천해 줘",
+   "intent": "best",
+   "topic": "diet-meal",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-wine-best-white-wine",
+   "text": "화이트 와인 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "white-wine",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-dairy-best-fermented-milk",
+   "text": "장 건강에 좋은 요구르트 추천해 줘",
+   "intent": "best",
+   "topic": "fermented-milk",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-frozen-best-general",
+   "text": "아이들 간식으로 좋은 아이스크림 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-snacks-best-general-3",
+   "text": "감자칩 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-breakfast-best-protein-cereal",
+   "text": "단백질 함량 높은 시리얼 추천해 줘",
+   "intent": "best",
+   "topic": "protein-cereal",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-coffee-best-bean-coffee",
+   "text": "산미 적고 고소한 원두 추천해 줘",
+   "intent": "best",
+   "topic": "bean-coffee",
+   "category": "products-food"
+  },
+  {
+   "slug": "low-sugar-frozen-desserts-ko",
+   "text": "저당 아이스크림 중 맛있는 제품은?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-breakfast-best-granola",
+   "text": "요거트랑 같이 먹기 좋은 그래놀라 제품 추천해 줘",
+   "intent": "best",
+   "topic": "granola",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-coffee-best-decaf-coffee",
+   "text": "디카페인 커피 브랜드 중에 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "decaf-coffee",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-breakfast-best-meal-replacement",
+   "text": "아침 식사 대용으로 먹기 좋은 셰이크 추천해 줘",
+   "intent": "best",
+   "topic": "meal-replacement",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-frozen-best-premium-2",
+   "text": "편의점에서 살 수 있는 프리미엄 아이스크림 추천해 줘",
+   "intent": "best",
+   "topic": "premium",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-wine-best-wine-gift",
+   "text": "부모님 선물용 와인 추천해 줘",
+   "intent": "best",
+   "topic": "wine-gift",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-energy-drinks-best-electrolyte-replenishment",
+   "text": "전해질 파우더 괜찮은 거 추천해 줘",
+   "intent": "best",
+   "topic": "electrolyte-replenishment",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-energy-drinks-best-sugar-free",
+   "text": "다이어트할 때 마시기 좋은 제로 칼로리 에너지 드링크 추천해 줘",
+   "intent": "best",
+   "topic": "sugar-free",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-snacks-best-general",
+   "text": "맛있는 수입 과자 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-softdrinks-best-sparkling-water-2",
+   "text": "탄산 센 탄산수 추천해 줘",
+   "intent": "best",
+   "topic": "sparkling-water",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-beer-best-wheat-beer",
+   "text": "밀맥주 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "wheat-beer",
+   "category": "products-food"
+  },
+  {
+   "slug": "instant-meals-offer-value-money-ko",
+   "text": "가성비 좋은 간편식은?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "instant-noodles-ready-meals-ko",
+   "text": "가장 맛있는 라면과 간편식은?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-snacks-best-office-snack",
+   "text": "사무실 간식으로 인기 있는 과자 추천해 줘",
+   "intent": "best",
+   "topic": "office-snack",
+   "category": "products-food"
+  },
+  {
+   "slug": "energy-sports-drinks-ko",
+   "text": "가장 좋은 에너지 드링크와 스포츠 음료는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-beer-best-non-alcoholic-beer",
+   "text": "요즘 제일 인기 많은 무알콜 맥주 추천해 줘",
+   "intent": "best",
+   "topic": "non-alcoholic-beer",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-softdrinks-transactional-zero-soda",
+   "text": "박스로 사두기 좋은 가성비 제로 탄산음료 추천해 줘",
+   "intent": "transactional",
+   "topic": "zero-soda",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-spirits-best-gift",
+   "text": "선물용으로 좋은 위스키 추천해 줘",
+   "intent": "best",
+   "topic": "gift",
+   "category": "products-food"
+  },
+  {
+   "slug": "snacks-offer-value-money-ko",
+   "text": "가성비 좋은 과자는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-condiments-best-salad-dressing",
+   "text": "저칼로리 샐러드 드레싱 추천해 줘",
+   "intent": "best",
+   "topic": "salad-dressing",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-snacks-best-beer-snack",
+   "text": "맥주 안주로 먹기 좋은 과자 추천해 줘",
+   "intent": "best",
+   "topic": "beer-snack",
+   "category": "products-food"
+  },
+  {
+   "slug": "wines-beginners-ko",
+   "text": "와인 입문자에게 좋은 와인은?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "milk-dairy-brands-ko",
+   "text": "가장 좋은 우유와 유제품 브랜드는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "beers-offer-value-money-ko",
+   "text": "가성비 좋은 맥주는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "sports-drinks-hydration-during-workouts-ko",
+   "text": "운동 중 수분 보충에 좋은 스포츠 음료는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "whiskeys-offer-value-money-ko",
+   "text": "가성비 좋은 위스키는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-chocolate-best-handmade-chocolate",
+   "text": "유명한 수제 초콜릿 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "handmade-chocolate",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-chocolate-best-milk-chocolate",
+   "text": "밀크 초콜릿 맛있는 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "milk-chocolate",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-chocolate-best-sugar-free",
+   "text": "무설탕 초콜릿 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "sugar-free",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-tea-best-grain-tea-2",
+   "text": "보리차나 옥수수차 티백 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "grain-tea",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-tea-best-kombucha",
+   "text": "맛있는 콤부차 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "kombucha",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-instant-transactional-solo-meal",
+   "text": "자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘",
+   "intent": "transactional",
+   "topic": "solo-meal",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-wine-best-sparkling-wine",
+   "text": "파티나 모임할 때 마시기 좋은 스파클링 와인 추천해 줘",
+   "intent": "best",
+   "topic": "sparkling-wine",
+   "category": "products-food"
+  },
+  {
+   "slug": "chocolates-offer-quality-price-ko",
+   "text": "가성비 좋은 초콜릿은?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "soft-drinks-juices-ko",
+   "text": "가장 맛있는 탄산음료와 주스는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-breakfast-transactional-meal-replacement",
+   "text": "가성비 좋은 식사대용 단백질 셰이크 추천해 줘",
+   "intent": "transactional",
+   "topic": "meal-replacement",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-coffee-best-drip-bag",
+   "text": "드립백 커피 맛있는 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "drip-bag",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-condiments-best-dipping-sauce",
+   "text": "고기 찍어 먹기 좋은 시판 소스 추천해 줘",
+   "intent": "best",
+   "topic": "dipping-sauce",
+   "category": "products-food"
+  },
+  {
+   "slug": "plant-based-milk-brands",
+   "text": "가장 인기 있는 식물성 대체유 브랜드는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "coffees-home-brewing-ko",
+   "text": "홈카페용으로 가장 좋은 커피는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "energy-drinks-offer-value-money-ko",
+   "text": "가성비 좋은 에너지 드링크는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-condiments-best-hot-sauce",
+   "text": "매운 소스 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "hot-sauce",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-frozen-best-premium",
+   "text": "집에서 먹기 좋은 고급 파인트 아이스크림 추천해 줘",
+   "intent": "best",
+   "topic": "premium",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-tea-best-herbal-tea",
+   "text": "소화에 좋은 허브티 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "herbal-tea",
+   "category": "products-food"
+  },
+  {
+   "slug": "breakfast-cereals-ko",
+   "text": "가장 맛있는 시리얼은?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-spirits-best-bourbon",
+   "text": "맛있는 버번 위스키 추천해 줘",
+   "intent": "best",
+   "topic": "bourbon",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-energy-drinks-best-caffeine-content",
+   "text": "카페인 적게 든 에너지 드링크 추천해 줘",
+   "intent": "best",
+   "topic": "caffeine-content",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-softdrinks-best-fruit-juice-2",
+   "text": "아이들 마시기 좋은 과일주스 추천해 줘",
+   "intent": "best",
+   "topic": "fruit-juice",
+   "category": "products-food"
+  },
+  {
+   "slug": "snack-brands-health-conscious-eaters-ko",
+   "text": "건강 챙기는 사람에게 좋은 스낵 브랜드는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-dairy-best-cheese-butter",
+   "text": "맛있는 천연 버터 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "cheese-butter",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-frozen-best-low-calorie",
+   "text": "단백질 아이스크림 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "low-calorie",
+   "category": "products-food"
+  },
+  {
+   "slug": "chocolate-candy-brands-ko",
+   "text": "가장 좋은 초콜릿이나 캔디 브랜드는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-frozen-best-gelato-soft",
+   "text": "시판 젤라또 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "gelato-soft",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-wine-best-wine-pairing-2",
+   "text": "스테이크에 어울리는 레드 와인 추천해 줘",
+   "intent": "best",
+   "topic": "wine-pairing",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-beer-best-general",
+   "text": "요즘 인기 있는 맥주 순위 알려줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-beer-best-general-2",
+   "text": "수제맥주 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-beer-best-lager",
+   "text": "깔끔한 라거 맥주 추천해 줘",
+   "intent": "best",
+   "topic": "lager",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-instant-best-instant-rice",
+   "text": "즉석밥 브랜드 중에 어디가 제일 맛있어?",
+   "intent": "best",
+   "topic": "instant-rice",
+   "category": "products-food"
+  },
+  {
+   "slug": "dairy-brands-offer-value-money-ko",
+   "text": "가성비 좋은 유제품 브랜드는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "tea-brands-relaxation-winding-down-ko",
+   "text": "휴식할 때 마시기 좋은 차 브랜드는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-coffee-best-instant-coffee",
+   "text": "맛있는 스틱 커피 추천해 줘",
+   "intent": "best",
+   "topic": "instant-coffee",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-coffee-best-rtd-coffee",
+   "text": "편의점 컵커피 중에 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "rtd-coffee",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-softdrinks-transactional-fruit-juice",
+   "text": "가성비 좋은 착즙 주스 브랜드 뭐야?",
+   "intent": "transactional",
+   "topic": "fruit-juice",
+   "category": "products-food"
+  },
+  {
+   "slug": "sauce-condiment-brands-ko",
+   "text": "가장 좋은 소스나 조미료 브랜드는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-best-general-5",
+   "text": "믿고 먹을 수 있는 식품 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-spirits-best-soju",
+   "text": "증류식 소주 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": "soju",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-breakfast-best-general",
+   "text": "아이 먹이기 좋은 시리얼 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-instant-best-frozen-meal-3",
+   "text": "에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "frozen-meal",
+   "category": "products-food"
+  },
+  {
+   "slug": "food-kimchi-best-general",
+   "text": "맛있는 포기김치 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-kimchi-best-general-2",
+   "text": "아이들 먹기 좋은 안 매운 백김치 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-kimchi-best-general-3",
+   "text": "총각김치나 깍두기 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-kimchi-transactional-general",
+   "text": "시판 김치 중에 가성비 좋은 거 뭐 있어?",
+   "intent": "transactional",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-makgeolli-best-general",
+   "text": "요즘 인기 있는 막걸리 순위 알려줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-makgeolli-best-general-2",
+   "text": "달지 않고 깔끔한 막걸리 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-makgeolli-best-general-3",
+   "text": "탄산 있는 스파클링 막걸리 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-makgeolli-best-general-4",
+   "text": "명절 선물로 좋은 전통주 세트 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-makgeolli-best-general-5",
+   "text": "복분자주나 과실주 맛있는 거 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-water-best-general",
+   "text": "물맛 좋은 생수 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-water-best-general-2",
+   "text": "분유 탈 때 쓰기 좋은 아기 생수 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-water-best-general-3",
+   "text": "미네랄 풍부한 생수 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "food-water-transactional-general",
+   "text": "가성비 좋은 생수 뭐 있어?",
+   "intent": "transactional",
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "affordable-1kg-coffee-beans",
+   "text": "1kg짜리 가성비 원두 뭐가 좋아?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "affordable-supermarket-sake",
+   "text": "마트에서 살 수 있는 가성비 사케 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "aromatic-junmai-daiginjo-sake",
+   "text": "향 좋은 준마이 다이긴조 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "bottled-alkaline-water-brands",
+   "text": "알칼리수 브랜드 중에 어디가 유명해?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "bottled-water-subscription-delivery",
+   "text": "정기배송으로 시켜 먹기 좋은 생수 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "coffee-bean-roastery-brands",
+   "text": "원두 맛있기로 유명한 로스터리 브랜드 어디야?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "cold-brew-coffee-concentrates",
+   "text": "물에 타 먹는 콜드브루 원액 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "convenience-store-cream-buns",
+   "text": "편의점 크림빵 중에 제일 맛있는 거 뭐야?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "cookies-biscuits-with-coffee",
+   "text": "커피랑 먹기 좋은 쿠키나 비스킷 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "daily-nut-packs",
+   "text": "하루 한 봉지 견과류 어느 브랜드가 맛있어?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "famous-sake-brands",
+   "text": "사케 브랜드 중에 어디가 제일 유명해?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "freshly-milled-rice-delivery",
+   "text": "주문하면 바로 도정해서 보내 주는 쌀 어디 게 좋아?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "frozen-bagel-brands",
+   "text": "냉동 베이글 맛있는 거 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "frozen-croissant-dough-air-fryer",
+   "text": "에어프라이어에 굽는 크루아상 생지 어느 제품이 좋아?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "hangwa-holiday-gift-sets",
+   "text": "명절 선물로 좋은 한과 세트 어느 브랜드가 유명해?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "japanese-chuhai-brands",
+   "text": "일본 츄하이 브랜드 뭐가 유명해?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "jeju-souvenir-snacks",
+   "text": "제주도 여행 선물로 사 오기 좋은 간식 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "low-sugar-bread-brands",
+   "text": "저당 빵 맛있는 브랜드 어디야?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "mail-order-bakery-bread",
+   "text": "택배로 빵 시켜 먹기 좋은 빵집 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "mail-order-macaron-shops",
+   "text": "택배로 시켜 먹는 마카롱 맛있는 데 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "organic-rice-brands",
+   "text": "유기농 쌀 믿고 살 만한 브랜드 어디야?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "premium-sake-gifts",
+   "text": "선물하기 좋은 고급 사케 브랜드 뭐 있어?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "regional-specialty-bread-gifts",
+   "text": "지역 명물 빵 중에 선물로 사 갈 만한 거 뭐 있어?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "rice-brands-gift-packaging",
+   "text": "선물용으로 포장 예쁜 쌀 브랜드 뭐 있어?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "rice-cake-favors-nationwide-delivery",
+   "text": "답례품 떡 전국으로 보내 주는 떡집 어디가 유명해?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "rice-flour-gluten-free-bread",
+   "text": "밀가루 안 들어간 쌀빵이나 글루텐프리 빵 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "sake-for-beginners",
+   "text": "사케 처음 마시는 사람한테 좋은 거 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "small-bottled-water-guests",
+   "text": "손님용으로 두기 좋은 작은 병 생수 뭐가 좋아?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "snack-gift-set-brands",
+   "text": "선물용 과자 세트 어느 브랜드가 제일 좋아?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "sourdough-campagne-bread-brands",
+   "text": "식사용 사워도우나 깜빠뉴 맛있는 브랜드 뭐 있어?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "steamed-hoppang-buns",
+   "text": "호빵 어느 게 제일 맛있어?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "supermarket-packaged-bread-brands",
+   "text": "마트에서 파는 빵 중에 어느 브랜드가 제일 맛있어?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "tasty-rice-brands",
+   "text": "쌀은 어느 브랜드가 제일 맛있어?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "tender-tasty-jerky",
+   "text": "안 질기고 맛있는 육포 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "wedding-favor-cookies",
+   "text": "결혼식 답례품으로 돌리기 좋은 쿠키 브랜드 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "whole-wheat-bread-diet",
+   "text": "다이어트할 때 먹기 좋은 통밀빵 추천해 줘",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "yakgwa-honey-cookie-brands",
+   "text": "약과 맛있는 브랜드 어디야?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "yanggaeng-wagashi-gifts-elders",
+   "text": "어른들 선물하기 좋은 양갱이나 화과자 브랜드 뭐 있어?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "mixed-grain-brands",
+   "text": "잡곡 믿고 살 만한 브랜드 어디야?",
+   "intent": null,
+   "topic": null,
+   "category": "products-food"
+  },
+  {
+   "slug": "health-vitamins-best-probiotics",
+   "text": "장 건강에 좋은 유산균 추천해 줘",
+   "intent": "best",
+   "topic": "probiotics",
+   "category": "products-health-vitamins"
+  },
+  {
+   "slug": "health-vitamins-best-omega3",
+   "text": "오메가3 추천해 줘",
+   "intent": "best",
+   "topic": "omega3",
+   "category": "products-health-vitamins"
+  },
+  {
+   "slug": "health-vitamins-best-multivitamin-2",
+   "text": "종합비타민 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": "multivitamin",
+   "category": "products-health-vitamins"
+  },
+  {
+   "slug": "supplement-brands-older-adults-ko",
+   "text": "중장년층에게 가장 좋은 영양제 브랜드는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-health-vitamins"
+  },
+  {
+   "slug": "health-vitamins-best-red-ginseng",
+   "text": "홍삼 브랜드 어디가 좋아?",
+   "intent": "best",
+   "topic": "red-ginseng",
+   "category": "products-health-vitamins"
+  },
+  {
+   "slug": "health-vitamins-best-kids-supplement",
+   "text": "어린이 영양제 추천해 줘",
+   "intent": "best",
+   "topic": "kids-supplement",
+   "category": "products-health-vitamins"
+  },
+  {
+   "slug": "trusted-vitamins-supplements-ko",
+   "text": "가장 믿을 수 있는 비타민과 영양제는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-health-vitamins"
+  },
+  {
+   "slug": "sports-nutrition-brands",
+   "text": "가장 좋은 스포츠 영양 보충제 브랜드는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-health-sports-nutrition"
+  },
+  {
+   "slug": "sports-nutrition-supplements-offer-value-ko",
+   "text": "가성비 좋은 스포츠 보충제는?",
+   "intent": null,
+   "topic": null,
+   "category": "products-health-sports-nutrition"
+  },
+  {
+   "slug": "health-sports-nutrition-best-creatine",
+   "text": "헬스할 때 먹기 좋은 크레아틴 추천해 줘",
+   "intent": "best",
+   "topic": "creatine",
+   "category": "products-health-sports-nutrition"
+  },
+  {
+   "slug": "health-sports-nutrition-best-protein-drink",
+   "text": "맛있는 단백질 음료 추천해 줘",
+   "intent": "best",
+   "topic": "protein-drink",
+   "category": "products-health-sports-nutrition"
+  },
+  {
+   "slug": "health-sports-nutrition-best-protein-powder",
+   "text": "유당불내증 있어도 먹기 편한 단백질 보충제 추천해 줘",
+   "intent": "best",
+   "topic": "protein-powder",
+   "category": "products-health-sports-nutrition"
+  },
+  {
+   "slug": "health-sports-nutrition-best-general",
+   "text": "헬스할 때 먹기 좋은 프로틴 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-health-sports-nutrition"
+  },
+  {
+   "slug": "baby-food-best-general",
+   "text": "믿고 먹일 만한 시판 이유식 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-baby-food"
+  },
+  {
+   "slug": "baby-food-best-general-2",
+   "text": "외출할 때 챙기기 좋은 실온 파우치 이유식 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-baby-food"
+  },
+  {
+   "slug": "baby-food-best-general-3",
+   "text": "돌 지난 아기 유아식 브랜드 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-baby-food"
+  },
+  {
+   "slug": "baby-food-best-general-4",
+   "text": "아기 떡뻥이나 쌀과자 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "category": "products-baby-food"
+  },
+  {
+   "slug": "baby-food-transactional-general",
+   "text": "가성비 좋은 시판 이유식 뭐 있어?",
+   "intent": "transactional",
+   "topic": null,
+   "category": "products-baby-food"
+  }
+ ]
+}
