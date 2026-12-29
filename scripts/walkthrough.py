@@ -307,15 +307,18 @@ def play_flow(b, ok, shot, root, phone):
     c3.close()
     ok(f"놀이: 화면 오류 없음 {errors}", not errors)
     c.close()
-    c = b.new_context(viewport={"width": 1280, "height": 800})
-    pg = c.new_page()
-    pg.goto(root + "play/")
-    pg.locator("#cups .cup").first.focus()
-    pg.keyboard.press("Enter")
-    pg.wait_for_function("document.querySelectorAll('#cups .cup.open').length === 2")
-    pg.wait_for_timeout(100)
-    if not pg.locator("#cups .cup.kin").count():
-        ok("놀이: 자판만으로도 다음 것에 초점이 놓임", pg.evaluate("document.activeElement.matches('.cup:not(.open)')"))
+    for _ in range(12):  # 섞는 차례는 그때그때 다르다. 첫 두 개가 형제면 판이 끝나 볼 것이 없으므로 새로 섞는다. 그래야 시험의 가짓수가 늘 같다
+        c = b.new_context(viewport={"width": 1280, "height": 800})
+        pg = c.new_page()
+        pg.goto(root + "play/")
+        pg.locator("#cups .cup").first.focus()
+        pg.keyboard.press("Enter")
+        pg.wait_for_function("document.querySelectorAll('#cups .cup.open').length === 2")
+        pg.wait_for_timeout(100)
+        if not pg.locator("#cups .cup.kin").count():
+            break
+        c.close()
+    ok("놀이: 자판만으로도 다음 것에 초점이 놓임", pg.evaluate("document.activeElement.matches('.cup:not(.open)')"))
     c.close()
     c = b.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
     pg = c.new_page()

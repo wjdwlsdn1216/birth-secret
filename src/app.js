@@ -108,7 +108,11 @@ const Finds = {
   put(v) { const list = this.read(), old = list.find((x) => this.id(x) === this.id(v)); if (old && v.pin === undefined) v.pin = old.pin; return this.write([v, ...list.filter((x) => x !== old)]); },
   /** 그 기록의 업소들에 등록된, AI가 권한 제품. 두 업소에 함께 있는 것은 한 번만. */
   ai(v) { const seen = new Set(); return v.rows.flatMap((r) => (r.home.m || []).map((m) => ({ m, r }))).filter(({ m }) => !m.s.some(([s]) => seen.has(s)) && m.s.forEach(([s]) => seen.add(s)) === undefined); },
-  title: (v) => v.rows.find((r) => r.name)?.name || v.bar?.name || v.rows[0].home.n,
+  /** 제목은 만든 집이다. 제품 이름(item)은 어느 포장에서 찾았는지 알아보는 데 쓴다. */
+  call: (v, r) => (v.rows.some((x) => x.h !== r.h && x.home.n === r.home.n) ? `${r.home.n}(${r.h})` : r.home.n), homes(v) { return [...new Set(v.rows.map((r) => this.call(v, r)))]; }, // 이름이 같은 두 업소는 번호 앞 11자리로 가른다
+  title(v) { return this.homes(v).join(", "); },
+  item: (v) => [...new Set(v.rows.map((r) => r.name).filter(Boolean))].join(", ") || v.bar?.name || "",
+  full(v) { return [this.title(v), this.item(v)].filter(Boolean).join(", "); },
   href: (v) => `${BASE}/scan/#no=${v.nos.join(",")}`,
 };
 
@@ -776,10 +780,10 @@ async function finds() {
   const rows = list.map((v) => {
     const li = el("li", "kept"), a = el("a", "", Finds.title(v)), del = el("button", "link", "빼기"), n = v.pin.names.length, acts = el("p", "row"), open = el("a", "btn ghost", "다시 열기");
     a.href = open.href = Finds.href(v); del.type = "button";
-    open.setAttribute("aria-label", `${Finds.title(v)} 다시 열기`); del.setAttribute("aria-label", `${Finds.title(v)} 빼기`);
+    open.setAttribute("aria-label", `${Finds.full(v)} 다시 열기`); del.setAttribute("aria-label", `${Finds.full(v)} 빼기`);
     del.addEventListener("click", () => { if (Finds.put({ ...v, pin: null })) book(); });
     acts.append(open, del);
-    li.append(a, el("p", "small", `${v.rows.map((r) => r.home.n).join(", ")}. AI가 권한 제품 ${n}개(${v.pin.week} 주까지의 자료)`), el("p", "small", `${v.pin.day}에 담음`), acts);
+    li.append(a, el("p", "small", `${Finds.item(v) ? `${Finds.item(v)}. ` : ""}AI가 권한 제품 ${n}개(${v.pin.week} 주까지의 자료)`), el("p", "small", `${v.pin.day}에 담음`), acts);
     return li;
   }), ul = el("ul");
   ul.append(...rows);

@@ -17,7 +17,7 @@ from site_core import BASE
 from site_scan import made
 
 TWO, TEABAG = "2018059649858,2022085736419", "19800347002603"
-CAMERA = 20  # 카메라가 있어야 하는 시험의 수
+CAMERA = 27  # 카메라가 있어야 하는 시험의 수
 
 
 def video(folder):
@@ -103,6 +103,8 @@ def scan_flow(pw, b, ok, shot, root, phone):
     inside = lambda pg, s, bottom: (lambda x: x["y"] >= 0 and x["y"] + x["height"] <= bottom)(pg.locator(s).first.bounding_box())
     wide = lambda pg: pg.evaluate("document.documentElement.scrollWidth - innerWidth")
     hashed = lambda pg: pg.evaluate("location.hash")
+    TEA = ("대상(주)기흥공장", "멸치국물내기")
+    which = lambda pg: (text(pg, ".birth h2"), text(pg, ".birth .got b"))  # 크게 적힌 만든 집, 작게 적힌 읽은 제품
 
     def to(pg, no):
         pg.goto("about:blank")
@@ -139,16 +141,20 @@ def scan_flow(pw, b, ok, shot, root, phone):
     put(pg, "19800347002-603")
     born(pg)
     pg.wait_for_timeout(700)
-    ok("번호 전체: 제품 이름과 업소: " + text(pg, ".birth h2"), text(pg, ".birth h2") == "멸치국물내기" and "대상(주)기흥공장" in text(pg, ".roof") and "경기도 용인시 기흥구" in text(pg, ".roof"))
+    ok("번호 전체: 만든 집이 제목이고 제품 이름은 확인 줄: " + ", ".join(which(pg)), which(pg) == TEA and text(pg, ".kicker") == "이 제품을 만든 집" and text(pg, ".birth .got").startswith("넣은 번호의 제품: ") and "경기도 용인시 기흥구" in text(pg, ".birth .where") and TEA[1] in text(pg, ".checkup .roof"))
+    px = pg.evaluate("Object.fromEntries(['.birth h2', '.verdict-line', '.birth .got b'].map((s) => [s, parseFloat(getComputedStyle(document.querySelector(s)).fontSize)]))")
+    most = pg.evaluate("Math.max(...[...document.querySelectorAll('.birth *')].filter((x) => x.checkVisibility() && x.textContent.trim()).map((x) => parseFloat(getComputedStyle(x).fontSize)))")
+    ok(f"결과: 만든 집이 가장 크고 판정이 그다음, 제품 이름은 가장 작음 {list(px.values())}", px[".birth h2"] == most and px[".birth h2"] > px[".verdict-line"] > px[".birth .got b"])
     ok("결과: 판정과 출처까지 첫 화면 안: " + text(pg, ".verdict-line"), "AI가 권한" in text(pg, ".verdict-line") and "GenRank.com 2026-12-27 주" in text(pg, ".from") and inside(pg, ".from", pg.locator(".dock").bounding_box()["y"]) and pg.evaluate("scrollY") == 0)
     dock, nav = pg.locator(".dock").bounding_box(), pg.locator(".nav").bounding_box()
     ok("결과: [다른 제품 비추기]와 [담기]가 메뉴 바로 위", abs(dock["y"] + dock["height"] - nav["y"]) < 2 and pg.locator("#next-one").is_visible() and pg.locator("#keep-it").is_visible())
     ok("결과: AI 답에서 찾은 집은 숨김", not pg.locator("#tops").is_visible())
-    ok("결과: 탭 제목이 제품 이름: " + pg.title(), pg.title().startswith("멸치국물내기"))
+    ok("결과: 탭 제목이 만든 집과 제품 이름: " + pg.title(), pg.title().startswith(", ".join(TEA)))
     ok("결과: 등록 도장이 찍힘", pg.locator(".birth .stamp").is_visible())
     long = pg.locator(".birth").bounding_box()["height"]
     ok(f"결과: 접은 기록 칸 {long:.0f}px, 쪽 {pg.evaluate('document.documentElement.scrollHeight')}px", long < 900 and pg.evaluate("document.documentElement.scrollHeight") < 2 * 844 + 400)
-    pg.locator(".fold summary", has_text="AI는 이렇게").tap()
+    ok("결과: AI가 권한 제품의 이름이 펼치기 전에도 보이고, 한 지붕의 다른 제품이 그 아래", "투움바" in text(pg, ".picks summary") and pg.locator(".kin li:visible").count() == 3 and pg.locator(".picks").bounding_box()["y"] < pg.locator(".roofmates").bounding_box()["y"])
+    pg.locator(".fold summary", has_text="AI가 권한 제품").tap()
     ok("결과: AI 이름, 답의 한 줄, 이은 등록명, 주", all(x in text(pg, ".said") for x in ("Gemini 3.5 Flash-Lite", "투움바 파스타 소스나 로제 소스가", "이름이 맞는 등록 제품", "청정원투움바파스타소스", "2026-12-27 주")))
     ok("결과: AI가 권한 것마다 질문과 상표의 GenRank.com 링크", pg.evaluate("[...document.querySelectorAll('.said > li')].every(x => x.querySelector('a[href*=\"/ko-kr/q/\"]') && x.querySelector('a[href*=\"/ko-kr/e/\"]'))"))
     sizes = sum((SITE / x.split("?")[0].lstrip("/")).stat().st_size for x in Handler.asked if ver in x)
@@ -167,7 +173,7 @@ def scan_flow(pw, b, ok, shot, root, phone):
     pg.locator("#draw-it").tap()
     pg.locator(".todo-side figure img").wait_for()
     alt = pg.locator(".todo-side figure img").get_attribute("alt")
-    ok("출생 기록 그림: " + alt[:40], "멸치국물내기" in alt and "출처: GenRank.com" in alt and pg.evaluate("document.querySelector('.todo-side figure img').naturalWidth") == 1080)
+    ok("출생 기록 그림: " + alt[:40], all(x in alt for x in TEA) and "출처: GenRank.com" in alt and pg.evaluate("document.querySelector('.todo-side figure img').naturalWidth") == 1080)
     pg.evaluate("() => { Object.defineProperty(navigator, 'canShare', { value: () => true }); Object.defineProperty(navigator, 'share', { value: (x) => { window.sent = x.files?.[0].type || x.url; return Promise.resolve(); } }); }")
     pg.get_by_role("button", name="그림 보내기", exact=True).tap()
     ok("그림 보내기: 공유 창에 그림을 넘김", pg.evaluate("window.sent") == "image/png")
@@ -176,7 +182,7 @@ def scan_flow(pw, b, ok, shot, root, phone):
     ok("처음으로: 담은 것이 지난 기록에 남고 탭 제목도 돌아옴", pg.locator("#shoot").is_visible() and "멸치국물내기" in text(pg, "#mine") and "담음" in text(pg, "#mine") and "멸치국물내기" not in pg.title())
     pg.go_back()
     born(pg)
-    ok("뒤로 가면 결과가 다시 열리고 담은 것도 그대로", text(pg, ".birth h2") == "멸치국물내기" and pg.locator("#keep-it").get_attribute("aria-pressed") == "true")
+    ok("뒤로 가면 결과가 다시 열리고 담은 것도 그대로", which(pg) == TEA and pg.locator("#keep-it").get_attribute("aria-pressed") == "true")
     # 수첩의 '내가 찾은 집'. 수첩에 적어도 모르는 칸이 지워지지 않는다
     pg.evaluate("() => { const v = JSON.parse(localStorage.getItem('kin:scan')); v[0].pin.week = '2026-12-20'; v[0].pin.names = ['지난주에만 있던 이름', ...v[0].pin.names.slice(1)]; localStorage.setItem('kin:scan', JSON.stringify(v)); localStorage.setItem('kin:book', JSON.stringify({ later: { a: 1 } })); }")
     pg.goto(root)
@@ -210,7 +216,7 @@ def scan_flow(pw, b, ok, shot, root, phone):
     to(pg, "20200401439")
     ok("번호를 확인한 등록과 이름만 맞춰 이은 등록을 나눠 적음", any("번호를 확인한 등록 제품: " in x and "이름만 맞춰 이은 등록 제품: " in x for x in pg.locator(".said > li").all_text_contents()))
     to(pg, "20130174451")
-    ok("위치가 여러 곳으로 적힌 업소는 하나로 단정하지 않음: " + text(pg, ".roof .where"), "경상북도 영천시, 대구광역시 달서구 등 3곳" in text(pg, ".roof .where"))
+    ok("위치가 여러 곳으로 적힌 업소는 하나로 단정하지 않음: " + text(pg, ".birth .where"), "경상북도 영천시, 대구광역시 달서구 등 3곳" in text(pg, ".birth .where"))
     # 여러 꼴로 넣은 번호
     one, two = TWO.split(",")
     for v, want in ((f"F1) {one}", one), (f"F1) {one} / F2) {two}", TWO), (f"F1: {one}\u3000F2: {two}", TWO), (f"품목보고번호 {one[:11]}-{one[11:]}", one)):
@@ -231,15 +237,77 @@ def scan_flow(pw, b, ok, shot, root, phone):
     lone = next((h, v) for h, v in homes().items() if h not in recommended() and v["n"] > 60 and v["area"] and v.get("old") and v["items"][0][1].startswith(h))
     to(pg, lone[1]["items"][0][1])
     say = text(pg, ".verdict-line")
-    ok("권한 제품이 없는 집: 있는 것부터 말함: " + say, "등록돼 있습니다" in say and "없습니다" not in say and "가장 오래된 등록은" in text(pg, ".birth") and "아직 이어지지 않았습니다" in text(pg, ".birth") and inside(pg, ".from", pg.locator(".dock").bounding_box()["y"]))
+    ok("권한 제품이 없는 집: 있는 것부터 말함: " + say, "등록돼 있습니다" in say and "이 제품 말고도" in say and "없습니다" not in say and "가장 오래된 등록은" in text(pg, ".birth") and "아직 이어지지 않았습니다" in text(pg, ".birth") and inside(pg, ".from", pg.locator(".dock").bounding_box()["y"]))
+    first = lone[1]["items"][0][0].split()
+    kin = pg.locator(".kin li:visible a").all_text_contents()
+    ok("권한 제품이 없는 집: 한 지붕의 다른 제품 다섯이 펼치지 않아도 보임: " + ", ".join(kin), len(kin) == 5 and " ".join(first) not in kin and all(any(" ".join(i[0].split()) == k for i in lone[1]["items"]) for k in kin))
+    part = text(pg, ".rest-of summary") == f"더 보기 등록 제품 {lone[1]['n']:,}개 가운데 일부"  # 펼치기 전부터 보여야 한다
+    pg.locator(".rest-of summary").tap()
+    ok("권한 제품이 없는 집: 나머지는 펼치면 나오고, 일부라고 적음", pg.locator(".kin li:visible").count() > 5 and part)
+    pg.locator(".rest-of summary").tap()
     shot(pg, "scan-plain")
+    for no, least in ((lone[1]["items"][0][1], 3), (TEABAG, 1), ("19800347002", 1)):  # 작은 휴대폰에서도 첫 화면에 만든 집, 판정, 한 지붕의 제품
+        pg.set_viewport_size({"width": 375, "height": 667})
+        to(pg, no)
+        low = pg.locator(".dock").bounding_box()["y"]
+        seen = pg.evaluate("(low) => [...document.querySelectorAll('.kin li')].filter((x) => x.checkVisibility() && x.getBoundingClientRect().bottom <= low).length", low)
+        ok(f"375x667 {no}: 첫 화면에 만든 집, 판정, 한 지붕의 제품 {seen}개", inside(pg, ".birth h2", low) and inside(pg, ".verdict-line", low) and seen >= least)
+    pg.set_viewport_size({"width": 390, "height": 844})
+    single = next(h for h, v in homes().items() if v["n"] == 1 and h not in recommended() and v["items"][0][1].startswith(h))
+    to(pg, homes()[single]["items"][0][1])
+    ok("제품이 하나뿐인 집: 그렇게 말하고 빈 목록이나 같은 업소라는 말을 두지 않음", "이것 하나입니다" in text(pg, ".verdict-line") and not pg.locator(".roofmates").count() and "같은 업소" not in text(pg, ".birth"))
+    # AI가 권한 제품이 한 지붕의 다른 제품에 또 나오지 않는다. 가족 자료에서 온 것이 있는 업소 전부와, 번호가 둘인 봉지
+    pieces, twice, both = {}, [], []
+    for f in (folder / "h").glob("*.json"):
+        pieces |= json.loads(f.read_text(encoding="utf-8"))
+    bare = lambda t: t.lstrip("0") or "0"
+    for no in [h for h, v in pieces.items() if any("c" in m for m in v.get("m", []))] + [TWO]:
+        to(pg, no)
+        for h in {x[:11] for x in no.split(",")}:
+            named = {bare(r[1]) for m in pieces[h].get("m", []) for r in m["r"]}
+            both += [h for i in pieces[h]["i"] if not i[3] and bare(i[1]) in named]  # 표시가 없어 예전에는 두 번 나오던 것
+            twice += [h + t for t in pg.evaluate("(h) => [...document.querySelectorAll('.kin a')].map((a) => a.hash.slice(4)).filter((x) => x.startsWith(h)).map((x) => x.slice(11))", h) if bare(t) in named]
+    ok(f"AI가 권한 제품은 한 지붕의 다른 제품에 또 나오지 않음(걸러야 할 것이 있는 업소 {len(set(both))}곳) {twice[:3] or ''}", both and not twice)
+    ok("업소가 둘이면 두 업소가 같다는 말로 읽히지 않게 적음", "번호 앞 11자리가 같은 제품끼리는" in text(pg, ".birth") and "같은 업소입니다" not in text(pg, ".birth"))
+    # 이름이 같은 두 업소, 받아 둔 것이 몇 개 안 되는 업소, 0이 붙은 같은 번호, 이름이 빈 등록
+    seen = {}
+    for h, v in pieces.items():
+        if v["c"] > 1 and "m" not in v:
+            seen.setdefault(v["n"], []).append(h)
+    pair = next(x for x in seen.values() if len(x) > 1)[:2]
+    to(pg, ",".join(pair))
+    heads = pg.locator(".roofmates h3").all_inner_texts()
+    ok("이름이 같은 두 업소는 번호로 가름: " + text(pg, ".birth h2"), all(h in text(pg, ".birth h2") for h in pair) and len(heads) == len(set(heads)) == 2)
+    back(pg)
+    ok("지난 기록: 업소가 둘이면 등록 제품 수를 더함", f"등록 제품 {sum(pieces[h]['c'] for h in pair):,}개" in text(pg, "#mine li"))
+    few = next(h for h, v in pieces.items() if len(v["i"]) <= 3 and len(v["i"]) < v["c"] and "m" not in v)
+    to(pg, few)
+    ok(f"받아 둔 것이 적은 업소({few}): 일부라고 바로 보임", pg.locator(".rest-of").count() == 0 and f"등록 제품 {pieces[few]['c']}개 가운데 일부입니다" in text(pg, ".roofmates .part"))
+    pg.goto("about:blank")
+    pg.goto(page)
+    put(pg, f"{TEABAG} / {TEABAG[:11]}-0603 / {TEABAG[:11]}")
+    born(pg)
+    ok("603과 0603, 앞 11자리를 함께 넣어도 한 제품", hashed(pg) == "#no=" + TEABAG and pg.locator(".checkup .roof").count() == 1)
+    pg.goto("about:blank")
+    pg.goto(page + f"#no={TEABAG[:11]}0603")
+    born(pg)
+    pg.wait_for_timeout(300)
+    was = pg.evaluate("history.length")
+    ok("0이 붙은 주소로 열면 바른 주소로 바뀌고 뒤로 갈 자리가 늘지 않음", hashed(pg) == "#no=" + TEABAG and was == pg.evaluate("history.length") and pg.evaluate("performance.getEntriesByType('navigation')[0].type") == "navigate")
+    blank = next((h, i) for h, v in pieces.items() for i in v["i"] if not i[0].strip())
+    to(pg, blank[0] + blank[1][1])
+    good = text(pg, ".birth .got b") == "이름이 적히지 않은 등록" and not pg.locator(".tailbox").count()
+    to(pg, blank[0])
+    pg.locator(".rest-of summary").tap()
+    ok("이름이 빈 등록: 없는 번호라고 하지 않고, 빈 링크를 두지 않음", good and "이름이 적히지 않은 등록" in pg.locator(".kin a").all_inner_texts() and all(x.strip() for x in pg.locator(".kin a").all_inner_texts()))
+    to(pg, lone[1]["items"][0][1])
     if pg.locator(".fold", has_text="있는 업소").count():
         pg.locator(".fold summary", has_text="있는 업소").tap()
         pg.locator(".fold", has_text="있는 업소").locator(".under a").first.tap()
         pg.wait_for_function("(document.querySelector('.verdict-line')?.textContent || '').includes('AI가 권한')")
     ok("같은 유형의 다른 집으로 가면 AI가 권한 제품이 있음", pg.locator(".said > li").count() >= 1)
     to(pg, "20240683424161")
-    ok("번호 끝까지 읽어 조각에 없는 제품도 이름이 나옴: " + text(pg, ".birth h2"), "황태" in text(pg, ".birth h2"))
+    ok("번호 끝까지 읽어 조각에 없는 제품도 이름이 나옴: " + ", ".join(which(pg)), which(pg)[0] == "(주)선제" and "황태" in which(pg)[1])
     to(pg, one)
     fam = root + f"family/{one[:11]}/"
     names = pg.evaluate("[...document.querySelectorAll('.said h4')].map(x => x.textContent)")
@@ -249,13 +317,13 @@ def scan_flow(pw, b, ok, shot, root, phone):
     pg.wait_for_url(fam)
     ok("가족 쪽에서 비추기 결과로 돌아가는 길", all(n in pg.locator("main").inner_text() for n in names) and pg.locator(f"a[href$='/scan/#no={one[:11]}']").count() == 1)
     to(pg, "1980034700299999")
-    ok("업소는 맞고 뒷번호가 없는 번호: 그렇게 적고 다시 넣게 함", "99999로 등록된 제품은 이 기록에 없습니다" in text(pg, ".tailbox"))
+    ok("업소는 맞고 뒷번호가 없는 번호: 그렇게 적고 다시 넣게 함", "99999로 등록된 제품은 이 기록에 없습니다" in text(pg, ".tailbox") and "업소까지만 보입니다" in text(pg, ".birth .got"))
     pg.locator(".tailbox input").fill("88888")
-    pg.get_by_role("button", name="제품 찾기").tap()
+    pg.get_by_role("button", name="제품 확인").tap()
     ok("뒷번호가 틀리면 까닭", "88888로 등록된 제품이 없습니다" in text(pg, ".tailbox [role=status]"))
     pg.locator(".tailbox input").fill("603")
-    pg.get_by_role("button", name="제품 찾기").tap()
-    pg.wait_for_function("document.querySelector('.birth h2').textContent === '멸치국물내기'")
+    pg.get_by_role("button", name="제품 확인").tap()
+    pg.wait_for_function("document.querySelector('.birth .got b')?.textContent === '멸치국물내기'")
     ok("뒷번호를 넣으면 제품이 나옴", hashed(pg) == "#no=" + TEABAG)
     pg.goto("about:blank")
     pg.goto(page + "#no=12345678901234")
@@ -277,7 +345,7 @@ def scan_flow(pw, b, ok, shot, root, phone):
     born(pg, 5000)
     pg.wait_for_timeout(800)
     moved = pg.evaluate("window.moved")
-    ok(f"보기 제품: 바로 결과가 나오고 미리 읽어 둔 것이라고 적음. 화면 밀림 {moved:.3f}", hashed(pg) == "#no=" + TEABAG and "미리 읽어 둔 결과" in text(pg, ".birth .banner") and moved < .1)
+    ok(f"보기 제품: 바로 결과가 나오고 미리 읽어 둔 것이라고 적음. 화면 밀림 {moved:.3f}", hashed(pg) == "#no=" + TEABAG and "미리 읽어 둔 결과" in text(pg, ".birth .banner") and text(pg, ".birth .got").startswith("보기 제품: ") and moved < .1)
     ok("결과: 읽은 번호 줄 사진과 견주라는 말", pg.locator(".proof canvas").is_visible() and "포장의 번호와 같은지 견주세요" in text(pg, ".proof"))
     shot(pg, "scan-sample")
     Handler.asked = []
@@ -285,6 +353,26 @@ def scan_flow(pw, b, ok, shot, root, phone):
     pg.wait_for_function("document.querySelector('#scope').dataset.state === 'sample'")
     ok("읽는 중: 초점이 [그만두기]에", pg.evaluate("document.activeElement.id") == "stop")
     born(pg)
+    # 읽는 손질: steady가 정말 쓴 (손질, 각도)를 적어 두고, 늘여 읽은 그림이 제 모양과 제자리로 돌아오는지 본다
+    tries = pg.evaluate("""async ([src, cx, cy, w]) => {
+      const im = new Image(); im.src = src; await im.decode();
+      const W = w / .8, box = { x: cx - W / 2, y: cy - W / 12, w: W, h: W / 6 }, next = scanRead.nine(box), log = [];
+      await scanRead.steady(im, (i, t) => {
+        if (!i) { const add = t.add; t.add = (f, r) => { log.push([r.way, Math.round(r.turn * 100)]); add(f, r); }; t.decide = () => null; Object.defineProperty(t, 'hits', { get: () => 1 }); }
+        return next(i);
+      }, 9);
+      const fat = scanRead.WAYS.find((x) => x[2] > 1), out = [];
+      for (const way of fat ? [fat, [fat[0], fat[1], 1]] : []) {
+        const r = await scanRead.look(im, box, way), at = { x0: r.raw.width * .2, x1: r.raw.width * .8, y0: r.raw.height * .6, y1: r.raw.height * .9 }, cut = scanRead.snip(r, at), a = scanRead.around(r, at);
+        const whole = scanRead.snip(r, { x0: 0, y0: 0, x1: r.raw.width, y1: r.raw.height });
+        out.push({ raw: r.raw.width / r.raw.height, whole: whole.width / whole.height, cut: cut.width / cut.height, x: a.x + a.w / 2, y: a.y + a.h / 2, w: a.w });
+      }
+      return { log, out, H: box.h };
+    }""", [pg.evaluate("JSON.parse(document.querySelector('#scan-set').textContent).samples.teabag.src"), 496, 814, 445])
+    ok(f"읽는 손질: 아홉 번의 (손질, 각도) 짝이 모두 다름 {tries['log'][:2]}…", len(tries["log"]) == 9 == len({tuple(x) for x in tries["log"]}))
+    long, flat = tries["out"]
+    ok(f"읽는 손질: 늘여 읽은 줄도 오려 보일 때는 원래 모양 (가로세로 비 {long['raw']:.1f} → {long['whole']:.1f}, 그냥 읽은 것 {flat['whole']:.1f})", long["raw"] > flat["raw"] * 1.5 and abs(long["whole"] / flat["whole"] - 1) < .03)
+    ok(f"읽는 손질: 늘여 읽어도 번호 줄의 자리가 같음 (세로 {long['y']:.1f}, {flat['y']:.1f})", all(abs(long[k] - flat[k]) < tries["H"] * .03 for k in "xyw"))
     ok("보기 제품: 정말 읽어도 같은 번호", hashed(pg) == "#no=" + TEABAG and "1980034700" in pg.evaluate("scanState().words") and not pg.locator(".birth .banner").count() and pg.locator(".proof canvas").count() == 1)
     back(pg)
     pg.locator("[data-sample=yeonduring]").tap()
@@ -292,7 +380,7 @@ def scan_flow(pw, b, ok, shot, root, phone):
     pg.get_by_role("button", name="이 사진을 지금 읽혀 보기").tap()
     pg.wait_for_function("document.querySelector('#scope').dataset.state === 'sample'")
     born(pg)
-    ok("번호가 둘인 봉지: 정말 읽어 둘 다 나옴", set(hashed(pg)[4:].split(",")) == set(TWO.split(",")) and all(x in text(pg, ".birth") for x in ("번호가 둘이면", "빅마마씨푸드(주)F1", "빅마마씨푸드(주)F2")) and pg.locator(".proof canvas").count() == 2)
+    ok("번호가 둘인 봉지: 정말 읽어 둘 다 나옴", set(hashed(pg)[4:].split(",")) == set(TWO.split(",")) and text(pg, ".kicker") == "번호에 적힌 집 2곳" and all(x in text(pg, ".birth h2") for x in ("빅마마씨푸드(주)F1", "빅마마씨푸드(주)F2")) and all(x in text(pg, ".birth") for x in ("번호가 둘이면", "빅마마씨푸드(주)F1", "빅마마씨푸드(주)F2")) and pg.locator(".proof canvas").count() == 2)
     # 사진으로: 같은 조각을 사진인 척 올린다
     ok("사진으로: 카메라만 뜨지 않게 고르기 창을 막지 않음", pg.locator("#file").get_attribute("capture") is None)
     back(pg)
@@ -318,7 +406,7 @@ def scan_flow(pw, b, ok, shot, root, phone):
         back(pg)
         pg.locator("#file").set_input_files(str(label(tmp, "part.jpg", "1980034700299999", (1500, 1100), 3)[0]))
         born(pg)
-        ok("업소까지만 읽히면 제품을 말하지 않고 뒷번호를 사람이 고르게 함", hashed(pg) == "#no=19800347002" and text(pg, ".kicker") == "업소까지만 찾았습니다" and "포장을 보고 골라 주세요" in text(pg, ".tailbox") and pg.locator(".proof canvas").count() == 1)
+        ok("업소까지만 읽히면 제품을 말하지 않고 뒷번호를 사람이 고르게 함", hashed(pg) == "#no=19800347002" and text(pg, ".kicker") == "업소까지만 찾았습니다" and "포장을 보고 골라 주세요" in text(pg, ".tailbox") and "‘번호 확인’에서 고릅니다" in text(pg, ".birth .got") and pg.locator(".proof canvas").count() == 1)
         shot(pg, "scan-part")
         # 빛이 번호 끝을 덮은 사진: 남은 숫자로 다른 제품을 말하지 않는다
         back(pg)
@@ -371,7 +459,7 @@ def scan_flow(pw, b, ok, shot, root, phone):
         Handler.broken = {}
         pg.locator("#help .go").tap()
         born(pg)
-        ok(f"조각 {name}을 못 받음: {why}, 다시 받으면 결과", good and text(pg, ".birth h2") == "멸치국물내기")
+        ok(f"조각 {name}을 못 받음: {why}, 다시 받으면 결과", good and which(pg) == TEA)
         c.close()
     for how, bad in (("옛 조각이 사라짐", 404), ("색인에는 있는데 조각에 없음", '{"1": {}}')):
         c, pg = fresh()
@@ -391,7 +479,7 @@ def scan_flow(pw, b, ok, shot, root, phone):
     Handler.slow = {}
     pg.locator("#help .go").tap()
     born(pg)
-    ok("20초 넘게 답이 없으면 그만두고, 다시 받으면 결과", good and text(pg, ".birth h2") == "멸치국물내기")
+    ok("20초 넘게 답이 없으면 그만두고, 다시 받으면 결과", good and which(pg) == TEA)
     c.close()
     # 끊겨도 지난 기록과 도구는 열린다
     c, pg = fresh(service_workers="allow", script=SAVE)
@@ -404,7 +492,7 @@ def scan_flow(pw, b, ok, shot, root, phone):
     ok("도구는 따로 보관함: " + ", ".join(pg.evaluate("caches.keys()")), any(k.startswith("kin-tool-") for k in pg.evaluate("caches.keys()")))
     Handler.dead = True
     to(pg, TEABAG)
-    ok("끊긴 뒤에도 지난 결과가 주소로 열림", text(pg, ".birth h2") == "멸치국물내기")
+    ok("끊긴 뒤에도 지난 결과가 주소로 열림", which(pg) == TEA)
     back(pg)
     pg.locator("#file").set_input_files(str(SITE / "scan" / "teabag.webp"))
     try:
@@ -435,6 +523,17 @@ def scan_flow(pw, b, ok, shot, root, phone):
         ok(f"{w}px: 가로 넘침 없음, 누르는 칸 44px부터{', QR이 보임' if w >= 900 else ''} {low[:3] or ''}", first <= 0 and wide(pg) <= 0 and not low and seen == (w >= 900))
         shot(pg, f"scan-{w}")
         c.close()
+
+    # 좁은 휴대폰에서 글자를 두 배로 키운 사람: 업소 이름이 두 줄을 넘지 않고 판정까지 첫 화면에
+    huge = pw.chromium.launch(args=["--blink-settings=defaultFontSize=32"])
+    c, pg = fresh(huge, width=320, height=640)
+    for no in (TEABAG, lone[1]["items"][0][1]):
+        to(pg, no)
+        rows = pg.evaluate("(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.birth h2')); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; })()")
+        end = pg.locator(".verdict-line").bounding_box()
+        ok(f"320x640 글자 200% {no}: 업소 이름 {rows}줄, 판정까지 첫 화면 ({end['y'] + end['height']:.0f} / {pg.locator('.dock').bounding_box()['y']:.0f})", rows <= 2 and inside(pg, ".verdict-line", pg.locator(".dock").bounding_box()["y"]) and pg.locator(".birth .stamp").count() == 1)
+    shot(pg, "scan-320-big")
+    huge.close()
 
     # 가짜 카메라
     skipped = 0
@@ -494,7 +593,7 @@ def scan_flow(pw, b, ok, shot, root, phone):
                 return c, pg
             c, pg = bar(blank, alive[0])
             born(pg)
-            ok(f"바코드: 가운데 크게 비추면 결과: {alive[1][1]}", hashed(pg).startswith("#no=" + alive[1][2]))
+            ok(f"바코드: 가운데 크게 비추면 결과: {alive[1][1]}", hashed(pg).startswith("#no=" + alive[1][2]) and which(pg)[0] == " ".join(homes()[alive[1][2]]["name"].split()) and text(pg, ".birth .got").startswith("바코드의 제품: "))
             c.close()
             for how, (code, row), want in (("끝난 등록", ended, "끝난 것입니다"), ("살아 있는 등록이 여러 업소", many, "여러 곳에 등록")):
                 c, pg = bar(blank, code)
@@ -516,15 +615,57 @@ def scan_flow(pw, b, ok, shot, root, phone):
             pg.locator("#torch").wait_for()
             pg.locator("#torch").tap()
             ok("비추기: 손전등이 있으면 단추가 나오고 켜짐", '"torch":true' in pg.evaluate("window.asked") and text(pg, "#torch") == "손전등 끄기" and pg.locator("#zoom").is_visible())
+            pg.locator("#zoom").tap()
+            pg.wait_for_function("document.querySelector('#zoom').getAttribute('aria-pressed') === 'true'")
+            ok("두 배로 보기: 렌즈가 키울 수 있으면 렌즈로 키우고 화면은 그대로", '"zoom":2' in pg.evaluate("window.asked") and pg.evaluate("document.querySelector('#cam').style.transform") == "")
             pg.locator("#stop").tap()
             ok("비추기: 그만두면 카메라가 꺼지고 처음 화면", pg.locator("#shoot").is_visible() and pg.evaluate("document.querySelector('#cam').srcObject === null"))
             Handler.slow = {}
+            c.close()
+            # 렌즈로 키우지 못하는 카메라: 화면에서 키우고, 읽는 자리도 그만큼 좁힌다
+            c, pg = fresh(blank, permissions=["camera"], script="const caps = MediaStreamTrack.prototype.getCapabilities; MediaStreamTrack.prototype.getCapabilities = function () { const { zoom, ...rest } = caps.call(this); return rest; }; MediaStreamTrack.prototype.applyConstraints = async (x) => { window.asked = JSON.stringify(x); };")
+            pg.locator("#shoot").tap()
+            pg.wait_for_function("document.querySelector('#scope').dataset.state === 'live' && document.querySelector('#cam').videoWidth > 0")
+            look = lambda: pg.evaluate("(() => { const v = document.querySelector('#cam'), b = scanRead.boxOf(v.videoWidth, v.videoHeight), m = new DOMMatrix(getComputedStyle(v).transform); return { x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h, W: v.videoWidth, H: v.videoHeight, by: m.a, tall: m.d }; })()")
+            near = lambda a, b: abs(a - b) < .5
+            pg.locator("#zoom").wait_for()
+            was = look()
+            pg.locator("#zoom").tap()
+            pg.wait_for_function("document.querySelector('#zoom').getAttribute('aria-pressed') === 'true'")
+            big = look()
+            ok(f"두 배로 보기: 렌즈가 못 키우는 카메라에서도 단추가 있고, 영상이 두 배, 읽는 자리는 반 ({was['w']:.0f} → {big['w']:.0f})", was["by"] == 1 and big["by"] == big["tall"] == 2 and near(big["w"] * 2, was["w"]) and near(big["h"] * 2, was["h"]) and near(big["x"] - big["W"] / 2, (was["x"] - was["W"] / 2) / 2) and near(big["y"] - big["H"] / 2, (was["y"] - was["H"] / 2) / 2) and "zoom" not in (pg.evaluate("window.asked") or ""))
+            pg.locator("#zoom").tap()
+            pg.wait_for_function("document.querySelector('#zoom').getAttribute('aria-pressed') === 'false'")
+            ok("두 배로 보기: 다시 누르면 원래대로", look() == was and text(pg, "#zoom") == "두 배로 보기")
+            pg.locator("#zoom").tap()
+            pg.wait_for_function("document.querySelector('#zoom').getAttribute('aria-pressed') === 'true'")
+            pg.locator("#stop").tap()
+            off = pg.evaluate("document.querySelector('#cam').style.transform")
+            pg.locator("#shoot").tap()
+            pg.wait_for_function("document.querySelector('#scope').dataset.state === 'live' && document.querySelector('#cam').videoWidth > 0")
+            ok("두 배로 보기: 그만두었다가 다시 켜면 원래 크기", off == "" and look() == was and pg.locator("#zoom").get_attribute("aria-pressed") == "false")
+            c.close()
+            # 렌즈가 키울 수 있다고 해 놓고 실패하는 카메라: 화면에서 키운다. 두 배로 보는 중의 안내는 다르게 말한다
+            c, pg = fresh(blank, permissions=["camera"], script="const caps = MediaStreamTrack.prototype.getCapabilities; MediaStreamTrack.prototype.getCapabilities = function () { return { ...caps.call(this), zoom: { min: 1, max: 4 } }; }; MediaStreamTrack.prototype.applyConstraints = async (x) => { if (JSON.stringify(x).includes('zoom')) { window.tried = (window.tried || 0) + 1; throw new DOMException('', 'OverconstrainedError'); } };")
+            pg.locator("#shoot").tap()
+            pg.wait_for_function("document.querySelector('#scope').dataset.state === 'live' && document.querySelector('#cam').videoWidth > 0")
+            pg.locator("#zoom").wait_for()
+            was = look()
+            pg.locator("#zoom").tap()
+            pg.wait_for_function("document.querySelector('#zoom').getAttribute('aria-pressed') === 'true'")
+            big = look()
+            ok("두 배로 보기: 렌즈 확대가 실패하면 화면 확대로 넘어감", pg.evaluate("window.tried") == 1 and was["by"] == 1 and big["by"] == 2 and near(big["w"] * 2, was["w"]))
+            pg.locator("#help p").first.wait_for(timeout=60000)
+            ok("두 배로 보기: 이미 키운 사람에게는 가까이 대라고 안내", "더 가까이 대 글씨를 틀에 채우고" in text(pg, "#help") and "[두 배로 보기]" not in text(pg, "#help"))
+            pg.locator("#zoom").tap()
+            pg.wait_for_function("document.querySelector('#zoom').getAttribute('aria-pressed') === 'false'")
+            ok("두 배로 보기: 화면 확대로 넘어간 뒤에도 원래대로 돌아옴", look() == was and pg.evaluate("window.tried") == 1)
             c.close()
             # 틀에 번호가 없으면 10초 뒤 안내
             c, pg = fresh(blank, permissions=["camera"])
             pg.locator("#shoot").tap()
             pg.locator("#help p").first.wait_for(timeout=60000)
-            ok("비추기: 10초쯤 못 읽으면 가까이, 빛, 번호 넣기를 안내", all(x in text(pg, "#help") for x in ("더 가까이", "빛이 번들거리면", "번호 넣기")) and pg.locator("#scope").get_attribute("data-state") == "live")
+            ok("비추기: 10초쯤 못 읽으면 두 배로 보기, 빛, 번호 넣기를 안내", pg.locator("#zoom").is_visible() and all(x in text(pg, "#help") for x in ("두 배로 보기", "빛이 번들거리면", "번호 넣기")) and pg.locator("#scope").get_attribute("data-state") == "live")
             c.close()
             blank.close()
             # 진짜로 허용하지 않은 때: 카메라는 있고 권한만 없다

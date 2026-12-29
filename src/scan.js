@@ -59,12 +59,13 @@ async function homeOf(h) {
 }
 /** 뒷번호가 범위 글(1-30,32) 안에 있는가. */
 const inside = (t, tail) => t.split(",").some((r) => { if (r === tail) return true; const [a, b] = r.split("-"); return b && tail[0] !== "0" && +a <= +tail && +tail <= +b; });
+const NONAME = "이름이 적히지 않은 등록"; // 등록 기록에 제품 이름 칸이 비어 있는 것
 async function nameOf(h, tail) {
   const x = await index(), at = x.at.get(h), i = within(x.n, ([s, t]) => +s > at || (+s === at && (t.length > tail.length || (t.length === tail.length && t > tail))));
   const row = (await piece(`n/${i}.json`))[h]?.[tail];
   if (!row) throw new Lost("받은 등록 기록이 서로 맞지 않습니다.", RECORD, true); // 범위 안에 있다고 한 번호라 이름도 있어야 한다
   const cut = row.indexOf(":");
-  return { name: row.slice(cut + 1), kind: x.kinds[+row.slice(0, cut)] };
+  return { name: row.slice(cut + 1) || NONAME, kind: x.kinds[+row.slice(0, cut)] };
 }
 
 /* ── 읽는 도구. 한가할 때 미리 받아 두고(데이터 절약이 켜져 있으면 누른 뒤에), 한 번 받으면 이 브라우저에 남는다(sw.js) */
@@ -132,11 +133,11 @@ function clean(cv, hard) {
   g.putImageData(im, 0, 0);
 }
 /** 원본의 네모 box를 너비 wide로 옮겨 그린다. turn도만큼 기운 글줄이 반듯해지게 box의 가운데를 축으로 돌린다. */
-function grab(src, box, wide, turn) {
+function grab(src, box, wide, turn, fat = 1) { // fat: 반듯이 돌린 뒤 가로로 이만큼 늘인다(세로를 줄여 그린다). 폭이 좁은 글꼴의 붙은 숫자가 떨어진다
   const cv = document.createElement("canvas"), g = cv.getContext("2d", { willReadFrequently: true }), s = wide / box.w, pad = box.w * .1, W = src.videoWidth || src.naturalWidth || src.width, H = src.videoHeight || src.naturalHeight || src.height;
-  cv.width = wide; cv.height = Math.max(24, Math.round(box.h * s));
+  cv.width = wide; cv.height = Math.max(24, Math.round(box.h * s / fat));
   g.imageSmoothingQuality = "high"; g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
-  g.translate(cv.width / 2, cv.height / 2); g.rotate(-turn * Math.PI / 180); g.scale(s, s); g.translate(-box.x - box.w / 2, -box.y - box.h / 2);
+  g.translate(cv.width / 2, cv.height / 2); g.scale(1, 1 / fat); g.rotate(-turn * Math.PI / 180); g.scale(s, s); g.translate(-box.x - box.w / 2, -box.y - box.h / 2);
   const x = Math.max(0, box.x - pad), y = Math.max(0, box.y - pad), w = Math.min(W, box.x + box.w + pad) - x, h = Math.min(H, box.y + box.h + pad) - y;
   if (w > 0 && h > 0) g.drawImage(src, x, y, w, h, x, y, w, h);
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -157,16 +158,17 @@ function lean(src, box) {
   }
   return best;
 }
-const WAYS = [[800, false], [600, true], [1100, false]]; // 사진 7장으로 재어 고른 너비와 손질. 읽을 때마다 바꿔 가며 읽는다
+const WAYS = [[800, false, 1], [1100, false, 1.7], [600, true, 1], [1100, false, 1], [800, false, 1.7]]; // 너비, 손질, 가로로 늘인 배율. 사진 7장으로 재어 골랐고, 늘인 것은 실제 휴대폰 녹화에서 좁은 글꼴(음료 병)을 못 읽어 더했다. 읽을 때마다 바꿔 가며 읽는다
 const SWAY = [0, .8, -.8, .4, -.4]; // 읽을 때마다 조금씩 달리 돌린다. 같은 잘못을 되풀이하지 않게
+const swayOf = (i) => SWAY[(i + Math.floor(i / WAYS.length)) % SWAY.length]; // 손질이 한 바퀴 돌 때마다 각도를 한 칸 민다. 손질과 각도의 수가 같아도 같은 짝이 되풀이되지 않는다(25번까지 모두 다름)
 /** 읽은 글줄과, 그 글줄이 있던 그림(raw)을 돌려준다. */
-async function look(src, box, [wide, hard], sway = 0) {
-  const turn = lean(src, box) + sway, cv = grab(src, box, wide, turn), raw = document.createElement("canvas");
+async function look(src, box, [wide, hard, fat = 1], sway = 0) {
+  const turn = lean(src, box) + sway, cv = grab(src, box, wide, turn, fat), raw = document.createElement("canvas");
   raw.width = cv.width; raw.height = cv.height; raw.getContext("2d").drawImage(cv, 0, 0);
   clean(cv, hard);
   const data = await recognize(cv);
   words = data.text;
-  return { raw, turn, box, way: `${wide}${hard}`, lines: data.lines.map((l) => l.words.map((w) => ({ text: w.text, ...w.bbox, each: w.symbols?.map((s) => s.text).join("") === w.text ? w.symbols.map((s) => ({ ...s.bbox, sure: s.confidence })) : null }))) };
+  return { raw, turn, box, fat, way: `${wide}${hard}${fat}`, lines: data.lines.map((l) => l.words.map((w) => ({ text: w.text, ...w.bbox, each: w.symbols?.map((s) => s.text).join("") === w.text ? w.symbols.map((s) => ({ ...s.bbox, sure: s.confidence })) : null }))) };
 }
 /** 뒷번호나 그 바로 오른쪽이 빛에 하얗게 날아갔는지. 손질하기 전 그림(raw)에서 숫자 한 칸씩 바탕의 밝기를 재어, 번호 줄의 보통 바탕보다 흰색에 훨씬 가까우면 날아간 것으로 본다.
     문턱 .6은 반사 시험과 기울기 시험(read_score.py)의 읽기 하나하나를 견줘 골랐다. 바탕이 이미 거의 흰 포장에서는 가려내지 못한다. */
@@ -217,9 +219,10 @@ async function registered(read) {
   return out;
 }
 /** 읽은 번호 줄만 사진에서 오려 낸다. 결과에서 포장과 견주게 보인다. 저장하지 않는다. */
-function snip({ raw }, at) {
+function snip({ raw, fat = 1 }, at) {
   const pad = (at.y1 - at.y0) * .35, x = Math.max(0, at.x0 - pad), y = Math.max(0, at.y0 - pad), w = Math.min(raw.width, at.x1 + pad) - x, h = Math.min(raw.height, at.y1 + pad) - y, cv = document.createElement("canvas");
-  cv.width = Math.round(w); cv.height = Math.round(h); cv.getContext("2d").drawImage(raw, x, y, w, h, 0, 0, cv.width, cv.height);
+  cv.width = Math.round(w); cv.height = Math.round(h * fat); // 늘여 읽은 것(세로가 눌린 그림)은 포장에 적힌 모양으로 되돌려 보인다
+  cv.getContext("2d").drawImage(raw, x, y, w, h, 0, 0, cv.width, cv.height);
   return cv;
 }
 /** 여러 번 읽은 것을 모아 정한다.
@@ -263,7 +266,7 @@ function Tally() {
 async function steady(src, boxes, most, alive = () => true, seen = () => { /* 없음 */ }) {
   const t = Tally();
   for (let i = 0; i < most; i++) {
-    const [box, way] = boxes(i, t), read = await look(src, box, way, SWAY[i % SWAY.length]);
+    const [box, way] = boxes(i, t), read = await look(src, box, way, swayOf(i));
     if (!alive()) return null;
     t.add(await registered(read), read);
     if (t.hits) seen();
@@ -277,9 +280,13 @@ const nine = (box) => (i) => [box, WAYS[i % WAYS.length]];
 
 /* ── 틀이 가리키는 원본의 자리 */
 const AIM = 6; // 틀의 가로는 세로의 6배
+let mag = 1; // 카메라에 확대가 없을 때 화면에서 키워 보이는 배율. 틀이 가리키는 원본의 자리는 그만큼 좁아진다
 function boxOf(w, h) { // 화면에는 가득 차게 잘려 보이므로 그만큼 되돌린다
   const v = ui.view.getBoundingClientRect(), a = ui.aim.getBoundingClientRect(), s = Math.max(v.width / w, v.height / h);
-  return { x: (w * s - v.width) / 2 / s + (a.left - v.left) / s, y: (h * s - v.height) / 2 / s + (a.top - v.top) / s, w: a.width / s, h: a.height / s };
+  const b = { x: (w * s - v.width) / 2 / s + (a.left - v.left) / s, y: (h * s - v.height) / 2 / s + (a.top - v.top) / s, w: a.width / s, h: a.height / s };
+  if (mag === 1) return b;
+  const cx = w / 2, cy = h / 2; // 화면 가운데를 축으로 키웠으므로 원본의 가운데를 축으로 줄인다
+  return { x: cx + (b.x - cx) / mag, y: cy + (b.y - cy) / mag, w: b.w / mag, h: b.h / mag };
 }
 
 /* ── 화면의 상태: idle(쉼) live(카메라) photo(사진) sample(보기) */
@@ -291,6 +298,7 @@ function state(s) {
   ui["keys-idle"].hidden = s !== "idle"; ui["keys-live"].hidden = s === "idle";
   ui.small.hidden = ui.large.hidden = s !== "photo";
   ui.torch.hidden = ui.zoom.hidden = true; ui.torch.setAttribute("aria-pressed", "false"); ui.zoom.setAttribute("aria-pressed", "false"); ui.torch.textContent = "손전등 켜기"; ui.zoom.textContent = "두 배로 보기";
+  mag = 1; ui.cam.style.transform = "";
   ui.aim.removeAttribute("style"); ui.view.removeAttribute("style"); ui.aim.classList.remove("hit");
   ui.view.setAttribute("aria-label", { idle: "번호를 비추는 자리", live: "카메라 화면. 번호 줄을 가운데 틀에 맞추세요", photo: "고른 사진. 화살표로 틀을 옮기고 엔터를 누르면 읽습니다", sample: "보기 제품의 뒷면 사진" }[s]);
   if (s === "photo") ui.view.tabIndex = 0; else ui.view.removeAttribute("tabindex");
@@ -318,7 +326,7 @@ async function shoot() {
   const no = (why) => { rest("카메라를 켜지 못했습니다."); help(why); }; // 다른 길(사진, 번호)은 바로 아래 단추에 있다
   if (!navigator.mediaDevices?.getUserMedia) { no("이 브라우저는 쪽 안에서 카메라를 켜지 못합니다. 아래에서 사진을 고르거나 번호를 직접 넣으세요. 다른 앱 안에서 열었다면 사파리나 크롬에서 여세요."); return; }
   let s;
-  try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } } }); }
+  try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 3840 }, height: { ideal: 2160 } } }); } // 작은 글씨도 점이 모자라지 않게 가장 촘촘한 화면을 청한다. 안 되는 기기는 되는 만큼 준다
   catch (e) {
     if (me !== job) return;
     no({ NotAllowedError: "카메라가 허용되지 않았습니다. 주소창 옆의 사이트 설정에서 카메라를 허용한 뒤 다시 누르세요. 아래의 사진이나 번호로도 찾을 수 있습니다.", NotFoundError: "이 기기에서 카메라를 찾지 못했습니다. 아래에서 사진이나 번호로 찾으세요.", NotReadableError: "다른 앱이 카메라를 쓰고 있습니다. 그 앱을 닫고 다시 누르세요." }[e.name] || "카메라를 켜지 못했습니다. 아래에서 사진이나 번호로 찾으세요.");
@@ -326,9 +334,10 @@ async function shoot() {
   }
   if (me !== job) { s.getTracks().forEach((t) => t.stop()); return; }
   stream = s; state("live"); ui.cam.srcObject = s; ui.heard.textContent = "카메라가 켜졌습니다. 번호 줄을 화면 가운데에 맞추세요.";
+  if (had < WHOLE) progress(); // 허용을 묻는 말이 남지 않게, 도구를 얼마나 받았는지로 바꾼다
   await ui.cam.play().catch(() => { /* 멈춰 있어도 첫 장면은 읽는다 */ });
   const track = s.getVideoTracks()[0], can = track.getCapabilities?.() || {};
-  ui.torch.hidden = !can.torch; ui.zoom.hidden = !(can.zoom?.max >= 2);
+  ui.torch.hidden = !can.torch; ui.zoom.hidden = false; ui.zoom.dataset.lens = can.zoom?.max >= 2 ? "1" : ""; // 렌즈로 못 키우는 기기는 화면에서 키운다
   if (can.focusMode?.includes("continuous")) track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => { /* 그대로 쓴다 */ });
   track.addEventListener("ended", () => { if (me === job) { rest("카메라가 꺼졌습니다."); help("카메라가 꺼졌습니다. 다시 누르면 켜집니다."); } });
   watch(me);
@@ -344,7 +353,7 @@ async function watch(me) {
       if (me !== job) return;
       from ||= Date.now();
       if (!votes.hits) now("번호를 읽는 중입니다. 틀을 줄에 맞추고 잠깐 멈추세요.");
-      const start = Date.now(), read = await look(ui.cam, boxOf(ui.cam.videoWidth, ui.cam.videoHeight), WAYS[n % WAYS.length], SWAY[n % SWAY.length]); n++;
+      const start = Date.now(), read = await look(ui.cam, boxOf(ui.cam.videoWidth, ui.cam.videoHeight), WAYS[n % WAYS.length], swayOf(n)); n++;
       if (me !== job) return;
       votes.add(await registered(read), read);
       if (me !== job) return;
@@ -356,7 +365,7 @@ async function watch(me) {
         continue;
       }
       if (bars && await barcode(bars, bar, me)) return; // 이번 장면에서 번호가 읽히지 않았을 때만 바코드를 본다
-      if (!told && Date.now() - from > 10000) { told = true; help("아직 읽히지 않습니다. 더 가까이 대 글씨를 틀에 채우고, 빛이 번들거리면 포장을 조금 기울이세요. 번호를 직접 넣어도 됩니다.", toType()); }
+      if (!told && Date.now() - from > 10000) { told = true; help(`아직 읽히지 않습니다. ${ui.zoom.getAttribute("aria-pressed") === "true" ? "더 가까이 대 글씨를 틀에 채우고" : "글씨가 작으면 [두 배로 보기]를 누르고"}, 빛이 번들거리면 포장을 조금 기울이세요. 번호를 직접 넣어도 됩니다.`, toType()); }
       await pause(Math.max(30, 300 - (Date.now() - start)));
     } catch (e) {
       if (me !== job) return;
@@ -393,7 +402,9 @@ ui.torch.addEventListener("click", async () => {
 });
 ui.zoom.addEventListener("click", async () => {
   const on = ui.zoom.getAttribute("aria-pressed") !== "true";
-  try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: on ? 2 : 1 }] }); ui.zoom.setAttribute("aria-pressed", on); ui.zoom.textContent = on ? "원래대로 보기" : "두 배로 보기"; } catch { ui.zoom.hidden = true; }
+  const soft = () => { mag = on ? 2 : 1; ui.cam.style.transform = on ? "scale(2)" : ""; };
+  if (ui.zoom.dataset.lens) { try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: on ? 2 : 1 }] }); } catch { ui.zoom.dataset.lens = ""; soft(); } } else soft();
+  ui.zoom.setAttribute("aria-pressed", on); ui.zoom.textContent = on ? "원래대로 보기" : "두 배로 보기";
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden && stream) rest("화면을 떠나 카메라를 껐습니다. 다시 누르면 켜집니다."); });
 
@@ -414,9 +425,9 @@ async function open(file) {
   cv.setAttribute("aria-label", "고른 사진");
   sweep(me);
 }
-/** 돌려 읽은 그림 안의 네모를 원본의 자리로 되돌려, 번호 줄이 틀을 80% 채우는 자리를 만든다. */
+/** 돌리고 늘여 읽은 그림 안의 네모를 원본의 자리로 되돌려, 번호 줄이 틀을 80% 채우는 자리를 만든다. */
 function around(read, at) {
-  const { raw, turn, box } = read, s = box.w / raw.width, a = turn * Math.PI / 180, x = ((at.x0 + at.x1) / 2 - raw.width / 2) * s, y = ((at.y0 + at.y1) / 2 - raw.height / 2) * s, w = (at.x1 - at.x0) * s / .8;
+  const { raw, turn, box, fat = 1 } = read, s = box.w / raw.width, a = turn * Math.PI / 180, x = ((at.x0 + at.x1) / 2 - raw.width / 2) * s, y = ((at.y0 + at.y1) / 2 - raw.height / 2) * s * fat, w = (at.x1 - at.x0) * s / .8;
   return { x: box.x + box.w / 2 + x * Math.cos(a) - y * Math.sin(a) - w / 2, y: box.y + box.h / 2 + x * Math.sin(a) + y * Math.cos(a) - w / AIM / 2, w, h: w / AIM };
 }
 const BANDS = [[1600, false], [1200, false], [1400, false]];
@@ -536,14 +547,15 @@ ui.hand.addEventListener("submit", (e) => {
 class Miss extends Error {}
 async function gather(nos, bar, part) {
   const out = { k: 2, nos: [], bar: bar || null, week: SET.week, upto: SET.upto, answers: SET.answers, day: today(), rows: [], lost: [] };
-  for (const no of nos) {
+  for (const no of nos.filter((x) => x.length > 11 || !nos.some((y) => y.length > 11 && y.startsWith(x)))) { // 뒷번호까지 넣은 것이 있으면 앞 11자리만 넣은 것은 같은 업소의 되풀이다
     const h = no.slice(0, 11), tail = no.slice(11), home = await homeOf(h);
     if (!home) { out.lost.push(no); continue; }
     if (out.rows.some((r) => r.h === h && (r.typed === tail || !tail))) continue;
     const bare = trim0(tail), real = tail && inside(home.t, tail) ? tail : tail && inside(home.t, bare) ? bare : "", it = real ? await nameOf(h, real) : null, maybe = [];
+    if (real && out.rows.some((r) => r.h === h && r.tail === real)) continue; // 603과 0603은 같은 번호
     for (const t of part[h] || []) maybe.push([t, (await nameOf(h, t)).name]);
     out.nos.push(h + (real || tail));
-    out.rows.push({ h, tail: real, typed: tail, name: it?.name || "", kind: it?.kind || "", ...(h in part ? { part: 1, maybe } : {}), home: { ...home, i: home.i.map(([n, t, k, m]) => [n, t, book0.kinds[k], m]) } });
+    out.rows.push({ h, tail: real, typed: tail, name: it?.name || "", kind: it?.kind || "", ...(h in part ? { part: 1, maybe } : {}), home: { ...home, i: home.i.map(([n, t, k, m]) => [n || NONAME, t, book0.kinds[k], m]) } });
   }
   if (!out.rows.length) throw new Miss("home");
   if (!out.rows.some((r) => r.home.m)) { // AI가 권한 제품이 없는 집이면 같은 식품 유형의 집으로 가는 길을 낸다
@@ -591,7 +603,7 @@ function paintMine() {
   list.sort((a, b) => !!b.pin - !!a.pin);
   for (const v of list.slice(0, 12)) {
     const li = el("li"), a = link("", hashOf(v.nos)), n = Finds.ai(v).length;
-    a.append(el("b", "", Finds.title(v)), el("span", "", `${v.pin ? "담음. " : ""}${n ? `AI가 권한 제품 ${n}개` : `등록 제품 ${num(v.rows[0].home.c)}개`}`)); li.append(a, el("span", "small", v.day)); ul.append(li);
+    a.append(el("b", "", Finds.title(v)), el("span", "", `${v.pin ? "담음. " : ""}${Finds.item(v) ? `${Finds.item(v)}. ` : ""}${n ? `AI가 권한 제품 ${n}개` : `등록 제품 ${num(countOf(v))}개`}`)); li.append(a, el("span", "small", v.day)); ul.append(li);
   }
   const wipe = button("지난 기록 지우기", "link", () => { if (wipe.dataset.sure) { try { localStorage.removeItem(FINDS); } catch { /* 이미 없음 */ } paintMine(); return; } wipe.dataset.sure = "1"; wipe.textContent = "담은 것까지 모두 지웁니다. 한 번 더 누르세요"; });
   box.append(el("h2", "", "지난 기록"), el("p", "small", "이 브라우저에만 남아 있고, 인터넷이 끊겨도 열립니다."), ul, para("links", ...(all.some((x) => x.pin) ? [link("수첩에서 담은 집 보기", BASE + "/note/")] : []), wipe));
@@ -601,12 +613,17 @@ function paintMine() {
 /* ── 출생 기록 그리기 */
 const askGo = (slug, text) => goTo(`${SET.gr}/q/${slug}`, text), brandGo = (s, n) => goTo(`${SET.gr}/e/${encodeURIComponent(s)}`, `GenRank.com에서 ${n} 보기`);
 const isIt = (row, m) => !!row.tail && m.r.some(([, t]) => trim0(t) === trim0(row.tail));
+/** 기록에 나온 업소마다 한 줄씩. 한 업소의 번호 둘을 넣었으면 하나로 본다. */
+const roofsOf = (v) => v.rows.filter((r, i) => v.rows.findIndex((x) => x.h === r.h) === i), countOf = (v) => roofsOf(v).reduce((s, r) => s + r.home.c, 0);
+/** 번호와 업소의 사이를 말하는 줄. 업소가 둘이면 두 업소가 같다는 말로 읽히지 않게 하고, 제품이 하나뿐인 집에서는 할 말이 없다. */
+const tied = (v) => (roofsOf(v).every((r) => r.home.c < 2) ? "" : `${roofsOf(v).length > 1 ? "번호 앞 11자리가 같은 제품끼리는 등록 업소가 같습니다." : "상표가 달라도, 등록 기록에는 같은 업소입니다."} 맛과 배합은 저마다 다릅니다.`);
 /** 한 줄 판정. 있는 것부터 말하고, 이어지지 않은 것을 AI가 권하지 않았다고 단정하지 않는다. */
 function verdict(v) {
-  const all = Finds.ai(v), self = all.map(({ m }) => m).find((m) => v.rows.some((r) => isIt(r, m))), n = all.length, c = v.rows.reduce((s, r) => s + r.home.c, 0), roof = v.rows.length > 1 ? "두 업소에" : "한 지붕에";
+  const all = Finds.ai(v), self = all.map(({ m }) => m).find((m) => v.rows.some((r) => isIt(r, m))), n = all.length, roofs = roofsOf(v), c = countOf(v), roof = roofs.length > 1 ? `업소 ${roofs.length}곳에` : "한 지붕에", known = v.rows.filter((r) => r.name).length;
   if (self) return `AI가 권한 ‘${self.n}’의 번호입니다. ${n > 1 ? `${roof} AI가 권한 제품이 ${n - 1}개 더 있습니다.` : `${roof} 제품 ${num(c)}개가 등록돼 있습니다.`}`;
-  if (n) return `${roof} 등록된 제품은 ${num(c)}개, 그 가운데 AI가 권한 제품이 ${n}개입니다.`;
-  return c > 1 ? `${roof} 제품 ${num(c)}개가 등록돼 있습니다.` : "이 업소에 등록된 제품은 이것 하나입니다.";
+  if (n) return `${roof} 제품 ${num(c)}개, 그 가운데 AI가 권한 제품은 ${n}개입니다.`;
+  if (roofs.length === 1 && known && c > known) return `이 제품 말고도 한 지붕에 ${num(c - known)}개가 더 등록돼 있습니다.`;
+  return c > 1 ? `${roof} 제품 ${num(c)}개가 등록돼 있습니다.` : `이 업소에 등록된 제품은 ${known ? "이것 하나" : "하나"}입니다.`;
 }
 function digitsRow(row) {
   const ol = el("ol", "nos"); ol.setAttribute("aria-label", `품목보고번호 ${row.h}${row.tail}`); ol.style.setProperty("--n", 11 + row.tail.length);
@@ -619,10 +636,10 @@ const span = (h) => (h.o && h.w && h.o[0] !== h.w[0] ? `가장 오래된 등록�
 function tailBox(row, how) {
   const box = el("form", "tailbox"), told = el("p", "small"), l = el("label", "", "뒷번호"), i = el("input"), pick = row.maybe?.length ? row.maybe : row.home.c === row.home.i.length && row.home.c <= 6 ? row.home.i.map(([n, t]) => [t, n]) : [];
   told.setAttribute("role", "status"); box.noValidate = true; i.inputMode = "numeric"; i.autocomplete = "off"; i.maxLength = 6; l.append(i);
-  box.append(el("p", "", row.part ? "앞 11자리는 거듭 같게 읽혔지만 뒷번호는 그렇지 않았습니다. 포장을 보고 골라 주세요." : row.typed ? `뒷번호 ${row.typed}로 등록된 제품은 이 기록에 없습니다. 숫자를 다시 보세요.` : how === "bar" ? "바코드로 찾았습니다. 뒷번호를 넣으면 제품까지 나옵니다." : "뒷번호까지 넣으면 제품 이름이 나옵니다."));
+  box.append(el("p", "", row.part ? "앞 11자리는 거듭 같게 읽혔지만 뒷번호는 그렇지 않았습니다. 포장을 보고 골라 주세요." : row.typed ? `뒷번호 ${row.typed}로 등록된 제품은 이 기록에 없습니다. 숫자를 다시 보세요.` : how === "bar" ? "바코드로 찾았습니다. 뒷번호를 넣으면 어느 제품으로 등록됐는지도 확인합니다." : "뒷번호까지 넣으면 손에 든 제품이 맞는지도 확인합니다."));
   const to = (t) => go({ nos: [row.h + t], part: {}, shots: [] }, null, "typed");
   if (pick.length) { const ul = el("ul", "maybe"); pick.forEach(([t, n]) => { const li = el("li"), b = button("", "ghost", () => to(t)); b.append(el("b", "", t), el("span", "", n)); li.append(b); ul.append(li); }); box.append(ul); }
-  const ok = el("button", "ghost", "제품 찾기"); ok.type = "submit";
+  const ok = el("button", "ghost", "제품 확인"); ok.type = "submit";
   box.append(para("tail-in", l, ok), told);
   box.addEventListener("submit", (e) => { e.preventDefault(); const t = wide(i.value).replace(/\D/g, ""), u = inside(row.home.t, t) ? t : trim0(t); if (t && inside(row.home.t, u)) to(u); else told.textContent = t ? `뒷번호 ${t}로 등록된 제품이 없습니다. 포장의 앞 11자리 바로 뒤 숫자를 넣으세요.` : "뒷번호가 비어 있습니다."; });
   return box;
@@ -647,57 +664,83 @@ const clear = () => {
 }, room = new ResizeObserver(clear);
 const fold = (title, ...kids) => { const d = el("details", "fold"), s = el("summary"); s.append(el("h3", "", title)); d.append(s, ...kids); return d; };
 
+/** 한 지붕의 다른 제품. 자료에 상표 칸이 없어 차례는 자료 그대로 두고, 읽은 제품이나 앞줄과 이름까지 같은 것만 뒤로 보낸다. AI가 권한 제품은 위에 따로 있어 뺀다. 가족 자료에서 온 것은 목록에 표시가 없으므로, 이은 등록의 뒷번호로도 거른다. */
+function kinOf(v, h) {
+  const { i, m: picks = [] } = v.rows.find((r) => r.h === h).home, off = new Set([...v.rows.filter((r) => r.h === h).map((r) => r.tail), ...picks.flatMap((m) => m.r.map(([, t]) => t))].map(trim0)), seen = new Set(v.rows.map((r) => r.name)), list = i.filter(([, t, , m]) => !m && !off.has(trim0(t)));
+  const twin = new Set(list.filter(([n]) => seen.has(n) || !seen.add(n)));
+  return [...list.filter((x) => !twin.has(x)), ...twin];
+}
+/** 읽은 제품을 확인하는 작은 줄. 어떻게 찾았는지에 맞춰 부른다. */
+function gotLine(v, how) {
+  const off = v.rows.find((r) => r.typed && !r.tail && !r.part);
+  if (Finds.item(v)) return para("small got", `${SET.samples[how] ? "보기 제품" : how === "typed" ? "넣은 번호의 제품" : how === "read" ? "읽은 제품" : v.bar ? "바코드의 제품" : "이 번호의 제품"}: `, el("b", "", Finds.item(v)));
+  return off ? el("p", "small got", `뒷번호 ${off.typed}로 등록된 제품이 없어 업소까지만 보입니다.`) : v.rows.some((r) => r.part) ? el("p", "small got", "제품은 아래 ‘번호 확인’에서 고릅니다.") : "";
+}
+
+/** 결과 한 장. 위에서부터: 만든 집과 읽은 제품(작게) → 한 줄 판정 → AI가 권한 제품 → 한 지붕의 다른 제품 → 출처 → 번호 확인. 제품 이름은 포장에 이미 있으므로 크게 말하지 않는다. */
 function show(v, { fresh, how, shots = [], note, more }) {
-  const id = Finds.id(v), first = v.rows[0], two = v.rows.length > 1, wrap = el("div", "wrap"), paper = el("article", "birth"), side = el("div", "todo-side"), head = el("header"), all = Finds.ai(v).sort((x, y) => isIt(y.r, y.m) - isIt(x.r, x.m)), named = v.rows.some((r) => r.name) || v.bar;
+  const id = Finds.id(v), first = v.rows[0], roofs = roofsOf(v), two = roofs.length > 1, wrap = el("div", "wrap"), paper = el("article", "birth"), side = el("div", "todo-side"), head = el("header"), all = Finds.ai(v).sort((x, y) => isIt(y.r, y.m) - isIt(x.r, x.m)), named = !!Finds.item(v);
   rest(); help(""); shownNow = id;
   if (fresh) Finds.put(v) || tell("store-warning");
-  const h2 = el("h2", "", Finds.title(v)); h2.tabIndex = -1;
-  const top = el("div"); top.append(el("p", "kicker", named ? "출생 기록" : how === "read" || v.rows.some((r) => r.part) ? "업소까지만 찾았습니다" : "업소의 등록 기록"), h2); if (first.kind) top.append(el("p", "small", first.kind));
+  // 만든 집
+  const h2 = el("h2"); h2.tabIndex = -1; Finds.homes(v).forEach((n, i) => h2.append(...(i ? [" "] : []), el("span", "", n)));
+  const top = el("div"), at = [...new Set(roofs.map((r) => r.home.a).filter(Boolean))].join(" / ");
+  top.append(el("p", "kicker", !named && (how === "read" || v.rows.some((r) => r.part)) ? "업소까지만 찾았습니다" : two ? `번호에 적힌 집 ${roofs.length}곳` : named ? "이 제품을 만든 집" : "이 번호의 집"), h2);
+  if (at) top.append(el("p", "small where", at));
   const stamp = born(); stamp.classList.add("stamp"); if (!fresh || CALM) stamp.classList.add("quiet");
   head.append(top, stamp); paper.append(head);
+  const got = gotLine(v, how); if (got) paper.append(got);
   if (note) paper.append(el("p", "banner", note));
-  if (SET.samples[how]) paper.append(para("banner", "직접 찍은 보기 제품입니다. 미리 읽어 둔 결과를 보입니다. ", button("이 사진을 지금 읽혀 보기", "link", () => really(how))));
-  // 번호와 업소
-  v.rows.forEach((r) => {
-    const box = el("div", "roof"), h = r.home;
-    box.append(digitsRow(r), para("where", h.n === Finds.title(v) ? "" : el("b", "", h.n), el("span", "", `${h.a ? h.a + ". " : ""}등록 제품 ${num(h.c)}개`)));
-    if (!r.name && !(v.bar && r.tail)) box.append(tailBox(r, how));
-    paper.append(box);
-  });
-  // 읽은 줄과 견주기
-  const proof = el("div", "proof"), pics = [...new Set(shots.filter(Boolean))];
-  pics.forEach((c) => { c.setAttribute("role", "img"); c.setAttribute("aria-label", "사진에서 읽은 번호 줄"); proof.append(c); });
-  proof.append(para("small", how === "typed" ? "넣은 번호가 포장과 같은지 견주세요. " : "포장의 번호와 같은지 견주세요. ", button("번호 고치기", "link", () => typing(v.nos.join(" / ")))));
-  paper.append(proof);
+  paper.append(el("p", "verdict-line", verdict(v)));
+  if (two) paper.append(el("p", "note", "번호가 둘이면 소비기한 옆의 F1, F2 글자가 가리키는 쪽이 이 봉지의 집입니다."));
   if (v.lost?.length) paper.append(el("p", "note", `${v.lost.join(", ")}: 앞 11자리로 등록된 업소가 없습니다. 찾은 번호만 보입니다.`));
   if (more) paper.append(el("p", "note one-more", "번호가 하나 더 적혀 있을 수 있습니다. 있으면 그 번호도 비추거나 넣어 보세요."));
-  if (two) paper.append(el("p", "note", "번호가 둘이면 소비기한 옆의 F1, F2 글자가 가리키는 쪽이 이 봉지의 집입니다."));
-  paper.append(el("p", "verdict-line", verdict(v)));
-  if (all.length) { const p = el("p", "note names-line"); p.append(el("b", "", "AI가 권한 제품: "), all.slice(0, 4).map(({ m }) => m.n).join(", ") + (all.length > 4 ? ` 그 밖에 ${all.length - 4}개` : "")); paper.append(p); }
-  else {
-    const old = span(first.home); if (old) paper.append(el("p", "note", old));
-    paper.append(el("p", "small", `이 집의 제품 이름은 ${v.week} 주 AI 답 ${num(v.answers)}편에 나온 이름과 아직 이어지지 않았습니다.`));
+  // AI가 권한 제품: 이름은 바로, 답은 펼쳐서
+  if (all.length) {
+    const ul = el("ul", "said"), d = fold(`AI가 권한 제품 ${all.length}개`, ul, el("p", "honest", "AI가 권한 것은 품질이나 판매 순위가 아닙니다."));
+    ul.append(...all.map(said)); d.classList.add("picks");
+    const names = el("span", "", all.slice(0, 3).map(({ m }) => m.n).join(", ") + (all.length > 3 ? ` 그 밖에 ${all.length - 3}개` : "")), box = el("div"); box.append($("h3", d), names, el("span", "small", "AI가 뭐라고 했는지 보기")); $("summary", d).append(box);
+    paper.append(d);
   }
-  paper.append(el("p", "small from", `출처: GenRank.com ${when(v)}, 식품안전나라 등록 기록.`));
-  // 펼쳐 보는 것
-  if (all.length) { const ul = el("ul", "said"); ul.append(...all.map(said)); paper.append(fold(`AI는 이렇게 권했습니다(${all.length}개)`, ul, el("p", "honest", "AI가 권한 것은 품질이나 판매 순위가 아닙니다."))); }
-  v.rows.forEach((r) => {
-    const others = r.home.i.filter(([, t, , m]) => t !== r.tail && !m); if (!others.length) return;
-    const ul = el("ul", "under"), old = span(r.home);
-    others.forEach(([n, t, k]) => { const li = el("li"); li.append(link(n, hashOf([r.h + t])), el("span", "small", k)); ul.append(li); });
-    paper.append(fold(two ? `${r.home.n}의 다른 제품` : "한 지붕의 다른 제품", ...(old && all.length ? [el("p", "small", old)] : []), ul, ...(others.length + 1 < r.home.c ? [el("p", "small", `등록 제품 ${num(r.home.c)}개 가운데 일부입니다.`)] : [])));
+  // 한 지붕의 다른 제품: 몇 개는 바로, 나머지는 펼쳐서
+  const most = two || all.length ? 3 : 5; let shown = 0;
+  roofs.forEach((r) => {
+    const list = kinOf(v, r.h), rows = (part) => { const ul = el("ul", "under kin"); part.forEach(([n, t, k]) => { const li = el("li"); li.append(link(n, hashOf([r.h + t])), el("span", "small", k)); ul.append(li); }); return ul; };
+    if (!list.length) return;
+    shown += list.length;
+    const box = el("section", "roofmates"), known = v.rows.some((x) => x.h === r.h && x.name) || r.home.m; box.append(el("h3", "", two ? `${Finds.call(v, r)}의 ${known ? "다른 " : ""}제품` : known ? "한 지붕의 다른 제품" : "한 지붕에 등록된 제품"), rows(list.slice(0, most)));
+    const part = r.home.i.length < r.home.c ? `등록 제품 ${num(r.home.c)}개 가운데 일부` : ""; // 받아 둔 것이 전부가 아니면 펼치기 전에 말한다
+    if (list.length > most) { const d = el("details", "rest-of"); const s = el("summary", "", part ? "더 보기" : `${list.length - most}개 더 보기`); if (part) s.append(el("span", "small", part)); d.append(s, rows(list.slice(most)), ...(all.length && span(r.home) ? [el("p", "small", span(r.home))] : [])); box.append(d); }
+    else if (part) box.append(el("p", "small part", `${part}입니다.`));
+    paper.append(box);
   });
+  paper.append(el("p", "small from", `출처: GenRank.com ${when(v)}, 식품안전나라 등록 기록.`));
+  if (tied(v)) paper.append(el("p", "honest", tied(v)));
+  const old = span(first.home); if (old && !all.length) paper.append(el("p", "note", old)); // 권한 제품이 있는 집은 [더 보기] 안에 적는다
+  if (!all.length) paper.append(el("p", "small", `이 집의 제품 이름은 ${v.week} 주 AI 답 ${num(v.answers)}편에 나온 이름과 아직 이어지지 않았습니다.`));
   if (v.near) {
-    const ul = el("ul", "under"); v.near.list.forEach(([h, n, items]) => { const li = el("li"); li.append(link(n, hashOf([h])), el("span", "small", items.slice(0, 3).join(", "))); ul.append(li); });
-    paper.append(fold(`${v.near.kind}에서 AI가 권한 제품이 있는 업소`, ul));
+    const ul = el("ul", "under"), d = fold(`${v.near.kind}에서 AI가 권한 제품이 있는 업소`, ul); v.near.list.forEach(([h, n, items]) => { const li = el("li"); li.append(link(n, hashOf([h])), el("span", "small", items.slice(0, 3).join(", "))); ul.append(li); });
+    d.open = !shown; paper.append(d); // 제품이 하나뿐인 집에서는 이것이 볼거리다
   }
-  const kin = v.rows.filter((r) => r.home.f);
+  const kin = roofs.filter((r) => r.home.f);
   if (kin.length) paper.append(para("links", ...kin.map((r) => link(two ? `${r.h}의 가족 보기` : "이 번호로 묶은 가족 보기", `${BASE}/family/${r.h}/`))));
-  paper.append(el("p", "honest", "상표가 달라도, 등록 기록에는 같은 업소입니다. 맛과 배합은 저마다 다릅니다."));
+  // 번호 확인: 읽은 번호와 제품이 손에 든 포장과 같은지
+  const check = el("section", "checkup"), proof = el("div", "proof"), pics = [...new Set(shots.filter(Boolean))];
+  check.append(el("h3", "", "번호 확인"));
+  v.rows.forEach((r) => {
+    const box = el("div", "roof"); box.append(digitsRow(r), el("p", "small", [two && Finds.call(v, r), [r.name || v.bar?.name, r.kind].filter(Boolean).join(", ")].filter(Boolean).join(": ")));
+    if (!r.name) box.append(tailBox(r, how));
+    check.append(box);
+  });
+  pics.forEach((c) => { c.setAttribute("role", "img"); c.setAttribute("aria-label", "사진에서 읽은 번호 줄"); proof.append(c); });
+  proof.append(para("small", how === "typed" ? "넣은 번호가 포장과 같은지 견주세요. " : "포장의 번호와 같은지 견주세요. ", button("번호 고치기", "link", () => typing(v.nos.join(" / ")))));
+  check.append(proof);
+  if (SET.samples[how]) check.append(para("banner", "직접 찍은 보기 제품입니다. 미리 읽어 둔 결과를 보입니다. ", button("이 사진을 지금 읽혀 보기", "link", () => really(how))));
+  paper.append(check);
   // 보내기와 맞대기
   const told = el("p", "small told"), fig = el("figure"), acts = el("p", "acts pair"), draw = button("그림으로 보내기", "ghost", () => picture(v, fig, told)); told.setAttribute("role", "status"); draw.id = "draw-it"; fig.hidden = true;
-  acts.append(button("주소 보내기", "ghost", () => send(`${Finds.title(v)}. ${verdict(v)}`, location.origin + Finds.href(v), told)), draw);
-  const pair = el("a", "btn ghost", "다른 제품과 맞대기"); pair.href = `${BASE}/check/#${new URLSearchParams({ a: first.h + (first.tail && "-" + first.tail), na: first.name })}`;
+  acts.append(button("주소 보내기", "ghost", () => send(lineOf(v), location.origin + Finds.href(v), told)), draw);
+  const pair = el("a", "btn ghost", "다른 제품과 맞대기"); pair.href = `${BASE}/check/#${new URLSearchParams({ a: first.h + (first.tail && "-" + first.tail), na: first.name === NONAME ? "" : first.name })}`;
   side.append(el("h3", "", "이 기록으로"), acts, told, fig, para("acts", pair), para("small", "뒷면 번호로 두 제품을 맞대고 값도 견줍니다."), para("links back", button("처음으로", "link", leave)));
   // 엄지 자리: 메뉴 바로 위
   const dock = el("div", "dock"), kept = el("p", "small told"), pin = button("", "", () => { v.pin = v.pin ? null : { day: today(), week: v.upto || v.week, n: all.length, names: all.map(({ m }) => m.n) }; const okay = Finds.put(v); if (!okay) v.pin = null; name(); kept.replaceChildren(...(!okay ? ["이 브라우저에 자리가 없어 담지 못했습니다."] : v.pin ? ["담았습니다. ", link("수첩에서 보기", BASE + "/note/")] : ["담은 것에서 뺐습니다."])); clear(); });
@@ -706,13 +749,15 @@ function show(v, { fresh, how, shots = [], note, more }) {
   const next = button("다른 제품 비추기", "go", () => { leave(); shoot(); }); next.id = "next-one";
   dock.append(kept, para("dock-row", next, pin));
   wrap.append(paper, side); ui.record.replaceChildren(wrap, dock); ui.record.hidden = false; document.body.classList.add("found-it"); clear(); room.disconnect(); room.observe(dock); room.observe($(".nav"));
-  document.title = `${Finds.title(v)} | 출생의 비밀`;
-  if (location.hash !== hashOf(v.nos)) history.pushState(null, "", hashOf(v.nos));
+  document.title = `${Finds.full(v)} | 출생의 비밀`;
+  if (location.hash !== hashOf(v.nos)) history[how === "link" ? "replaceState" : "pushState"](null, "", hashOf(v.nos)); // 주소로 연 것이 바른 꼴로 바뀔 때는 자리를 바꿔, 뒤로 가기가 막히지 않게 한다
   paintMine(); scrollTo({ top: 0, behavior: "instant" }); h2.focus({ preventScroll: true });
 }
 function closeRecord() { if (!shownNow) return; shownNow = ""; ui.record.hidden = true; ui.record.replaceChildren(); document.body.classList.remove("found-it"); document.title = PAGE; paintMine(); }
 function leave() { closeRecord(); rest(); if (location.hash) history.pushState(null, "", location.pathname); scrollTo({ top: 0, behavior: "instant" }); ui.shoot.focus({ preventScroll: true }); }
 
+/** 보낼 때 붙는 글. 만든 집을 말하고 판정을 잇는다. */
+const lineOf = (v) => `${Finds.item(v) ? `${Finds.item(v)}, 뒷면 번호의 집은 ` : ""}${Finds.title(v)}. ${verdict(v)}`;
 /* ── 그림 한 장. 기기 안에서 그린다. 높이는 적을 것에 맞춘다 */
 async function picture(v, fig, told) {
   try { await document.fonts.load("800 72px Title", "출생 기록"); } catch { /* 기기 글꼴로 그린다 */ }
@@ -734,7 +779,7 @@ async function picture(v, fig, told) {
     for (const r of v.rows.slice(0, 2)) {
       const no = r.h + r.tail, step = Math.min(62, (R - L) / no.length); sans(step * .74, 800); c.textAlign = "center";
       [...no].forEach((n, i) => { if (i < 11) { c.fillStyle = INK.sealbg; c.fillRect(L + i * step, y, step - 5, step * 1.3); } c.fillStyle = i < 11 ? INK.seal : INK.ink; c.fillText(n, L + i * step + (step - 5) / 2, y + step * .24); });
-      c.textAlign = "left"; y += step * 1.3 + 14; sans(29); c.fillStyle = INK.soft; y = write(`${r.home.n}${r.home.a ? `, ${r.home.a}` : ""}. 등록 제품 ${num(r.home.c)}개`, y, R - L, 40, 2) + 18;
+      c.textAlign = "left"; y += step * 1.3 + 14; sans(29); c.fillStyle = INK.soft; y = write([v.rows.length > 1 && Finds.call(v, r), r.name || v.bar?.name, r.home.a].filter(Boolean).join(", ") || `등록 제품 ${num(r.home.c)}개`, y, R - L, 40, 2) + 18;
     }
     c.fillStyle = INK.ink; title(44); y = write(verdict(v), y + 12, R - L, 60, 4) + 22;
     const end = MOST - 270; let room = end - y - list.length * 50; // 이름을 다 적고 남는 자리에 답에서 자른 말을 넣는다
@@ -744,8 +789,8 @@ async function picture(v, fig, told) {
       const [, ai, text] = m.q[0];
       if (text && room > 130) { const from = y; c.fillStyle = INK.soft; sans(28); y = write(`${ai}: “${text}”`, y, R - L, 38, 2) + 16; room -= y - from; }
     }
-    if (!list.length) { const old = span(first.home); c.fillStyle = INK.soft; sans(31); if (old) y = write(old, y, R - L, 44, 4) + 14; for (const [n] of first.home.i.filter(([, t]) => t !== first.tail).slice(0, 5)) { c.fillStyle = INK.seal; c.fillRect(L, y + 17, 14, 4); c.fillStyle = INK.ink; c.fillText(n, L + 30, y, R - L - 30); y += 48; } }
-    c.fillStyle = INK.soft; sans(26); write("상표가 달라도, 등록 기록에는 같은 업소입니다. 맛과 배합은 저마다 다릅니다. AI가 권한 것은 품질이나 판매 순위가 아닙니다.", H - 238, R - L, 38, 2);
+    if (!list.length) { const old = span(first.home); c.fillStyle = INK.soft; sans(31); if (old) y = write(old, y, R - L, 44, 4) + 14; for (const [n] of roofsOf(v).flatMap((r) => kinOf(v, r.h).slice(0, v.rows.length > 1 ? 3 : 5)).slice(0, 6)) { c.fillStyle = INK.seal; c.fillRect(L, y + 17, 14, 4); c.fillStyle = INK.ink; c.fillText(n, L + 30, y, R - L - 30); y += 48; } }
+    c.fillStyle = INK.soft; sans(26); write([tied(v), "AI가 권한 것은 품질이나 판매 순위가 아닙니다."].filter(Boolean).join(" "), H - 238, R - L, 38, 2);
     c.fillStyle = INK.ink; sans(27, 700); c.fillText(`출처: GenRank.com ${when(v)}, 식품안전나라`, L, H - 138); c.fillStyle = INK.soft; sans(23); c.fillText(`출생의 비밀. 놀이용이고 실제 증명서가 아닙니다. ${location.host}${BASE}/scan/`, L, H - 96, R - L);
     c.save(); c.translate(822, 74); c.rotate(-.13); c.scale(1.42, 1.42); const [edge, thin, word] = $$("path", born()).map((x) => new Path2D(x.getAttribute("d"))); c.strokeStyle = c.fillStyle = INK.seal; c.lineJoin = "round"; c.lineWidth = 5.5; c.stroke(edge); c.lineWidth = 1.6; c.stroke(thin); c.fill(word); c.restore();
     return y;
@@ -754,7 +799,7 @@ async function picture(v, fig, told) {
   const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
   if (!blob) { told.textContent = "이 브라우저에서는 그림을 만들지 못했습니다. [주소 보내기]를 쓰세요."; return; }
   const file = new File([blob], "출생기록.png", { type: "image/png" }), img = new Image(), save = el("a", "btn ghost", "그림 저장하기"), row = el("p", "acts pair");
-  img.width = W; img.height = cv.height; img.alt = `출생 기록. ${Finds.title(v)}. ${verdict(v)} 출처: GenRank.com`; img.src = save.href = URL.createObjectURL(blob); save.download = file.name;
+  img.width = W; img.height = cv.height; img.alt = `출생 기록. ${lineOf(v)} 출처: GenRank.com`; img.src = save.href = URL.createObjectURL(blob); save.download = file.name;
   row.append(button("그림 보내기", "go", async () => {
     if (!navigator.canShare?.({ files: [file] })) { told.textContent = "이 브라우저는 그림을 바로 보내지 못합니다. [그림 저장하기]로 저장한 뒤 대화창에 붙이세요."; return; }
     try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== "AbortError") told.textContent = "보내지 못했습니다. [그림 저장하기]로 저장한 뒤 대화창에 붙이세요."; }
@@ -778,5 +823,5 @@ addEventListener("hashchange", byHash); addEventListener("popstate", byHash);
 paintMine(); byHash();
 if (!navigator.connection?.saveData) addEventListener("load", () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => fetchTool().catch(() => { /* 누르면 다시 받는다 */ })), 1500)); // 화면이 다 뜬 뒤 한가할 때
 window.scanState = () => ({ words, ready, job }); // 시험(walkthrough.py)이 본다
-window.scanRead = { look, registered, steady, nine, warm, lean, homeOf, WAYS }; // 읽기 성적을 잴 때(read_score.py) 쓴다
+window.scanRead = { boxOf, around, snip, look, registered, steady, nine, warm, lean, homeOf, WAYS }; // 읽기 성적을 잴 때(read_score.py) 쓴다. boxOf, around, snip은 걷기 시험이 본다
 }

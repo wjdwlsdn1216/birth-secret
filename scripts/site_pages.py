@@ -290,7 +290,7 @@ def lens():
     """첫 화면의 주인공: 뒷면 번호 비추기로 가는 자리. 누르면 /scan/에서 바로 카메라를 켠다. 아래에 정말 나오는 기록 하나를 보인다."""
     x = scan_facts()["top"][0]
     more = f" 그 밖에 {x['ai'] - 4}개" if x["ai"] > 4 else ""
-    return f"""<section class="first lead"><div class="wrap"><div id="again" class="againbox" hidden></div><div class="lens-hero"><div class="flow"><h1>뒷면 번호만 비추면 <br>어느 집 제품인지 나옵니다</h1><p>등록된 업소, 한 지붕의 다른 제품, 그 가운데 AI가 권한 제품까지 출생 기록 한 장으로.</p>
+    return f"""<section class="first lead"><div class="wrap"><div id="again" class="againbox" hidden></div><div class="lens-hero"><div class="flow"><h1>뒷면 번호만 비추면 <br>만든 집이 나옵니다</h1><p>그 집에 등록된 다른 제품과, 그 가운데 AI가 권한 제품까지 출생 기록 한 장으로.</p>
 <p class="acts"><a class="btn go" id="lens" href="{url('scan/')}#shoot">{ic("scan")}번호 비추기</a></p><p class="links"><a href="{url('scan/')}#try">보기 제품으로 해 보기</a><a href="{url('scan/')}#type">번호 넣기</a></p></div>
 <div class="peek" data-gr><p class="kicker">이런 기록이 나옵니다</p><p class="who"><a href="{url('scan/')}#no={x['no']}">{e(x['name'])}</a></p><p class="small">한 지붕에 등록된 제품 {cell("scan.top.0.n")}개, 그 가운데 AI가 권한 제품 <b>{cell("scan.top.0.ai")}개</b></p><p>{e(", ".join(y["name"] for y in x["items"][:4]))}{more}</p><p class="src">{gr_entity(x["items"][0]["slug"], x["items"][0]["name"])}</p></div></div></div></section>"""
 
@@ -945,7 +945,7 @@ def build_index():
 {section(group(f'''<h2>{ic("calendar")}<span>이번 주에도 AI는 <br>둘을 따로 권했을까요?</span></h2>{roll()}<p class="acts"><a class="btn ghost" href="{url('week/')}"><span>달라진 {cell("weekly.0.changed")}쌍 보기</span></a></p>''', week_questions(week)), "band week", "week")}
 
 {kin_data()}"""
-    page("", f"{NAME}: 뒷면 번호를 비추면 어느 집 제품인지 나옵니다", f"식품 뒷면의 품목보고번호를 휴대폰으로 비추면 등록된 업소와 한 지붕의 다른 제품, 그 가운데 AI가 권한 제품이 나옵니다. 맥심 T.O.P 컵과 서울우유 커피타운, 뒷면 번호를 맞대면 형제인지 나옵니다. 컵커피를 물은 AI 답 {cup['n']}편 가운데 {cup['sib']}편이 같은 번호로 등록된, 상표가 다른 커피를 함께 권했고, 등록 업소가 같다고 말한 답은 {cup['said']}편입니다. 형제를 찾은 사람이 커피를 사는 뒤집기 놀이도 있습니다.", body, cls="home", tip=week_bar())
+    page("", f"{NAME}: 뒷면 번호를 비추면 만든 집이 나옵니다", f"식품 뒷면의 품목보고번호를 휴대폰으로 비추면 어느 집에서 만들었는지, 한 지붕의 다른 제품은 무엇인지, 그 가운데 AI가 권한 제품이 나옵니다. 맥심 T.O.P 컵과 서울우유 커피타운, 뒷면 번호를 맞대면 형제인지 나옵니다. 컵커피를 물은 AI 답 {cup['n']}편 가운데 {cup['sib']}편이 같은 번호로 등록된, 상표가 다른 커피를 함께 권했고, 등록 업소가 같다고 말한 답은 {cup['said']}편입니다. 형제를 찾은 사람이 커피를 사는 뒤집기 놀이도 있습니다.", body, cls="home", tip=week_bar())
 
 
 def name_book():
