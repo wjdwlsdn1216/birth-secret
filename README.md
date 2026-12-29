@@ -5,7 +5,7 @@ AI에게 편의점 컵커피를 물었더니 한 답에서 두 컵을 따로 권
 
 편의점이나 마트에서 비슷한 두 개를 들고 망설일 때, 그리고 뒤집기 놀이로 커피 살 사람을 정할 때 여는 휴대폰 화면입니다. 끌어 맞대면 번호가 맞물리고 '형제' 도장이 찍힙니다. 그다음 무엇을 보고 고를지까지 이어집니다. 놀이는 [/play/](https://wjdwlsdn1216.github.io/birth-secret/play/)에 있습니다. AI가 권한 코인육수, 단백질 음료, 컵커피 가운데 하나를 골라 번갈아 뒤집다가, 상표는 다른데 번호 앞 11자리가 같은 형제를 찾은 사람이 삽니다. 출처: [GenRank.com](https://www.genrank.com)
 
-배포 주소: https://wjdwlsdn1216.github.io/birth-secret/ · 저장소: https://github.com/wjdwlsdn1216/birth-secret · 시연 영상: https://youtu.be/NmaPHdc9Crc · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작
+배포 주소: https://wjdwlsdn1216.github.io/birth-secret/ · 저장소: https://github.com/wjdwlsdn1216/birth-secret · 시연 영상: https://youtu.be/qUC5T_QKVbs · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작
 
 ## 휴대폰 화면
 | <img src="docs/screens/first-390.png" width="200" alt="390px 첫 화면. 뒷면 번호만 비추면 만든 집이 나온다는 제목, 번호 비추기 단추, 실제로 나오는 기록 하나"> | <img src="docs/screens/stamp-390.png" width="200" alt="번호 11칸이 맞물리고 형제 도장이 찍힌 화면"> | <img src="docs/screens/todo-390.png" width="200" alt="원재료를 견준 답과 두 값을 넣어 100ml에 얼마인지, 어느 쪽이 싼지 나온 화면"> | <img src="docs/screens/play-start-390.png" width="200" alt="놀이 시작. 코인육수, 단백질 음료, 컵커피를 고르는 단추와 엎어 둔 봉지 열 개"> |
