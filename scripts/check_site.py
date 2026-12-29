@@ -8,6 +8,7 @@
 5 주별: 달라진 쌍의 수를 답 표에서 다른 방법으로 다시 세어도 같은가. feed.xml과 week.ics가 그 값을 담았는가
 6 모양: 그라데이션, 흐린 유리, 한쪽 색 띠, 큰 둥근 모서리, 보라색, 같은 칸 격자가 style.css에 없는가
 8 비추기: /scan/의 숫자를 묶음에서 다시 센다. 조각(site/scan/)에서 등록 업소와 제품을 scan.js와 같은 길로 모두 찾아 묶음과 맞대고, 한 번에 받는 양이 300KB를 넘지 않는지 본다. 읽는 도구가 받은 그대로인지 본다
+9 업소 쪽: /home/{번호}/마다 AI가 권한 제품, 인용과 물음, AI, 측정 주, GenRank.com 링크, 한 지붕의 제품이 묶음과 같은가. 쪽이 있어야 할 업소가 목록과 sitemap에 모두 있는가
 7 쪽: 채워지지 않은 {빈칸}, 첫 HTML에 미리 나온 상태 알림, 제목, 설명, 공유 그림, 안쪽 링크와 #자리, 출처 표기, 금지어, 이모지, 키 모양
 """
 import hashlib
@@ -24,21 +25,23 @@ from urllib.parse import unquote, urldefrag
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_data import RESULTS, flavor, load_answers, plain  # noqa: E402
 from make_font import title_text  # noqa: E402
-from site_core import BASE, HONEST, OUT, ROOT, SRC, at, load, scan_facts, webp_size  # noqa: E402
+from site_core import BASE, HONEST, OUT, ROOT, SRC, at, gr_entity_url, gr_q_url, load, scan_facts, webp_size  # noqa: E402
 from site_pages import LOOK, lead  # noqa: E402
 import build_scan  # noqa: E402
 import scan_join as join  # noqa: E402
+import site_home  # noqa: E402
 import site_scan  # noqa: E402
 
 BANNED = ["AI 기반", "한눈에", "인사이트", "스마트한", "AI가 틀렸", "AI가 속였", "속았", "싸구려", "꼼수", "바가지", "들통", "폭로", "판매 1위", "품질 1위", "정반대", "소문", "둔갑", "들켰", "들킨", "숨겼", "몰래", "처음 나타난 쌍", "만든 곳이 같은 두 제품", "경쟁 상표", "경쟁 제품", "경쟁사", "서로 다른 회사"]
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
+EMOJI_CUT = re.compile("\\s*[\U0001F000-\U0001FAFF\u2600-\u27BF]\uFE0F?\\s*")  # 업소 쪽은 인용 속 그림 글자를 줄임표로 바꿔 옮긴다
 BLANK = re.compile(r"\{\s*[A-Za-z_]\w*\s*\}")  # app.js가 채우기 전의 빈칸
 EARLY = ("주 전 것입니다", "인터넷이 끊겨 있습니다", "받아 둔 화면을 먼저 보입니다", "저장이 막혀 있", "이름을 불러오지 못했습니다")  # app.js가 때가 됐을 때만 만드는 알림
 SECRET = re.compile(r"serviceKey=|Bearer [A-Za-z0-9]|gr_(?:live|test)_|[A-Za-z0-9+/]{60,}={0,2}|\b[0-9a-f]{64}\b")
 OUTSIDE = ("https://www.genrank.com", "https://www.foodsafetykorea.go.kr/", "https://www.data.go.kr/", "https://lottemartzetta.com/products/")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 GR_PAGE = re.compile(r"https://www\.genrank\.com/ko-kr/[qe]/[^/]+$")
-GR_CELL = re.compile(r"(?!totals\.(?:number_pairs|pairs|families|members|real|real_matched)$)(?:fields|questions|pairs|members|families|cousins|now|weekly|totals|play\.decks\.\d+\.boards)\.|scan\.(?:totals\.(?:questions|answers|items|linked|homes_ai)|top\.\d+\.ai$)")  # GenRank 답에서 센 값의 자리. 나머지는 등록 기록과 사진에서 센 값
+GR_CELL = re.compile(r"(?!totals\.(?:number_pairs|pairs|families|members|real|real_matched)$)(?:fields|questions|pairs|members|families|cousins|now|weekly|totals|play\.decks\.\d+\.boards)\.|scan\.(?:totals\.(?:questions|answers|items|linked|homes_ai)|houses$|homes\.\d+\.(?:ai$|said\.)|top\.\d+\.ai$)")  # GenRank 답에서 센 값의 자리. 나머지는 등록 기록과 사진에서 센 값
 VOID = {"meta", "link", "br", "img", "input", "hr", "path", "rect", "circle", "ellipse"}
 
 
@@ -312,6 +315,89 @@ def check_same(chunks, where):
     return out
 
 
+def flat(text):
+    """줄바꿈 없는 칸, 한 글자 ㈜처럼 화면에 옮기며 바뀌는 것을 한 꼴로."""
+    return re.sub(r"\s+", " ", text.replace("\u00a0", " ").replace("㈜", "(주)")).strip()
+
+
+def own_words(text, given):
+    """화면 글에서 자료를 글자 그대로 옮긴 말(인용, 물음, 제품과 업소의 이름)을 뺀 것. 우리가 쓴 말만 남는다. 날짜 앞뒤에 끼는 빈칸은 견주지 않는다."""
+    for x in sorted(filter(None, map(flat, given)), key=len, reverse=True):
+        text = re.sub(r"\s*".join(map(re.escape, x.replace(" ", ""))), " ", text)
+    return text
+
+
+def given_of(h):
+    """그 업소의 쪽에 옮겨 적는 말 전부와, 그 가운데 인용."""
+    v, got = join.homes()[h], join.recommended()[h]
+    quotes = {EMOJI_CUT.sub(" … ", flat(q[2])).strip() for x in got for q in x["q"] if q[2]}
+    names = {v["name"], v["area"], *(n for x in got for _, n in x["names"]), *(n for x in got for n in x["regs"].values()), *(join.question(q[0]) for x in got for q in x["q"]), *(q[1] for x in got for q in x["q"])}
+    names |= {i[0] for i in v["items"]} | {v[k][0] for k in ("old", "new") if k in v}
+    return names, quotes
+
+
+def check_house(h, page, known):
+    """업소 쪽 하나. site_home.py가 고른 것을 믿지 않고 묶음에서 다시 본다."""
+    v, got, out = join.homes()[h], join.recommended()[h], []
+    text = flat("".join(page.text))
+    names, quotes = given_of(h)
+    linked = {m[1] for m in (re.search(r"/(?:home|family)/(\d{11})/$", x) for x in page.links) if m}
+    beside = {join.homes()[k]["name"] for k in linked if k in join.homes()} | {n for k in linked & set(join.recommended()) for x in join.recommended()[k] for _, n in x["names"]}
+    shown = {flat(q).strip("“”") for q in page.quotes}
+    if shown != quotes:
+        out.append(f"인용이 자료와 다름: {sorted(shown ^ quotes)[0][:40]}")
+    for x in got:
+        slug, name = x["names"][0]
+        if flat(name) not in text or gr_entity_url(slug) not in page.links:
+            out.append(f"AI가 권한 제품이나 그 링크가 없음 {name}")
+        for q, ai, _, week in x["q"]:
+            if gr_q_url(q) not in page.links or re.sub(r"\s", "", f"“{flat(join.question(q))}”물음에{ai}({week}주)") not in re.sub(r"\s", "", text):
+                out.append(f"물음, AI, 측정 주나 링크가 없음 {q} {ai} {week}")
+    cells = {p for p, _ in page.cells}
+    want = {f"scan.homes.{h}.n"} | ({f"scan.homes.{h}.ai"} if v["n"] > 1 else set()) | {f"scan.homes.{h}.said.{i}" for i, x in enumerate(got) if x["kin"]}
+    if cells != want or at(f"scan.homes.{h}.n") != v["n"] or at(f"scan.homes.{h}.ai") != len(got) or [at(f"scan.homes.{h}.said.{i}") for i, x in enumerate(got) if x["kin"]] != [x["kin"][0] for x in got if x["kin"]]:
+        out.append("수를 적은 자리가 다름")
+    out += [f"없는 말: {w}" for w in ([site_home.TIED] if v["n"] > 1 else []) + [site_home.RANK, v["name"], h, "식품안전나라"] if flat(w) not in text]
+    out += [f"없는 길: {w}" for w in (f"{BASE}/scan/#no={h}", f"{BASE}/scan/#shoot", f"{BASE}/home/") if w not in page.links]
+    fam = load()["families"].get(h)
+    if bool(fam and fam["number"]) != (f"{BASE}/family/{h}/" in page.links):
+        out.append("가족 쪽으로 가는 길이 맞지 않음")
+    regs = {flat(i[0]) for i in v["items"] if i[1].startswith(h) and not i[4]}
+    out += [f"한 지붕의 제품이 아님 {n}" for n, _ in site_home.others(h) if flat(n) not in regs]
+    own = own_words(flat("".join(page.free)), names | quotes | beside)
+    facts = {h, *linked, *(v[k][1][:4] for k in ("old", "new") if k in v)}
+    for no in re.findall(r"\b\d{11}\b", own):  # 쪽이 없는 다른 업소의 번호도 이 이름의 등록에서 온 것이라야 한다
+        if no in {o for x in got for o in site_home.elsewhere(h, x)}:
+            facts.add(no)
+    out += check_free(Page(f"<p>{escape(own)}</p>"), known | facts)
+    return out + [f"쓰지 않기로 한 말: {w}" for w in BANNED if w in own or w != "소문" and w in text + page.title + page.metas.get("description", "")]
+
+
+def check_house_list(pages, known, release):
+    """쪽이 있어야 할 업소가 폴더, 목록, sitemap에 빠짐없이 있는지. 목록의 글도 자료와 맞댄다."""
+    rec, book = set(join.recommended()), pages["home/index.html"]
+    out = [f"쪽과 업소가 다름 {k}" for k in sorted(rec ^ {n.split("/")[1] for n in pages if re.fullmatch(r"home/\d{11}/index\.html", n)})]
+    out += [f"목록과 업소가 다름 {k}" for k in sorted(rec ^ {m[1] for m in (re.search(r"/home/(\d{11})/$", x) for x in book.links) if m})]
+    if at("scan.houses") != len(rec):
+        out.append("업소의 수가 다름")
+    given = {x for h in rec for x in (*given_of(h)[0], *given_of(h)[1])}
+    own = own_words(flat("".join(book.free)), given)
+    out += check_free(Page(f"<p>{escape(own)}</p>"), known) + [f"목록에 쓰지 않기로 한 말: {w}" for w in BANNED if w in own or w != "소문" and w in flat("".join(book.text))]
+    if release:
+        listed = re.findall(r"<loc>([^<]+)</loc>", (OUT / "sitemap.xml").read_text(encoding="utf-8"))
+        out += [f"sitemap에 없는 쪽 {h}" for h in sorted(rec) if f"{os.environ.get('SITE_URL', '').rstrip('/')}/home/{h}/" not in listed]
+    return out
+
+
+def check_readme(pages, needs):
+    """README의 쪽 수와 주소 수가 만든 사이트와 같은지."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    n = lambda folder: sum(bool(re.fullmatch(folder + r"/[^/]+/index\.html", x)) for x in pages)
+    made = sum(x.endswith("index.html") for x in pages)
+    want = [f"site/에 {made}쪽을", f"`sitemap.xml`에 {made - 1}개 주소", f"업소 {n('home')}개:", f"쌍 {n('pair')}개:", f"분야 {n('f')}개:", f"질문 {n('q')}개:", f"만든 곳 {n('family')}개:", f"수와 인용 {needs:,}곳"]
+    return [f"README에 없거나 다른 수: {w}" for w in want if w not in text]
+
+
 def known_numbers(*texts):
     return {n.replace(",", "") for t in texts for n in NUM.findall(t)}
 
@@ -552,7 +638,7 @@ def main():
     bad += [("모양", x) for x in check_design(css) + check_design((ROOT / "src" / "scan.css").read_text(encoding="utf-8"), ())]
     scanned, most = check_scan()
     bad += [("비추기", x) for x in scanned]
-    scan_known = known | known_numbers(json.dumps(scan_facts(), ensure_ascii=False))
+    scan_known = known | known_numbers(json.dumps({k: v for k, v in scan_facts().items() if k != "homes"}, ensure_ascii=False))  # 업소마다의 수는 그 업소의 쪽에서만 본다
     texts = {q["text"] for p in d["pairs"].values() for q in (p["quote_a"], p["quote_b"])}
     cup_says = {s["text"] for c in d["play"]["cards"] for s in c["says"]}  # 놀이 쪽에만 있는 인용. 제품마다 맞는 문장인지는 check_play가 본다
     checked = 0
@@ -566,7 +652,10 @@ def main():
         say = lambda x, name=name: bad.append((name, x))
         text = re.sub(r"\s+", " ", "".join(pg.text).replace("\u00a0", " "))
         cells += len(pg.cells)
-        for x in check_cells(pg) + check_free(pg, known | sizes if name == "about/index.html" else scan_known if name in ("scan/index.html", "index.html") else known) + check_links(pg) + check_blanks(pg) + check_msgs(pg, known):
+        house = name.startswith("home/")  # 업소마다의 쪽과 목록. 숫자, 인용, 금지어를 check_house와 check_house_list가 묶음과 맞댄다
+        for x in check_house(name.split("/")[1], pg, scan_known) if house and name != "home/index.html" else []:
+            say(x)
+        for x in check_cells(pg) + ([] if house else check_free(pg, known | sizes if name == "about/index.html" else scan_known if name in ("scan/index.html", "index.html") else known)) + check_links(pg) + check_blanks(pg) + check_msgs(pg, known):
             say(x)
         desc = pg.metas.get("description", "")
         body = known_numbers(text)
@@ -587,7 +676,7 @@ def main():
             say("배포 주소가 들어가지 않음")
         if pg.metas.get("og:image", "").endswith("/family.png"):
             say("쪽마다 다른 공유 그림이 아님")
-        for q in pg.quotes:
+        for q in [] if house else pg.quotes:
             if q.strip().strip("“”") not in (texts | cup_says if name == "play/index.html" else texts):
                 say(f"자료에 없는 인용 {q[:30]}")
         for slug, file in pg.photos:
@@ -604,7 +693,7 @@ def main():
         if not any(h.startswith("https://www.genrank.com") for h in pg.links):
             say("GenRank 링크 없음")
         for w in BANNED:
-            if w in text + pg.title + desc:
+            if w in text + pg.title + desc and not house:
                 say(f"쓰지 않기로 한 말: {w}")
         if EMOJI.search(text):
             say(f"이모지 {EMOJI.search(text).group()}")
@@ -634,6 +723,7 @@ def main():
                 pass
             elif frag and frag not in pages[target].ids:
                 say(f"없는 자리 {h}")
+    bad += [("업소 쪽", x) for x in check_house_list(pages, scan_known, release)]
     for p in OUT.rglob("*"):
         if p.suffix in (".html", ".js", ".json", ".css", ".txt", ".xml", ".ics") and "vendor" not in p.parts:  # 남이 만든 읽는 도구는 check_scan이 sha256으로 본다
             m = SECRET.search(p.read_text(encoding="utf-8"))
@@ -643,6 +733,8 @@ def main():
         raw = p.read_bytes()
         if max(webp_size(p)) > 1200 or b"EXIF" in raw[:400] or b"Exif" in raw:
             bad.append((p.name, "사진이 크거나 촬영 정보가 남아 있음"))
+    if d["latest_week"] == verified["latest_week"]:  # 주간 갱신이 새 주를 받으면 README의 수는 사람이 고칠 때까지 앞 주의 것이다
+        bad += [("README", x) for x in check_readme(pages, sum(len(p.need) for p in pages.values()))]
     for where, what in bad:
         print(f"- {where}: {what}")
     if check_letters(OUT):

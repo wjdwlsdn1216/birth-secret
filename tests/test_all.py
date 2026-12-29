@@ -653,11 +653,12 @@ class Readme(unittest.TestCase):
 
 
     def test_phone_table_is_the_css(self):
-        """휴대폰 화면의 설명과 표에 적은 색과 크기가 style.css의 값이거나 폭마다 잰 값인지."""
+        """휴대폰 화면의 설명과 표에 적은 색과 크기가 style.css나 scan.css의 값이거나 폭마다 잰 값인지."""
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         part = text[text.index("## 휴대폰 화면"):text.index("| 색 |")] + text[text.index("| 색 |"):].splitlines()[0]
+        part += text[text.index("## 맞대기와 놀이 화면"):text.index("## 첫 쌍")]
         part = re.sub(r"<img[^>]*>", "", part)
-        css = (ROOT / "src" / "style.css").read_text(encoding="utf-8")
+        css = "".join((ROOT / "src" / f).read_text(encoding="utf-8") for f in ("style.css", "scan.css"))
         sizes = {float(x) for x in re.findall(r"([\d.]+)px", css)} | {float(x) * 16 for x in re.findall(r"([\d.]+)rem", css)}
         sizes |= {float(r["h1"]) for r in json.loads((ROOT / "data" / "screen_sizes.json").read_text(encoding="utf-8"))["rows"]}
         self.assertGreater(len(re.findall(r"#[0-9A-F]{6}", part)), 8)
@@ -670,9 +671,58 @@ class Readme(unittest.TestCase):
     def test_first_part_says_what_and_how(self):
         """앞 60줄만 읽어도 무엇인지, 돌리는 법, API 경로, 링크, 주소, 안 될 때의 문구를 알 수 있어야 한다."""
         first = "\n".join((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:60])
-        at = [first.find(x) for x in ("같은 업소입니다", "## 휴대폰 화면", "## 찾은 것", "## 써 보는 순서", "python scripts/build_site.py", "GET /questions/{slug}/results", "GET /runs", "/ko-kr/q/{slug}", "/pair/맥심-T-O-P-서울우유-커피타운/", "og:image", "아직 자료에 없는 번호입니다", "불러오지 못했습니다(응답 404)")]
+        at = [first.find(x) for x in ("만든 집(등록 업소)", "같은 업소입니다", "python scripts/build_site.py", "GET /categories/{key}/questions", "GET /questions/results?slugs=", "GET /questions/{slug}/results", "GET /runs", "/pair/맥심-T-O-P-서울우유-커피타운/", "## 휴대폰 화면", "## 찾은 것", "## 써 보는 순서", "/ko-kr/q/{slug}", "og:image", "아직 자료에 없는 번호입니다", "불러오지 못했습니다(응답 404)")]
         self.assertNotIn(-1, at)
         self.assertEqual(at, sorted(at))
+
+    def test_top_forty(self):
+        """맨 위 40줄: 실행 방법, 부르는 API 경로 전부와 그 줄, 주소, 비추기 화면. 경로는 받는 코드에서 다시 찾는다."""
+        top = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:40]
+        called = {}
+        for f in ("fetch_genrank.py", "fetch_genrank_food.py"):
+            for n, line in enumerate((ROOT / "scripts" / f).read_text(encoding="utf-8").splitlines(), 1):
+                for path in re.findall(r'\bget\(f?"(/[^"]+)"', line):
+                    called.setdefault(re.sub(r"\{\w+\}", "{}", path), set()).add(f"scripts/{f}#L{n}")
+        self.assertEqual(len(called), 4)
+        for path, places in called.items():
+            line = next(x for x in top if x.startswith("- `GET ") and re.sub(r"\{\w+\}", "{}", x[7:].split("`")[0].split("?")[0]) == path)
+            self.assertEqual(set(re.findall(r"scripts/\w+\.py#L\d+", line)), places, path)
+        for want in ("python scripts/build_site.py", "/home/20080395120/", "/pair/", "/q/", "/f/", "/family/", "docs/screens/scan-390.png", "docs/screens/scan-live-390.png"):
+            self.assertTrue(any(want in x for x in top), want)
+        for name in re.findall(r"docs/screens/[\w-]+\.png", "".join(top)):
+            self.assertTrue((ROOT / name).is_file(), name)
+
+
+class Houses(unittest.TestCase):
+    """업소마다의 쪽(/home/{번호}/)의 검사가 잘못을 정말 잡는지."""
+    def test_check_house(self):
+        import site_home
+        import scan_join
+        h, kept = "20100543066", []
+        with mock.patch.object(site_home, "page", side_effect=lambda path, title, desc, body, **k: kept.append((title, desc, body + "식품안전나라"))):
+            site_home.build_house(h)
+        title, desc, body = kept[0]
+        known = {str(n) for n in range(32)} | {"2026", "12", "27", "28", "2026-12-27"}
+        look = lambda b: cs.check_house(h, cs.Page(f"<html><head><title>t</title></head><body>{b}</body></html>"), known)
+        self.assertEqual(look(body), [])
+        said = next(q[2] for x in scan_join.recommended()[h] for q in x["q"] if q[2])
+        self.assertTrue(look(body.replace(said, said + " 그렇습니다")))
+        self.assertTrue(look(body.replace("이 번호의 집", "이 번호의 집 98765곳")))
+        self.assertTrue(look(body.replace("이 번호의 집", "소문난 집")))
+        self.assertTrue(look(body.replace(site_home.RANK, "")))
+        self.assertTrue(look(body.replace("/ko-kr/q/", "/ko-kr/x/")))
+
+    def test_others(self):
+        """한 지붕의 다른 제품에는 AI가 권한 제품이 섞이지 않는다."""
+        import site_home
+        import scan_join
+        for h, got in scan_join.recommended().items():
+            reg = {" ".join(i[0].split()): i[1][11:] for i in scan_join.homes()[h]["items"] if not i[4]}
+            tied = {scan_join.plain0(t) for x in got for t in x["regs"]}
+            for name, _ in site_home.others(h):
+                self.assertIn(name, reg, h)
+            self.assertTrue(len(site_home.others(h)) <= len(reg))
+            self.assertFalse([i for i in scan_join.homes()[h]["items"] if scan_join.plain0(i[1][11:]) in tied and " ".join(i[0].split()) in dict(site_home.others(h)) and sum(" ".join(j[0].split()) == " ".join(i[0].split()) for j in scan_join.homes()[h]["items"]) == 1], h)
 
 
 @unittest.skipUnless(bd.RESULTS.is_dir() and not os.environ.get("KIN_WEEKLY"), "AI 답 원문이 있는 컴퓨터에서만 돈다")

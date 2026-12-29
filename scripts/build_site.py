@@ -14,6 +14,8 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import htfs  # noqa: E402
+import scan_join  # noqa: E402
+import site_home  # noqa: E402
 import site_pages as pages  # noqa: E402
 import site_scan  # noqa: E402
 from site_art import wordmark  # noqa: E402
@@ -54,7 +56,10 @@ def main():
         pages.build_question(q)
     for fam in d["families"].values():
         pages.build_family(fam)
-    paths = ["", "scan/", "check/", "play/", "where/", "market/", "found/", "week/", "about/"] + [f"f/{f['slug']}/" for f in d["fields"].values()] + [f"pair/{s}/" for s in d["pairs"]] + [f"q/{q}/" for q in d["questions"]] + [f"family/{k}/" for k in d["families"]]
+    site_home.build_houses()
+    for h in scan_join.recommended():
+        site_home.build_house(h)
+    paths = ["", "scan/", "check/", "play/", "where/", "market/", "found/", "week/", "about/"] + [f"f/{f['slug']}/" for f in d["fields"].values()] + [f"pair/{s}/" for s in d["pairs"]] + [f"q/{q}/" for q in d["questions"]] + [f"family/{k}/" for k in d["families"]] + ["home/"] + [f"home/{h}/" for h in scan_join.recommended()]
     shots = sorted({p for x in ("index.html", "check/index.html", "play/index.html", "note/index.html", "where/index.html") for p in re.findall(r'src="[^"]*(/photos/[^"]+)"', (OUT / x).read_text(encoding="utf-8"))})  # 오프라인에서도 보일 사진
     stamp = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(OUT.rglob("*")) if p.is_file())).hexdigest()[:10]  # 내용이 바뀌면 보관함도 새로 만든다
     sw = (SRC / "sw.js").read_text(encoding="utf-8")

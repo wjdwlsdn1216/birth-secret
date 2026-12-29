@@ -2,9 +2,10 @@
 import json
 import re
 
+import scan_join
 import site_scan
 from site_art import TONE, TONES, back, dot, front, ic, ring, seal, shut, where_svg
-from site_core import FOOD_VIEW, HF_VIEW, HONEST, NAME, SHOT, cell, e, family_url, field_url, gr_category, gr_entity, gr_entity_url, gr_q, gr_q_url, group, josa, load, out_text, page, pair_url, photo, q_url, ro, ROOT, scan_facts, section, sources, span, url
+from site_core import FOOD_VIEW, HF_VIEW, HONEST, NAME, SHOT, cell, e, family_url, field_url, gr_category, gr_entity, gr_entity_url, gr_q, gr_q_url, group, home_url, josa, load, out_text, page, pair_url, photo, q_url, ro, ROOT, scan_facts, section, sources, span, url
 
 HEALTH_EXTRA = {"20060020008"}  # AI 추천 제품은 없지만 회사를 아는 건강기능식품 업소
 PACK = {"cup": "컵", "carton": "팩", "coin": "봉지"}  # 그림으로 그린 포장을 부르는 말. 나머지는 상자
@@ -1142,7 +1143,7 @@ def build_family(fam):
     told = f' 이 가운데 둘 이상을 함께 권한 답은 {cell(f"families.{key}.together")}편입니다.' if fam["together"] and not alone else ""
     body = section(f"""<div class="split"><div class="flow"><p class="crumb"><a href="{field_url(f)}">{e(f["name"])} 가족관계</a></p><h1>{'번호' if fam['number'] else '제조업자'}가 같은 집</h1>
 {group(f'''<p>{'AI가 추천한 제품 가운데 이 번호로 시작하는 것입니다.' if fam['number'] else 'AI가 추천한 제품 가운데 이 회사가 화장품제조업자로 적힌 것입니다.'} {'아직 다른 상표의 형제를 찾지 못했습니다. 이 번호로 시작하는 다른 제품을 보시면 맞대 보세요.' if alone else f'서로 다른 상표 {cell(f"families.{key}.size")}개가 여기에 올라 있습니다.' + (' 같은 상표의 제품은 하나로 셌습니다.' if len(fam["members"]) > fam["size"] else "") + told}</p>''', asks)}
-<p class="acts">{look_first(f, key)}</p>{f'<p class="links"><a href="{url("scan/")}#no={key}">이 업소의 등록 제품 모두 보기</a></p>' if fam["number"] and key in site_scan.homes() else f'<p class="links"><a href="{url("scan/")}">뒷면 번호 비추기</a></p>'}</div>
+<p class="acts">{look_first(f, key)}</p>{f'<p class="links"><a href="{url("scan/")}#no={key}">이 업소의 등록 제품 모두 보기</a>{f'<a href="{home_url(key)}">이 집에서 AI가 권한 제품과 AI의 말</a>' if key in scan_join.recommended() else ""}</p>' if fam["number"] and key in site_scan.homes() else f'<p class="links"><a href="{url("scan/")}">뒷면 번호 비추기</a></p>'}</div>
 <div class="fams one"><div class="fam"><h2 class="plate"><small>{'번호 앞 11자리' if fam['number'] else '화장품제조업자'}</small><b class="num">{e(key)}</b><small>{e(fam['maker'])}</small></h2><ul>{rows}</ul></div></div></div>
 {f'<div class="links"><span>같은 회사의 다른 번호</span>{links}</div>' if links else ''}
 {'' if fam['number'] else '<p class="honest">화장품은 회사 이름까지만 적혀 있어 어느 공장인지는 알 수 없습니다.</p>'}

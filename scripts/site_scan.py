@@ -21,7 +21,7 @@ import shutil
 
 import scan_join as join
 from site_art import ic, seal
-from site_core import GR, NAME, OUT, ROOT, SRC, cell, e, gr_entity, gr_q_url, load, out_text, page, scan_facts, section, url
+from site_core import GR, NAME, OUT, ROOT, SRC, cell, e, gr_entity, gr_q_url, home_url, load, out_text, page, scan_facts, section, url
 
 DATA, SHOTS, VENDOR = ROOT / "data" / "scan", ROOT / "static" / "scan", SRC / "vendor" / "tesseract"
 HOME_MAX, NAME_MAX, ONCE = 28_000, 28_000, 300_000
@@ -201,7 +201,7 @@ def tops():
     for i, x in enumerate(scan_facts()["top"]):
         first = x["items"][0]
         out.append(f"""<li data-gr><h3><a href="#no={x['no']}">{e(x['name'])}</a></h3><p class="small">{e(x['area']) + ", " if x['area'] else ""}등록 제품 {cell(f"scan.top.{i}.n")}개</p>
-<p>AI가 권한 제품 <b>{cell(f"scan.top.{i}.ai")}개</b>: {e(", ".join(y["name"] for y in x["items"]))}</p><p class="src">{gr_entity(first["slug"], first["name"])}</p></li>""")
+<p>AI가 권한 제품 <b>{cell(f"scan.top.{i}.ai")}개</b>: {e(", ".join(y["name"] for y in x["items"]))}</p><p class="src">{gr_entity(first["slug"], first["name"])}</p><p class="links"><a href="{home_url(x['no'])}">이 집의 제품과 AI의 말 모두 보기</a></p></li>""")
     return "".join(out)
 
 
@@ -232,7 +232,7 @@ def build_scan():
 <section class="record-wrap" id="record" hidden></section>
 <section class="kept-wrap" id="mine" hidden></section>
 {section(f'''<div class="flow" data-gr><h2>AI 답에서 <br>찾은 집</h2><p>{d["week"]} 주에 AI에게 먹을거리를 물은 질문 {total("questions")}개의 답 {total("answers")}편에서 권한 이름 {total("items")}개를 등록 제품 이름과 견줬습니다. 이름이 맞는 것은 {total("linked")}개, 그 제품이 등록된 업소는 <b>{total("homes_ai")}곳</b>입니다. {total("homes_ai_2")}곳에는 AI가 권한 제품이 둘 이상 모여 있습니다.</p>
-<p class="src"><a class="gr" href="{gr_q_url(q["slug"])}">{out_text(q["text"])}</a></p></div><h3 class="gap">AI가 권한 제품이 가장 많이 모인 업소</h3><ul class="tops">{tops()}</ul><p class="small">번호를 확인한 가족 자료와, 이름을 맞춰 본 자료를 합쳤습니다. 모인 수는 품질이나 판매 순위가 아닙니다. 상표가 달라도, 등록 기록에는 같은 업소입니다. 맛과 배합은 저마다 다릅니다.</p>''', "band", "tops")}
+<p class="src"><a class="gr" href="{gr_q_url(q["slug"])}">{out_text(q["text"])}</a></p></div><h3 class="gap">AI가 권한 제품이 가장 많이 모인 업소</h3><ul class="tops">{tops()}</ul><p class="acts all-homes"><a class="btn ghost" href="{home_url()}">AI가 권한 제품이 있는 집 모두 보기</a></p><p class="small">번호를 확인한 가족 자료와, 이름을 맞춰 본 자료를 합쳤습니다. 모인 수는 품질이나 판매 순위가 아닙니다. 상표가 달라도, 등록 기록에는 같은 업소입니다. 맛과 배합은 저마다 다릅니다.</p>''', "band", "tops")}
 {section(f'''<div class="flow text"><h2>번호가 말해 주는 것</h2><ul class="dash"><li>식품 뒷면의 품목보고번호는 앞 11자리가 업소, 나머지가 제품을 가리킵니다. 등록 업소 {total("registry_homes")}곳, 제품 {total("registry")}개의 번호와 맞댑니다({d["fetched"]} 받음).</li><li>같은 번호가 두 번 이상 똑같이 읽혀야 제품을 보입니다. 끝이 가려진 번호일 수 있으면 세 번 이상 읽습니다. 앞 11자리만 거듭 맞거나 뒷번호가 빛에 날아갔으면 업소까지만 보입니다. 그래도 잘못 읽을 수 있으니, 결과의 번호를 포장과 견줘 보세요.</li><li>AI 답과 제품은 이름을 맞춰 이었습니다. 맞춘 등록 제품명을 함께 적습니다. 상표 이름만 말한 답과, 업소 세 곳을 넘게 걸친 이름은 잇지 않았습니다. 두세 곳에 걸친 이름 {cell("scan.wide")}개는 업소마다 보입니다.</li><li>건강기능식품과 화장품, 술과 생수의 일부는 이 기록에 없습니다. 건강기능식품은 <a href="{url("check/")}">번호 맞대기</a>에서 봅니다.</li><li>위치는 바코드 기록에 주소가 있는 업소만 적습니다. 주소가 여러 곳이면 함께 적습니다.</li></ul>
 <p class="acts"><button type="button" class="ghost" data-sample="{second}" disabled>{SAMPLES[second][2]}</button></p></div>''', "", "how")}
 <template id="stamp">{seal("seal", "born")}</template><script type="application/json" id="scan-set">{tight(settings()).replace("</", "<" + chr(92) + "/")}</script>"""

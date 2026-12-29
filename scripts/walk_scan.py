@@ -335,6 +335,14 @@ def scan_flow(pw, b, ok, shot, root, phone):
     pg.locator("#no-told a").tap()
     pg.wait_for_url("**/family/20040020008/")
     ok("건강기능식품 번호: 그 번호의 가족 쪽으로", True)
+    pg.goto("about:blank")
+    pg.goto(page + "#no=20080395120")
+    pg.get_by_role("link", name="이 집의 쪽 열기").tap()
+    pg.wait_for_url("**/home/20080395120/")
+    ok("결과에서 그 업소의 쪽으로: " + text(pg, "h1"), pg.locator(".said blockquote").count() > 0 and pg.locator('a[href$="/family/20080395120/"]').count() == 1)
+    pg.get_by_role("link", name="이 집 번호로 열기").tap()
+    pg.locator("#record .birth").wait_for()
+    ok("업소의 쪽에서 비추기 결과로", hashed(pg) == "#no=20080395120")
     c.close()
 
     # 보기 제품: 미리 읽어 둔 결과를 바로, 원하면 정말 읽는다. 도구는 한가할 때 미리 받는다

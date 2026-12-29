@@ -6,6 +6,7 @@ import base64
 import io
 import shutil
 
+import scan_join
 from site_art import back, front, ic, ring, seal, shut, wordmark
 from site_core import OUT, ROOT, SRC, e, load
 
@@ -17,7 +18,7 @@ LOOK = """html{font-size:16px}body{padding:0;width:1200px;height:630px;overflow:
 .og .r>*{position:relative;z-index:1}.og .two{display:flex;gap:14px}.og .two>span{display:block;width:232px}.og .two>span:first-child{rotate:-1.5deg}.og .two>span:nth-child(2){rotate:1.5deg}.og .stamp{position:absolute;z-index:3;width:180px;left:50%;translate:-50% 0;bottom:14px;--slip:#FBFAF6;rotate:-8deg}
 .og .stamp svg{width:180px;height:180px}.og .digits{margin-top:26px;width:560px}.og .digits li{font-size:38px;padding:9px 0}.og .tags{margin-top:26px;width:560px}.og .tag{padding:14px 18px 16px}.og .nm{font-size:22px}.og .won{font-size:50px}.og .won small{font-size:22px}
 .og .shot{height:430px;width:auto;filter:drop-shadow(0 10px 10px #1f1b1630)}.og .big{align-self:center;margin-bottom:-20px;color:var(--ink)}.og .big .ic{width:250px;height:250px;stroke-width:1.1}
-.og .r.photo{padding:0;align-items:center}.og .r.photo::after{display:none}.og .r.photo .ph{width:500px}.og .r.photo .ring path{stroke-width:5}.og .plate{font-size:52px;padding:26px 34px;border-radius:6px 6px 0 0}.og .plate small{font-size:25px}"""
+.og .r.photo{padding:0;align-items:center}.og .r.photo::after{display:none}.og .r.photo .ph{width:500px}.og .r.photo .ring path{stroke-width:5}.og .born{align-self:center;margin:0;color:var(--seal);rotate:-8deg;--slip:#FBFAF6}.og .born svg{width:330px;height:330px}.og .nos{display:flex;gap:4px;margin-top:26px;width:560px}.og .nos li{flex:1;text-align:center;font-size:40px;font-weight:700;line-height:1;padding:14px 0;background:var(--sealbg);color:var(--seal);border-radius:4px}.og .plate{font-size:52px;padding:26px 34px;border-radius:6px 6px 0 0}.og .plate small{font-size:25px}"""
 
 
 def uri(path, kind):
@@ -62,6 +63,11 @@ def scenes():
     yield "found.png", text("AI 답과 뒷면 번호를<br>맞대어 찾은 것"), two(first, stamp=True), ""
     yield "week.png", text("주마다<br>달라진 형제", "새 답이 나올 때마다 다시 셉니다."), icon("calendar"), ""
     yield "about.png", text("자료와 방법,<br>그리고 모르는 것"), label, "photo"
+    yield "houses.png", text("AI가 권한 제품이<br>있는 집", "먹을거리를 물은 AI 답과 식품 등록 기록을 이었습니다."), f'<div class="big born">{seal("seal", "born")}</div>', ""
+    for h in scan_join.recommended():
+        v = scan_join.homes()[h]
+        row = "".join(f'<li class="home">{c}</li>' for c in h)
+        yield f"home/{h}.png", text(e(v["name"]), e(v["area"]), f'<ol class="nos" style="--n:11">{row}</ol><p class="p">AI가 권한 제품이 있는 집</p>'), f'<div class="big born">{seal("seal", "born")}</div>', ""
     yield "404.png", text("이 주소로 등록된<br>쪽이 없습니다"), f'<div class="two"><span>{back("coin", "b", "아직 모름", "아직 모름")}</span></div>', ""
     for k, fam in d["families"].items():
         kind = "번호 앞 11자리" if fam["number"] else "화장품제조업자"

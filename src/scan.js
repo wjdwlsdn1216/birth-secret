@@ -724,6 +724,7 @@ function show(v, { fresh, how, shots = [], note, more }) {
   }
   const kin = roofs.filter((r) => r.home.f);
   if (kin.length) paper.append(para("links", ...kin.map((r) => link(two ? `${r.h}의 가족 보기` : "이 번호로 묶은 가족 보기", `${BASE}/family/${r.h}/`))));
+  const own = v.upto === SET.upto ? roofs.filter((r) => r.home.m) : []; // AI가 권한 제품이 있는 집은 쪽이 따로 있다. 옛 기록은 그 뒤에 쪽이 없어졌을 수 있어 잇지 않는다
   // 번호 확인: 읽은 번호와 제품이 손에 든 포장과 같은지
   const check = el("section", "checkup"), proof = el("div", "proof"), pics = [...new Set(shots.filter(Boolean))];
   check.append(el("h3", "", "번호 확인"));
@@ -741,7 +742,7 @@ function show(v, { fresh, how, shots = [], note, more }) {
   const told = el("p", "small told"), fig = el("figure"), acts = el("p", "acts pair"), draw = button("그림으로 보내기", "ghost", () => picture(v, fig, told)); told.setAttribute("role", "status"); draw.id = "draw-it"; fig.hidden = true;
   acts.append(button("주소 보내기", "ghost", () => send(lineOf(v), location.origin + Finds.href(v), told)), draw);
   const pair = el("a", "btn ghost", "다른 제품과 맞대기"); pair.href = `${BASE}/check/#${new URLSearchParams({ a: first.h + (first.tail && "-" + first.tail), na: first.name === NONAME ? "" : first.name })}`;
-  side.append(el("h3", "", "이 기록으로"), acts, told, fig, para("acts", pair), para("small", "뒷면 번호로 두 제품을 맞대고 값도 견줍니다."), para("links back", button("처음으로", "link", leave)));
+  side.append(el("h3", "", "이 기록으로"), acts, told, fig, para("acts", pair), para("small", "뒷면 번호로 두 제품을 맞대고 값도 견줍니다."), para("links back", ...own.map((r) => link(two ? `${r.h}의 쪽 열기` : "이 집의 쪽 열기", `${BASE}/home/${r.h}/`)), button("처음으로", "link", leave)));
   // 엄지 자리: 메뉴 바로 위
   const dock = el("div", "dock"), kept = el("p", "small told"), pin = button("", "", () => { v.pin = v.pin ? null : { day: today(), week: v.upto || v.week, n: all.length, names: all.map(({ m }) => m.n) }; const okay = Finds.put(v); if (!okay) v.pin = null; name(); kept.replaceChildren(...(!okay ? ["이 브라우저에 자리가 없어 담지 못했습니다."] : v.pin ? ["담았습니다. ", link("수첩에서 보기", BASE + "/note/")] : ["담은 것에서 뺐습니다."])); clear(); });
   const name = () => { pin.textContent = v.pin ? "빼기" : "담기"; pin.setAttribute("aria-label", v.pin ? "담은 것에서 빼기" : "수첩에 담기"); pin.className = "ghost"; pin.setAttribute("aria-pressed", !!v.pin); };

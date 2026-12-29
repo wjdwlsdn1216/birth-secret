@@ -14,7 +14,7 @@ from urllib.parse import quote
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from serve import SITE, serve  # noqa: E402
+from serve import SITE, Handler, serve  # noqa: E402
 
 WIDTHS = (320, 360, 375, 390, 412, 768, 1024, 1280, 1440)
 RESULTS = ("20100543066", "20240683424161", "2018059649858,2022085736419", "1980034700299999", "19550509001", "12345678901234")  # 비추기 결과의 여러 꼴
@@ -111,7 +111,7 @@ def sizes():
 
 
 def screens():
-    """README의 휴대폰 화면. 실제로 눌러 가며 첫 화면부터 수첩까지 여덟 장면과 놀이 네 장면을 찍고, 색 수를 줄여 가볍게 저장한다."""
+    """README의 휴대폰 화면. 실제로 눌러 가며 비추기의 여섯 장면, 맞대기와 수첩, 놀이 네 장면을 찍고, 색 수를 줄여 가볍게 저장한다."""
     import io
     from PIL import Image
     folder = SITE.parent / "docs" / "screens"
@@ -137,6 +137,22 @@ def screens():
                 pg.locator(".birth").wait_for()
                 pg.wait_for_timeout(500)
                 save(pg, "scan-390")
+                pg.locator(".picks summary").first.click()  # AI가 권한 제품을 펼친 자리
+                pg.evaluate(top, [".picks", 12])
+                save(pg, "scan-picks-390")
+                pg.locator("#keep-it").click()  # 담은 집이 있는 수첩
+                pg.goto(root + "note/")
+                pg.locator("#finds .kept").first.wait_for()
+                save(pg, "note-home-390")
+                pg.evaluate("localStorage.clear()")
+                pg.goto("about:blank")
+                pg.goto(root + "scan/#no=19800347002")  # 앞 11자리만 안 때
+                pg.locator(".birth .tailbox").wait_for()
+                pg.evaluate(top, [".checkup", 150])
+                save(pg, "scan-part-390")
+                pg.evaluate("localStorage.clear()")
+                pg.goto(root + "home/20080395120/")
+                save(pg, "home-390")
                 pg.goto(root)
                 pg.evaluate(top, ["#stage-box", 6])
                 save(pg, "pair-390")
@@ -185,8 +201,32 @@ def screens():
                 save(pg, f"play-{step}-390")
             c.close()
         b.close()
+        live(pw, root, save)
     srv.shutdown()
     return 0
+
+
+def live(pw, root, save):
+    """비추는 중의 화면. 직접 찍은 뒷면 사진(photos_raw/, 저장소에 없음)을 가짜 카메라에 물린다. 사진이나 FFmpeg가 없으면 전에 찍은 것을 둔다."""
+    import tempfile
+    from walk_scan import video
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            film = video(Path(tmp))
+        except (ImportError, OSError, StopIteration) as err:
+            print(f"비추는 중의 화면은 건너뜀: {err}")
+            return
+        b = pw.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", f"--use-file-for-fake-video-capture={film}"])
+        c = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True, service_workers="block", reduced_motion="reduce", permissions=["camera"])
+        pg = c.new_page()
+        Handler.slow = {"eng.traineddata": 4}  # 도구를 받는 동안이라 결과로 넘어가지 않는다
+        pg.goto(root + "scan/")
+        pg.locator("#shoot").click()
+        pg.wait_for_function("document.querySelector('#scope').dataset.state === 'live' && document.querySelector('#cam').videoWidth > 0")
+        pg.wait_for_timeout(500)
+        save(pg, "scan-live-390")
+        Handler.slow = {}
+        b.close()
 
 
 def main():

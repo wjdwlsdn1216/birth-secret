@@ -49,7 +49,7 @@ _scan = None
 
 
 def scan_facts():
-    """뒷면 번호로 찾는 쪽(/scan/)의 숫자. totals는 data/scan/totals.json에서 센 값, top은 AI가 권한 제품이 많이 모인 업소 다섯 곳(scan_join.together가 묶은 수), wide는 둘이나 세 업소에 이어진 이름의 수."""
+    """뒷면 번호로 찾는 쪽(/scan/)의 숫자. totals는 data/scan/totals.json에서 센 값, top은 AI가 권한 제품이 많이 모인 업소 다섯 곳(scan_join.together가 묶은 수), wide는 둘이나 세 업소에 이어진 이름의 수, houses는 AI가 권한 제품이 있는 업소 전부(이름으로 맞춘 것에 가족 자료를 더함), homes는 그 업소마다의 수."""
     global _scan
     if _scan is None:
         import scan_join as join
@@ -57,7 +57,9 @@ def scan_facts():
         for h, x in sorted(join.recommended().items(), key=lambda x: (-len(x[1]), x[0]))[:5]:
             home, q = join.homes()[h], x[0]["q"][0][0]
             top.append({"no": h, "name": home["name"], "area": home["area"], "n": home["n"], "ai": len(x), "items": [{"slug": y["names"][0][0], "name": y["names"][0][1]} for y in x], "ask": {"slug": q, "text": join.question(q)}})
-        _scan = {"totals": join.read("totals.json"), "top": top, "wide": sum(len({r[2] for r in x["regs"]}) > 1 for x in items["items"].values())}
+        rec, homes = join.recommended(), join.homes()
+        each = {h: {"n": homes[h]["n"], "ai": len(x), "said": [y["kin"][0] if y["kin"] else None for y in x]} for h, x in rec.items()}  # /home/{번호}/마다의 수
+        _scan = {"totals": join.read("totals.json"), "top": top, "houses": len(rec), "homes": each, "wide": sum(len({r[2] for r in x["regs"]}) > 1 for x in items["items"].values())}
     return _scan
 
 
@@ -115,6 +117,11 @@ def q_url(slug):
 
 def family_url(key):
     return url(f"family/{key}/")
+
+
+def home_url(no=""):
+    """AI가 권한 제품이 있는 업소의 쪽. 번호가 없으면 그 목록."""
+    return url(f"home/{no}/" if no else "home/")
 
 
 def gr_q_url(slug):
@@ -224,7 +231,7 @@ def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip="", 
 <p class="s"><b>출처: <a href="https://www.genrank.com">GenRank.com</a></b> (AI 답 원문과 추천 항목, 최근 측정 주 {week or d['latest_week']}).</p>
 <p class="s">번호와 제조 업소는 <a href="{FOOD_VIEW}">식품안전나라</a> ({checked}), 포장 사진은 {SHOT}.</p>
 <details class="know"><summary>알아둘 것</summary><p>{HONEST} AI가 이름을 꺼낸 횟수는 품질이나 판매 순위가 아닙니다. 형제 확인서는 놀이용이며 실제 증명서가 아닙니다. 이 사이트는 여기 나오는 회사들과 관계가 없습니다.</p></details>
-<p class="footlinks"><a href="{url('where/')}">번호 위치</a><a href="{url('about/')}">방법과 한계</a><a href="{url('found/')}#fields">분야별 형제</a><a href="{url('week/')}">주별 기록</a><a href="{url('market/')}">직접 찍은 사진</a></p>
+<p class="footlinks"><a href="{url('where/')}">번호 위치</a><a href="{url('about/')}">방법과 한계</a><a href="{url('found/')}#fields">분야별 형제</a><a href="{url('home/')}">AI가 권한 제품이 있는 집</a><a href="{url('week/')}">주별 기록</a><a href="{url('market/')}">직접 찍은 사진</a></p>
 </div></footer>
 <template id="bits">{ic("out", "out")}{ic("note", "note")}{ic("match", "match")}{seal()}</template>
 <script src="{url('assets/app.js')}" defer></script>{"".join(f'<script src="{url("assets/" + x)}" defer></script>' for x in scripts)}
