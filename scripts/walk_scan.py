@@ -11,7 +11,7 @@ import threading
 from collections import Counter
 from pathlib import Path
 
-from scan_join import homes, recommended
+from scan_join import finding, homes, recommended
 from serve import SITE, Handler, serve
 from site_core import BASE
 from site_scan import made
@@ -147,13 +147,13 @@ def scan_flow(pw, b, ok, shot, root, phone):
     ok(f"결과: 만든 집이 가장 크고 판정이 그다음, 제품 이름은 가장 작음 {list(px.values())}", px[".birth h2"] == most and px[".birth h2"] > px[".verdict-line"] > px[".birth .got b"])
     ok("결과: 판정과 출처까지 첫 화면 안: " + text(pg, ".verdict-line"), "AI가 권한" in text(pg, ".verdict-line") and "GenRank.com 2026-12-27 주" in text(pg, ".from") and inside(pg, ".from", pg.locator(".dock").bounding_box()["y"]) and pg.evaluate("scrollY") == 0)
     dock, nav = pg.locator(".dock").bounding_box(), pg.locator(".nav").bounding_box()
-    ok("결과: [다른 제품 비추기]와 [담기]가 메뉴 바로 위", abs(dock["y"] + dock["height"] - nav["y"]) < 2 and pg.locator("#next-one").is_visible() and pg.locator("#keep-it").is_visible())
+    ok("결과: 휴대폰 맨 아래에는 [다른 제품 비추기]와 [담기] 한 줄뿐이고 메뉴는 맨 위", abs(dock["y"] + dock["height"] - 844) < 2 and dock["height"] < 80 and nav["y"] + nav["height"] < 120 and pg.locator("#next-one").is_visible() and pg.locator("#keep-it").is_visible())
     ok("결과: AI 답에서 찾은 집은 숨김", not pg.locator("#tops").is_visible())
     ok("결과: 탭 제목이 만든 집과 제품 이름: " + pg.title(), pg.title().startswith(", ".join(TEA)))
     ok("결과: 등록 도장이 찍힘", pg.locator(".birth .stamp").is_visible())
     long = pg.locator(".birth").bounding_box()["height"]
-    ok(f"결과: 접은 기록 칸 {long:.0f}px, 쪽 {pg.evaluate('document.documentElement.scrollHeight')}px", long < 900 and pg.evaluate("document.documentElement.scrollHeight") < 2 * 844 + 400)
-    ok("결과: AI가 권한 제품의 이름이 펼치기 전에도 보이고, 한 지붕의 다른 제품이 그 아래", "투움바" in text(pg, ".picks summary") and pg.locator(".kin li:visible").count() == 3 and pg.locator(".picks").bounding_box()["y"] < pg.locator(".roofmates").bounding_box()["y"])
+    ok(f"결과: 접은 기록 칸 {long:.0f}px, 쪽 {pg.evaluate('document.documentElement.scrollHeight')}px", long < 1400 and pg.evaluate("document.documentElement.scrollHeight") < 2 * 844 + 900)  # 지금 할 일 칸(값 넷)이 들어온 뒤의 높이
+    ok("결과: AI가 권한 제품의 이름이 펼치기 전에도 보이고, 한 지붕의 다른 제품이 그 아래", "투움바" in text(pg, ".picks summary") and pg.locator(".kin li:visible").count() == 3 and pg.locator(".picks").bounding_box()["y"] < pg.locator(".do-now").bounding_box()["y"] < pg.locator(".roofmates").bounding_box()["y"])
     pg.locator(".fold summary", has_text="AI가 권한 제품").tap()
     ok("결과: AI 이름, 답의 한 줄, 이은 등록명, 주", all(x in text(pg, ".said") for x in ("Gemini 3.5 Flash-Lite", "투움바 파스타 소스나 로제 소스가", "이름이 맞는 등록 제품", "청정원투움바파스타소스", "2026-12-27 주")))
     ok("결과: AI가 권한 것마다 질문과 상표의 GenRank.com 링크", pg.evaluate("[...document.querySelectorAll('.said > li')].every(x => x.querySelector('a[href*=\"/ko-kr/q/\"]') && x.querySelector('a[href*=\"/ko-kr/e/\"]'))"))
@@ -183,13 +183,20 @@ def scan_flow(pw, b, ok, shot, root, phone):
     pg.go_back()
     born(pg)
     ok("뒤로 가면 결과가 다시 열리고 담은 것도 그대로", which(pg) == TEA and pg.locator("#keep-it").get_attribute("aria-pressed") == "true")
-    # 수첩의 '내가 찾은 집'. 수첩에 적어도 모르는 칸이 지워지지 않는다
+    # 수첩의 '담아 둔 집'. 수첩에 적어도 모르는 칸이 지워지지 않는다
     pg.evaluate("() => { const v = JSON.parse(localStorage.getItem('kin:scan')); v[0].pin.week = '2026-12-20'; v[0].pin.names = ['지난주에만 있던 이름', ...v[0].pin.names.slice(1)]; localStorage.setItem('kin:scan', JSON.stringify(v)); localStorage.setItem('kin:book', JSON.stringify({ later: { a: 1 } })); }")
     pg.goto(root)
+    pg.locator(".nav .badge").wait_for()
+    ok("메뉴의 [수첩]에 달라진 집의 수: " + text(pg, ".nav .badge"), text(pg, ".nav .badge").startswith("1"))
     ok("수첩 저장이 모르는 칸을 지우지 않음", pg.evaluate("JSON.parse(localStorage.getItem('kin:book')).later?.a") == 1)
     pg.goto(root + "note/")
     pg.locator("#finds .moved").wait_for()
-    ok("수첩: 내가 찾은 집, 담은 날, 주가 바뀌어 달라진 것: " + text(pg, "#finds .moved"), all(x in text(pg, "#finds") for x in ("내가 찾은 집", "멸치국물내기", "대상(주)기흥공장", "에 담음", "새로 나온 이름", "빠진 이름: 지난주에만 있던 이름")))
+    ok("수첩: 담아 둔 집, 담은 날, 주가 바뀌어 달라진 것: " + text(pg, "#finds .moved"), all(x in text(pg, "#finds") for x in ("담아 둔 집", "멸치국물내기", "대상(주)기흥공장", "에 담음", "새로 나온 이름", "빠진 이름: 지난주에만 있던 이름")))
+    pg.wait_for_function("JSON.parse(localStorage.getItem('kin:scan'))[0].pin.seen === document.body.dataset.upto")
+    pg.goto(root)
+    pg.wait_for_timeout(500)
+    ok("수첩에서 본 뒤에는 수가 사라짐", pg.locator(".nav .badge").count() == 0)
+    pg.goto(root + "note/")
     pg.get_by_role("link", name="멸치국물내기 다시 열기").tap()
     born(pg)
     ok("수첩: 다시 열기", hashed(pg) == "#no=" + TEABAG)
@@ -233,6 +240,49 @@ def scan_flow(pw, b, ok, shot, root, phone):
     # 앞 11자리만, AI가 권한 제품이 없는 집, 가족 자료가 있는 집, 없는 번호
     to(pg, "20100543066")
     ok("앞 11자리만: 업소와 AI가 권한 제품 12개, 뒷번호 칸", "오케이에프음료" in text(pg, ".birth h2") and "12개" in text(pg, ".verdict-line") and "뒷번호까지 넣으면" in text(pg, ".tailbox"))
+    # 찾은 것: 업소 이름 바로 아래. 수는 자료와 같고, 상표가 하나뿐인 집에는 없다
+    f = finding("20100543066")
+    say = text(pg, ".finding")
+    ok("찾은 것: " + text(pg, ".finding .find"), all(x in say for x in (f"상표가 {len(f['brands'])}가지", f"권한 답 {f['told']}편", f"적은 답은 {f['named']}편", "상표는 달라도, 등록 기록에는 같은 업소입니다", f["call"])) and "이름의 첫 낱말이 다르면" not in say and pg.evaluate("document.querySelector('.birth header').nextElementSibling.className") == "finding" and inside(pg, ".finding .find", pg.locator(".dock").bounding_box()["y"]))
+    pg.locator(".finding .how summary").tap()
+    ok("찾은 것: 세는 법은 접혀 있고, 펴면 규칙과 상표 전부", all(x in text(pg, ".finding .how") for x in ("이름의 첫 낱말이 다르면", *f["brands"])))
+    ok("뒷번호를 모르면 칸 이름과 담기 단추가 그렇게 말함", text(pg, ".price-now .a b") == "손에 든 제품(뒷번호 미확인)" and text(pg, "#keep-it") == "이 집 담기")
+    ok("보기 결과는 진짜 결과가 나오면 물러남", not pg.locator("#example").count())
+    # 지금 할 일: AI가 권한 제품 하나를 골라 그 자리에서 100ml 값을 견주고, 담으면 값이 함께 남는다
+    set4 = lambda *v: [pg.locator(f".price-now [data-n={n}]").fill(x) for n, x in zip(("pa", "ca", "pb", "cb"), v)]
+    ok("지금 할 일: 견줄 제품이 AI가 권한 것 전부", pg.locator("#now-with option").all_text_contents() == [x["names"][0][1] for x in recommended()["20100543066"]] and pg.locator("[name=now-by]:checked").input_value() == "ml")
+    pg.locator("#now-with").select_option("환타 제로 상큼 피치")
+    set4("1500", "500", "1200", "")
+    ok("지금 할 일: 용량이 비면 고를 쪽을 말하지 않음", text(pg, ".price-now .pick") == "" and "용" not in text(pg, ".price-now .pick"))
+    set4("1500", "500", "1200", "300")
+    ok("지금 할 일: " + text(pg, ".price-now .pick"), text(pg, ".price-now .pick") == "손에 든 제품이 100ml에 100원 쌉니다." and "100ml에 손에 든 제품 300원, 환타 제로 상큼 피치 400원" in text(pg, ".price-now .sum"))
+    set4("1500", "500", "900", "300")
+    ok("지금 할 일: 같은 값이면 싼 쪽을 말하지 않음", text(pg, ".price-now .pick") == "둘은 100ml에 같은 값입니다.")
+    set4("1500", "0", "900", "300")
+    ok("지금 할 일: 0은 받지 않음", text(pg, ".price-now .pick") == "" and "0보다 큰" in text(pg, ".price-now .sum"))
+    set4("2000", "250", "900", "300")
+    pg.locator("#keep-it").tap()
+    pay = pg.evaluate("JSON.parse(localStorage.getItem('kin:scan'))[0].pay")
+    ok("지금 할 일: 담으면 넣은 값도 함께 남음", "값도 함께 담았습니다" in text(pg, ".dock .told") and (pay["a"], pay["b"], pay["by"], pay["nb"]) == (8, 3, "ml", "환타 제로 상큼 피치"))
+    pg.goto(root + "note/")
+    ok("수첩: 담은 집에 그때 값", "손에 든 제품(뒷번호 미확인): 100ml에 800원" in text(pg, "#finds") and "환타 제로 상큼 피치: 100ml에 300원" in text(pg, "#finds"))
+    to(pg, "20100543066")
+    ok("다시 열면 고른 제품과 양이 채워져 있고 지난 값을 말함", pg.locator("#now-with").input_value() == "환타 제로 상큼 피치" and pg.locator("[data-n=ca]").input_value() == "250" and pg.locator("[data-n=pa]").input_value() == "" and "지난번" in text(pg, ".price-now .sum"))
+    pg.goto(page + "#no=20080395120774")
+    born(pg)
+    ok("제품까지 알면 칸 이름이 그 제품: " + text(pg, ".price-now .a b"), text(pg, ".price-now .a b") == text(pg, ".birth .got b") != "" and text(pg, "#keep-it") == "담기" and "서울우유 커피타운" not in pg.locator("#now-with option").all_text_contents())
+    # 업소 쪽의 같은 칸
+    pg.goto(root + "home/20080395120/")
+    ok("업소 쪽: 값 칸은 비어 있고 견줄 제품은 AI가 권한 것 전부", pg.locator("#now-with option").all_text_contents() == [x["names"][0][1] for x in recommended()["20080395120"]] and pg.locator(".price-now [data-n]").evaluate_all("(v) => v.every((x) => !x.value)"))
+    pg.locator("#now-with").select_option("맥심 T.O.P")
+    set4("1500", "500", "1200", "300")
+    ok("업소 쪽: 비추기 결과와 같은 셈: " + text(pg, ".price-now .pick"), text(pg, ".price-now .pick") == "손에 든 제품이 100ml에 100원 쌉니다." and "맥심 T.O.P 400원" in text(pg, ".price-now .sum"))
+    pg.locator("[name=now-by][value=g]").check(force=True)
+    ok("업소 쪽: g으로 바꾸면 100g 값", "100g에" in text(pg, ".price-now .pick") and "용량(g)" in text(pg, ".price-now .a"))
+    pg.goto(page)
+    ok("비추기 전에는 보기 결과가 글로 보임", all(x in text(pg, "#example") for x in ("비추면 이렇게 나옵니다", "(주)서울에프엔비 횡성지점", "지금 할 일")))
+    to(pg, "20100543066")
+    pg.locator("#keep-it").tap()  # 뒤의 지난 기록 시험에 끼지 않게 뺀다
     ok("인용이 빈 답은 까닭을 적고, 인용에 기호가 남지 않음", pg.evaluate("[...document.querySelectorAll('.birth .ask')].every(x => { const q = x.querySelector('blockquote'); return q ? q.textContent.length > 4 && !/&\\w+;|\\(\\[|\\|/.test(q.textContent) : x.textContent.includes('옮길 문장이 없습니다'); })"))
     lone = next((h, v) for h, v in homes().items() if h not in recommended() and v["n"] > 60 and v["area"] and v.get("old") and v["items"][0][1].startswith(h))
     to(pg, lone[1]["items"][0][1])
@@ -241,17 +291,18 @@ def scan_flow(pw, b, ok, shot, root, phone):
     first = lone[1]["items"][0][0].split()
     kin = pg.locator(".kin li:visible a").all_text_contents()
     ok("권한 제품이 없는 집: 한 지붕의 다른 제품 다섯이 펼치지 않아도 보임: " + ", ".join(kin), len(kin) == 5 and " ".join(first) not in kin and all(any(" ".join(i[0].split()) == k for i in lone[1]["items"]) for k in kin))
+    ok("권한 제품이 없는 집: 찾은 것 줄은 없고, 다른 제품과 맞대기로 이어 줌", not pg.locator(".finding").count() and "AI가 권한 것은 없습니다" in text(pg, ".do-now") and "/check/#a=" in pg.locator(".do-now a").get_attribute("href"))
     part = text(pg, ".rest-of summary") == f"더 보기 등록 제품 {lone[1]['n']:,}개 가운데 일부"  # 펼치기 전부터 보여야 한다
     pg.locator(".rest-of summary").tap()
     ok("권한 제품이 없는 집: 나머지는 펼치면 나오고, 일부라고 적음", pg.locator(".kin li:visible").count() > 5 and part)
     pg.locator(".rest-of summary").tap()
     shot(pg, "scan-plain")
-    for no, least in ((lone[1]["items"][0][1], 3), (TEABAG, 1), ("19800347002", 1)):  # 작은 휴대폰에서도 첫 화면에 만든 집, 판정, 한 지붕의 제품
+    for no, least in ((lone[1]["items"][0][1], 3), (TEABAG, 0), ("19800347002", 0)):  # 작은 휴대폰에서도 첫 화면에 만든 집, 판정, 그리고 한 지붕의 제품이나(권한 것이 없는 집) AI가 권한 제품의 이름(있는 집)
         pg.set_viewport_size({"width": 375, "height": 667})
         to(pg, no)
         low = pg.locator(".dock").bounding_box()["y"]
         seen = pg.evaluate("(low) => [...document.querySelectorAll('.kin li')].filter((x) => x.checkVisibility() && x.getBoundingClientRect().bottom <= low).length", low)
-        ok(f"375x667 {no}: 첫 화면에 만든 집, 판정, 한 지붕의 제품 {seen}개", inside(pg, ".birth h2", low) and inside(pg, ".verdict-line", low) and seen >= least)
+        ok(f"375x667 {no}: 첫 화면에 만든 집, 판정, 한 지붕의 제품 {seen}개", inside(pg, ".birth h2", low) and inside(pg, ".verdict-line", low) and (seen >= least if least else inside(pg, ".picks summary", low)))
     pg.set_viewport_size({"width": 390, "height": 844})
     single = next(h for h, v in homes().items() if v["n"] == 1 and h not in recommended() and v["items"][0][1].startswith(h))
     to(pg, homes()[single]["items"][0][1])

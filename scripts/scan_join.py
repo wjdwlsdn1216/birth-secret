@@ -8,7 +8,7 @@ import html
 import json
 import re
 
-from build_scan import ROOT, bundles
+from build_scan import ROOT, brand_names, bundles, core
 
 DATA = ROOT / "data" / "scan"
 read = lambda name: json.loads((DATA / name).read_text(encoding="utf-8"))
@@ -101,6 +101,20 @@ def together(h):
             if z is not x:
                 out.remove(z)
     return sorted(out, key=lambda x: (-(x["kin"] or [0])[0], -len(x["q"]), x["names"][0][1]))
+
+
+def finding(h):
+    """이 업소에서 찾은 것: 상표가 둘 이상일 때만. brands AI가 권한 제품의 상표들(brand_rule), told 그 제품을 권한 답의 수, named 그 가운데 본문에 업소 이름(call)이 글자 그대로 나온 답의 수.
+
+    답은 두 자료의 것을 (질문, AI, 주)로 겹치지 않게 합친다. 원문을 읽는 일은 build_scan.py와 build_data.py가 했다.
+    """
+    brands = brand_names([x["names"][0][1] for x in recommended()[h]])
+    if len(brands) < 2:
+        return None
+    v, fam, book = homes()[h], siblings()["families"].get(h) or {}, items()["items"]
+    told = {(a[0], a[1], a[2]) for s in v["ai"] for a in book[s]["asks"]} | {tuple(a) for a in fam.get("told", [])}
+    named = {tuple(a) for a in v.get("found", {}).get("named", [])} | {tuple(a) for a in fam.get("named", [])}
+    return {"brands": brands, "told": len(told), "named": len(named & told), "call": core(v["name"])}
 
 
 def question(slug):

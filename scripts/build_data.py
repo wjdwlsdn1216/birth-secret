@@ -22,6 +22,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import htfs  # noqa: E402
+import scan_join  # noqa: E402
+from build_scan import core  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "data" / "genrank" / "results"
@@ -494,18 +496,26 @@ def build(makers):
     data["says"] = says
     data["play"] = play(makers, book, answers, data["fields"])
     for k, fam in data["families"].items():
+        told = {}  # 이 번호의 제품을 권한 답: (질문, AI, 주) → 본문. 제품마다의 편수(n)를 겹치지 않게 모은 것
         for x in fam["members"]:  # 편수는 그 번호에 올라 있는 제품을 말한 답만 센다
             m, labels = members[x["id"]], list(dict.fromkeys(x["labels"]))
             f = data["fields"][m["field"]]
             if f["by_product"]:
                 wide = {"entity": m.get("named", m["entity"]), "exclude": ""}
-                got = [[h for h in hits(wide, a) if judge(m, h["name"]) == ("product", k)] for q in f["questions"] for a in answers[q]]
-                got = [h for h in got if h]
+                got = [(a, [h for h in hits(wide, a) if judge(m, h["name"]) == ("product", k)]) for q in f["questions"] for a in answers[q]]
+                mine, got = [a for a, h in got if h], [h for _, h in got if h]
                 slugs = Counter(y["slug"] for h in got for y in h)
                 x.update(n=len(got), name=labels[0] if len(labels) == 1 else m["name"], gr=slugs.most_common(1)[0][0] if slugs else data["members"][m["id"]]["gr"])
             else:
                 x.update(n=data["members"][m["id"]]["n"], name=m["name"], gr=data["members"][m["id"]]["gr"])
+                mine = [a for q in f["questions"] for a in answers[q] if called(book, m, a)]
+            if len(mine) != x["n"]:
+                raise SystemExit(f"{k} {x['name']}: 권한 답 {len(mine)}편, 적은 편수 {x['n']}편")
+            told |= {(a["q"], a["ai"], a["week"]): plain(a["body"]) for a in mine}
             x["labels"] = labels
+        if fam["number"]:  # 그 답 가운데 본문에 업소 이름이 글자 그대로 나온 것. 발견(scan_join.finding)이 이름으로 맞춘 자료의 답과 합쳐 센다
+            place = core(scan_join.homes().get(k, {"name": fam["maker"]})["name"])
+            fam["told"], fam["named"] = sorted(map(list, told)), sorted(list(a) for a, text in told.items() if place in text)
         fam["together"] = len({(r["q"], r["week"], r["ai"]) for p in data["pairs"].values() if p["key"] == k for r in p["rows"]})  # 이 번호의 형제를 한 답에서 함께 권한 답
         fam["size"] = len({data["members"][x["id"]]["brand"] for x in fam["members"]})
 

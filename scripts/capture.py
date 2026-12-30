@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from serve import SITE, Handler, serve  # noqa: E402
 
 WIDTHS = (320, 360, 375, 390, 412, 768, 1024, 1280, 1440)
-RESULTS = ("20100543066", "20240683424161", "2018059649858,2022085736419", "1980034700299999", "19550509001", "12345678901234")  # 비추기 결과의 여러 꼴
+RESULTS = ("20100543066", "20080395120774", "20240683424161", "2018059649858,2022085736419", "1980034700299999", "19550509001", "12345678901234")  # 비추기 결과의 여러 꼴
 BIG = ["--blink-settings=defaultFontSize=32"]  # 브라우저 설정에서 글자를 두 배로 키운 사람
 PROBE = """() => {
   const tall = (n) => { const q = [...n.getClientRects()]; return Math.max(...q.map(x => x.bottom)) - Math.min(...q.map(x => x.top)); }; // 글 속 링크는 줄마다 네모가 따로라 합쳐서 잰다
@@ -111,7 +111,7 @@ def sizes():
 
 
 def screens():
-    """README의 휴대폰 화면. 실제로 눌러 가며 비추기의 여섯 장면, 맞대기와 수첩, 놀이 네 장면을 찍고, 색 수를 줄여 가볍게 저장한다."""
+    """README의 휴대폰 화면. 실제로 눌러 가며 비추기의 일곱 장면, 맞대기와 수첩, 놀이 네 장면을 찍고, 색 수를 줄여 가볍게 저장한다."""
     import io
     from PIL import Image
     folder = SITE.parent / "docs" / "screens"
@@ -133,13 +133,19 @@ def screens():
             pg.goto(root)
             save(pg, f"first-{tag}")
             if w < 900:  # 비추기 결과와, 첫 화면을 내린 두 컵
-                pg.goto(root + "scan/#no=20100543066")
+                pg.goto(root + "scan/#no=20080395120774")
                 pg.locator(".birth").wait_for()
                 pg.wait_for_timeout(500)
                 save(pg, "scan-390")
                 pg.locator(".picks summary").first.click()  # AI가 권한 제품을 펼친 자리
                 pg.evaluate(top, [".picks", 12])
                 save(pg, "scan-picks-390")
+                pg.locator("#now-with").select_option("맥심 T.O.P")
+                for n, v in (("pa", "2400"), ("ca", "250"), ("pb", "2960"), ("cb", "300")):  # 시연하려고 넣은 값
+                    pg.locator(f".price-now [data-n={n}]").fill(v)
+                pg.evaluate("document.activeElement.blur()")
+                pg.evaluate(top, [".do-now", 12])
+                save(pg, "scan-now-390")
                 pg.locator("#keep-it").click()  # 담은 집이 있는 수첩
                 pg.goto(root + "note/")
                 pg.locator("#finds .kept").first.wait_for()

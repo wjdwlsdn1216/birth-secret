@@ -463,9 +463,9 @@ def film(cues, fps, ff, silent, reels, glare):
             go(0.5)
             if tap(".dock .told a", stay=True) != SITE + "note/":
                 raise RuntimeError("수첩 링크가 다른 곳으로 갑니다")
-            f = load("note/", "text=내가 찾은 집")
-            must(f, "내가 찾은 집", "동아오츠카(주)")
-            f.evaluate("() => { const h = [...document.querySelectorAll('h2')].find((x) => x.textContent === '내가 찾은 집'); h.id = 'my-homes'; h.nextElementSibling.id = 'my-list'; }")
+            f = load("note/", "text=담아 둔 집")
+            must(f, "담아 둔 집", "동아오츠카(주)")
+            f.evaluate("() => { const h = [...document.querySelectorAll('h2')].find((x) => x.textContent === '담아 둔 집'); h.id = 'my-homes'; h.nextElementSibling.id = 'my-list'; }")
             js("look(195, 400, 1.5, .5)")
             js("flip(1)")
             go(0.6)

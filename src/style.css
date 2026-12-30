@@ -34,7 +34,7 @@ h1{font-size:clamp(1.75rem,8.6vw,2.125rem)}h2{font-size:var(--s4)}h3{font-size:v
 .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}.dot.a{background:var(--a)}.dot.b{background:var(--b)}
 /* 글 속 링크: 글줄 사이는 그대로 두고 누르는 자리만 위아래로 넓힌다. 서로 겹치는지는 capture.py가 잰다 */
 :where(main,.foot,.drop) :where(a:not(.btn)){padding-block:14px;position:relative;z-index:1}.links a,.crumb a,.footlinks a,.book div a,.entry .row a,#watching .kept>a,.chips a,.fields li>a,#again details>a,.pr,.star-pair,.shelf a,.tall{padding-block:0}.tall{display:flex;align-items:center;min-height:48px}.many{display:flex;flex-wrap:wrap;gap:0 20px}.many .gr,.book .gr,.fields .gr{margin-block:0}p+details.src{margin-top:16px!important}.drop .links{margin:0}p.src+p.src{margin-top:18px!important}h3+p:has(>a)+p.src{margin-top:26px!important}
-.gr{display:inline-block;letter-spacing:-.025em;margin-block:-9px;font-size:.875rem;line-height:1.45;color:var(--soft)}.gr .ic{display:inline-block;width:15px;height:15px;margin-left:2px;vertical-align:-2px}
+.gr{display:inline-block;letter-spacing:-.025em;margin-block:-9px;font-size:.875rem;line-height:1.45;color:var(--soft)}.gr .ic{display:inline-block;width:15px;height:15px;margin-left:2px;vertical-align:-2px}.gr-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.gr-row .gr{margin-block:0!important}
 .src{font-size:.875rem;line-height:1.45;color:var(--soft)}
 details>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;list-style:none}summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:8px;height:8px;border:solid var(--rule);border-width:0 1.5px 1.5px 0;rotate:45deg;margin:-4px 4px 0 6px;flex:none}[open]>summary::after{rotate:225deg;margin-top:4px}
@@ -54,9 +54,12 @@ button.link{background:none;border:0;border-radius:0;color:inherit;font-weight:4
 .mark{display:flex;align-items:center;min-height:48px;flex:none}.mark img{height:29px;width:auto}
 .nav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;background:var(--white);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .nav a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;font-size:.875rem;font-weight:500;line-height:1.2;color:var(--soft);text-decoration:none}.nav a[aria-current]{color:var(--seal);font-weight:700}
-.weekbar{font-size:.875rem;line-height:1.35}.weekbar summary{text-align:left;color:var(--soft);gap:6px;letter-spacing:-.03em}.weekbar summary::after{margin-inline:0}.weekbar b{color:var(--ink);display:block}.weekbar .ic{color:var(--seal)}
+.weekbar{font-size:.875rem;line-height:1.35}.weekbar summary{text-align:left;color:var(--soft);gap:6px;letter-spacing:-.03em}.weekbar summary::after{margin-inline:2px 4px}.weekbar b{color:var(--ink);display:block}.weekbar .ic{color:var(--seal)}
 .drop{position:absolute;z-index:12;top:100%;left:20px;right:20px;background:var(--white);border:1.5px solid var(--ink);border-radius:6px;padding:16px 18px 10px;font-size:var(--s1);line-height:1.6}
 .banner{background:var(--bbg);border-radius:6px;padding:13px 16px;font-size:var(--s1);line-height:1.55;margin:6px 0 10px}.banner button{margin-top:10px}
+
+/* 메뉴의 [수첩]에 다는 수: 담아 둔 집 가운데 새 측정 주에 달라진 곳 */
+.nav a{position:relative}.badge{position:absolute;top:5px;left:calc(50% + 9px);min-width:19px;padding:1px 5px;border-radius:8px;background:var(--seal);color:#fff;font-size:.8125rem;line-height:1.35;text-align:center}
 
 /* 대목 */
 main section{padding-block:34px}main section section,.stage{padding-block:0}
@@ -118,8 +121,14 @@ blockquote{font-weight:600;line-height:1.55}.quotes>*+*{margin-top:10px}.quotes 
 @keyframes stamp{0%{opacity:0;scale:2.1}60%{opacity:1;scale:.94}100%{opacity:1;scale:1}}@keyframes jolt{30%{transform:translateY(4px)}70%{transform:translateY(-2px)}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}
 
 /* 첫 화면의 주인공: 번호 비추기 */
-.lead{padding-bottom:26px}.lead h1{font-size:clamp(1.5rem,7.6vw,2.125rem)}.lead .flow>.acts{margin-top:18px}.lead .btn.go{min-height:66px;font-size:1.3125rem}.lead .links{margin-top:4px}.peek{margin-top:12px;background:var(--white);border:2px solid var(--ink);border-radius:6px;padding:12px 16px 14px}.peek>*+*{margin-top:4px}.peek .who{font-weight:700;font-size:var(--s3);line-height:1.4}.kicker{color:var(--seal);font-weight:700;font-size:var(--s1);line-height:1.4}.peek b{color:var(--seal)}
+.lead{padding-bottom:18px}.lead h1{font-size:clamp(1.5rem,7.6vw,2.125rem)}.lead .flow>.acts{margin-top:18px}.lead .btn.go{min-height:66px;font-size:1.3125rem}.lead .links{margin-top:4px}.peek{margin-top:12px;background:var(--white);border:2px solid var(--ink);border-radius:6px;padding:12px 16px 14px}.peek>*+*{margin-top:4px}.peek .who{font-weight:700;font-size:var(--s3);line-height:1.4}.kicker{color:var(--seal);font-weight:700;font-size:var(--s1);line-height:1.4}.peek b{color:var(--seal)}
 #two{border-top:1.5px solid var(--ink);padding-top:26px}#finds .moved{font-size:var(--s1);font-weight:600;color:var(--seal)}#finds>ul{border-top:1.5px solid var(--ink);margin-top:12px}#finds .kept{border-bottom:1px solid var(--line);padding:6px 0 14px}#finds .kept>a{display:flex;align-items:center;min-height:48px;padding-block:0;font-weight:700}#finds .kept>.row{margin-top:10px}#finds .btn{min-height:48px;padding:8px 16px;font-size:var(--s1)}#finds:not(:empty){margin-bottom:34px}
+
+/* 찾은 것: 상표가 둘 이상 모인 업소의 한 줄. 매대색 바탕에 가장 큰 고딕으로 */
+.finding{background:var(--bench);border-radius:4px;padding:14px 14px 13px}.finding>*+*{margin-top:8px}.find{font-size:var(--s3);font-weight:700;line-height:1.45;letter-spacing:-.02em;text-wrap:pretty}.find b{color:var(--seal);font-size:1.15em}.finding>p:not([class]){font-size:var(--s2);line-height:1.5;font-weight:500}.finding>p:not([class]) b{color:var(--seal)}.finding .brands{font-size:var(--s1)!important;line-height:1.5}.finding .small{font-size:.875rem;line-height:1.55;padding-bottom:12px}.finding .how{margin:0 0 -12px}.how summary{width:max-content;font-size:var(--s1);color:var(--soft);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule)}.peek .who{margin-bottom:0}.peek .finding{margin:10px 0}.lead .finding{margin-bottom:2px;padding:11px 12px}.lead .brands{letter-spacing:-.025em}.lead .finding>*+*{margin-top:5px}.lead .peek{padding-bottom:12px}.peek .reach{margin-top:0;font-size:.875rem;line-height:1.5}
+.lede{text-wrap:pretty}
+/* 첫 화면의 이번 주 새 소식 */
+.news .wrap>div{border:1.5px solid var(--line);border-radius:6px;background:var(--white);padding:16px 16px 6px}.news .wrap>div>*+*{margin-top:6px}.news h2{font-size:1.375rem}.news ul{margin-top:8px}.news [data-gr]>ul>li{border-top:1px solid var(--line);padding:9px 0}.news li>b,.news li>span{display:block}.news li>b{font-size:var(--s1)}.news li>span{line-height:1.5}.news p+details.src{margin-top:0!important}main .news{padding-block:0 24px}
 
 /* 다시 온 사람 */
 .againbox{background:var(--bbg);border-radius:6px;padding:4px 14px;margin-bottom:10px}.againbox ul{padding-bottom:8px}.againbox li+li{margin-top:8px}.againbox p{padding-bottom:8px}
@@ -210,8 +219,8 @@ input{display:block;width:100%;min-height:58px;margin-top:8px;padding:10px 14px;
 /* 수첩 */
 .nt{display:grid;gap:30px}.nt .acts{margin-top:22px}.empty{color:var(--soft)}.noted .empty{display:none}
 .ex{font-size:var(--s1);color:var(--soft);margin-bottom:12px}.ex b{display:inline-block;color:var(--ink);border:1.5px solid var(--ink);border-radius:4px;padding:0 8px;margin-right:6px}
-.entry{background:var(--white);border:1px solid var(--line);border-radius:4px;padding:20px 18px 16px;box-shadow:0 2px 0 var(--line),0 5px 0 var(--paper),0 6px 0 var(--line)}.entry+.entry{margin-top:30px}.entry header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.entry h2{font-size:1.375rem}.mini{width:58px;color:var(--seal);--nick:var(--white);rotate:6deg;flex:none}
-.entry table{margin:12px 0}.entry thead+tbody{border-top:1px solid var(--line)}.entry tbody th{font-weight:600;width:38%}.entry td{color:var(--soft)}.entry td b{color:var(--ink);font-size:var(--s3);line-height:1.3;display:block}.entry td span{font-weight:600}.entry .up{color:var(--seal)}.entry .down{color:var(--a)}
+.entry{background:var(--white);border:1px solid var(--line);border-radius:4px;padding:20px 18px 16px}.entry+.entry{margin-top:30px}.entry header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.entry h2{font-size:1.375rem}.mini{width:58px;color:var(--seal);--nick:var(--white);rotate:6deg;flex:none}
+.entry table{margin:12px 0}.entry thead+tbody{border-top:1px solid var(--line)}.entry tbody th{font-weight:600;width:38%;padding-left:19px;text-indent:-19px}.entry td{color:var(--soft)}.entry td b{color:var(--ink);font-size:var(--s3);line-height:1.3;display:block}.entry td span{font-weight:600}.entry .up{color:var(--seal)}.entry .down{color:var(--a)}
 .entry .row{gap:4px 22px;margin-top:6px}.entry .row a{display:inline-flex;align-items:center;min-height:48px;font-weight:700}
 #watching h2{margin-top:44px}#watching .kept{padding:12px 0;border-bottom:1px solid var(--line)}#watching .kept>a{font-weight:700;display:inline-flex;align-items:center;min-height:48px}#watching .small{display:block}#watching .row{margin:6px 0 10px;gap:4px 20px}#watching .btn{min-height:48px;padding:8px 18px}#watching h2+.kept{border-top:1.5px solid var(--ink);margin-top:10px}.wipe{margin-top:26px}.wipe .row{margin-top:10px}
 
@@ -237,7 +246,7 @@ input{display:block;width:100%;min-height:58px;margin-top:8px;padding:10px 14px;
 
 .foot{border-top:1px solid var(--line);padding:22px 0 20px;font-size:.875rem;line-height:1.65;color:var(--soft)}.foot p+p{margin-top:10px}.foot p+.s{margin-top:27px}.know{margin-top:8px}.know summary{width:max-content;font-weight:700}.know p{padding-bottom:8px}.footlinks{display:flex;flex-wrap:wrap;gap:0 16px}.footlinks a{display:inline-flex;align-items:center;min-height:48px}
 
-@media(max-width:24.3em){.weekbar .ic{display:none}.days span:nth-last-child(even){visibility:hidden}}
+@media(max-width:30em){.weekbar .ic{display:none}.days span:nth-last-child(even){visibility:hidden}}
 @media(max-height:700px) and (max-width:56.2em){.pack{max-width:clamp(84px,calc((100svh - 552px)*.76),320px)}:is(h1,h2).long{font-size:1.125rem}.bench{margin-top:8px;padding-top:12px}.by{padding-top:6px}.tags.plain .say{font-size:var(--s1)}.meet{margin-top:8px}}@media(max-height:760px) and (max-width:56.2em){.talk{gap:5px;margin:8px 0 12px}.talk span{padding-block:5px}.verdict .now{margin-top:8px}.verdict .now+.buy{margin-top:0}.todo li{padding-block:8px}.todo .ask .small{display:none}}
 @media(max-width:23.4em){.decks .ic{display:none}.by .gr{letter-spacing:-.05em}.mark img{height:25px}.top .wrap{gap:8px}.solo{grid-template-columns:7.8rem minmax(0,1fr)}}
 /* 좁고 짧은 휴대폰에서도 맞대기와 놀이 단추가 첫 화면에 들게 */

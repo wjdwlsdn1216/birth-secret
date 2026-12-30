@@ -49,7 +49,7 @@ _scan = None
 
 
 def scan_facts():
-    """뒷면 번호로 찾는 쪽(/scan/)의 숫자. totals는 data/scan/totals.json에서 센 값, top은 AI가 권한 제품이 많이 모인 업소 다섯 곳(scan_join.together가 묶은 수), wide는 둘이나 세 업소에 이어진 이름의 수, houses는 AI가 권한 제품이 있는 업소 전부(이름으로 맞춘 것에 가족 자료를 더함), homes는 그 업소마다의 수."""
+    """뒷면 번호로 찾는 쪽(/scan/)의 숫자. totals는 data/scan/totals.json에서 센 값, top은 AI가 권한 제품이 많이 모인 업소 다섯 곳(scan_join.together가 묶은 수), wide는 둘이나 세 업소에 이어진 이름의 수, houses는 AI가 권한 제품이 있는 업소 전부(이름으로 맞춘 것에 가족 자료를 더함), homes는 그 업소마다의 수(상표가 둘 이상이면 found에 scan_join.finding의 수), found는 상표가 둘 이상 모인 업소의 수와 그 가운데 업소 이름을 적은 답이 하나도 없는 업소의 수."""
     global _scan
     if _scan is None:
         import scan_join as join
@@ -59,7 +59,10 @@ def scan_facts():
             top.append({"no": h, "name": home["name"], "area": home["area"], "n": home["n"], "ai": len(x), "items": [{"slug": y["names"][0][0], "name": y["names"][0][1]} for y in x], "ask": {"slug": q, "text": join.question(q)}})
         rec, homes = join.recommended(), join.homes()
         each = {h: {"n": homes[h]["n"], "ai": len(x), "said": [y["kin"][0] if y["kin"] else None for y in x]} for h, x in rec.items()}  # /home/{번호}/마다의 수
-        _scan = {"totals": join.read("totals.json"), "top": top, "houses": len(rec), "homes": each, "wide": sum(len({r[2] for r in x["regs"]}) > 1 for x in items["items"].values())}
+        finds = {h: f for h in rec if (f := join.finding(h))}
+        for h, f in finds.items():
+            each[h]["found"] = {"brands": len(f["brands"]), "told": f["told"], "named": f["named"]}
+        _scan = {"found": {"homes": len(finds), "unnamed": sum(not f["named"] for f in finds.values())}, "totals": join.read("totals.json"), "top": top, "houses": len(rec), "homes": each, "wide": sum(len({r[2] for r in x["regs"]}) > 1 for x in items["items"].values())}
     return _scan
 
 
@@ -138,6 +141,12 @@ def gr_entity_url(slug):
     return f"{GR}/e/{quote(slug)}"
 
 
+def gr_both(q, slug, name):
+    """질문 쪽과 상표 쪽으로 가는 링크를 한 줄에 나란히. 어디로 가는 링크인지는 앞에 한 번만 적고, 읽어 주는 기기에는 통째로 읽힌다."""
+    one = lambda href, text: f'<a class="gr" href="{href}" aria-label="GenRank.com에서 {e(text)} 보기">{out_text(text)}</a>'
+    return f'<p class="src gr-row"><span>GenRank.com</span>{one(gr_q_url(q), "이 질문")}{one(gr_entity_url(slug), name)}</p>'
+
+
 def gr_entity(slug, name):
     """AI가 권한 이름마다 붙이는, 그 이름의 GenRank 쪽으로 가는 링크. slug는 API 답에 온 값 그대로다."""
     return f'<a class="gr" href="{gr_entity_url(slug)}">{out_text(f"GenRank.com에서 {name} 보기")}</a>'
@@ -190,10 +199,11 @@ def section(body, cls="", ident=""):
 def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip="", scripts=(), styles=(), week="", checked="2026-12-24, 2026-12-26 확인"):
     """tip은 머리 오른쪽에 놓는 한 줄(첫 화면의 이번 주 띠). scripts와 styles는 그 쪽에서만 쓰는 파일. week와 checked는 발에 적는 측정 주와 등록 기록을 본 날."""
     from site_art import ic, seal
+    import site_scan
     d = load()
     canonical = f'<link rel="canonical" href="{SITE_URL}/{quote(path)}">\n<meta property="og:url" content="{SITE_URL}/{quote(path)}">\n' if SITE_URL else ""
     og_url = f"{SITE_URL}/{quote(og)}" if SITE_URL else url(og)
-    nav = [("scan/", "비추기", "scan"), ("check/", "맞대기", "match"), ("play/", "놀이", "cup"), ("note/", "수첩", "note"), ("found/", "찾은 것", "found")]
+    nav = [("scan/", "비추기", "scan"), ("check/", "맞대기", "match"), ("play/", "놀이", "cup"), ("note/", "수첩", "note"), ("found/", "발견", "found")]
     links = "".join(f'<a href="{url(p)}"{" aria-current=page" if p == path else ""}>{ic(i)}<span>{t}</span></a>' for p, t, i in nav)
     robots = "" if index else '<meta name="robots" content="noindex">\n'
     doc = f"""<!doctype html>
@@ -220,7 +230,7 @@ def page(path, title, desc, body, og="og/home.png", cls="", index=True, tip="", 
 <link rel="stylesheet" href="{url('assets/style.css')}">{"".join(f'<link rel="stylesheet" href="{url("assets/" + x)}">' for x in styles)}
 <script>document.documentElement.className = "js"</script>
 </head>
-<body class="{cls}" data-base="{BASE}" data-week="{d['latest_week']}">
+<body class="{cls}" data-base="{BASE}" data-week="{d['latest_week']}" data-scan="{site_scan.VERSION}" data-upto="{site_scan.upto()}">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top"><div class="wrap"><a class="mark" href="{url()}"><img src="{url('assets/wordmark.svg')}" alt="출생의 비밀" width="157" height="32"></a>{tip}<nav class="nav" aria-label="주 메뉴">{links}</nav></div></header>
 <main id="main">

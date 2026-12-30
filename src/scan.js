@@ -611,7 +611,9 @@ function paintMine() {
 }
 
 /* ── 출생 기록 그리기 */
-const askGo = (slug, text) => goTo(`${SET.gr}/q/${slug}`, text), brandGo = (s, n) => goTo(`${SET.gr}/e/${encodeURIComponent(s)}`, `GenRank.com에서 ${n} 보기`);
+const askGo = (slug, text) => goTo(`${SET.gr}/q/${slug}`, text);
+/** 질문 쪽과 상표 쪽 링크를 한 줄에 나란히(site_core.py gr_both와 같은 모양). */
+const both = (slug, m) => { const p = para("src gr-row", el("span", "", "GenRank.com")), [s, n] = m.s[0]; for (const [a, t] of [[askGo(slug, "이 질문"), "이 질문"], [goTo(`${SET.gr}/e/${encodeURIComponent(s)}`, n), n]]) { a.setAttribute("aria-label", `GenRank.com에서 ${t} 보기`); p.append(a); } return p; };
 const isIt = (row, m) => !!row.tail && m.r.some(([, t]) => trim0(t) === trim0(row.tail));
 /** 기록에 나온 업소마다 한 줄씩. 한 업소의 번호 둘을 넣었으면 하나로 본다. */
 const roofsOf = (v) => v.rows.filter((r, i) => v.rows.findIndex((x) => x.h === r.h) === i), countOf = (v) => roofsOf(v).reduce((s, r) => s + r.home.c, 0);
@@ -635,7 +637,7 @@ const span = (h) => (h.o && h.w && h.o[0] !== h.w[0] ? `가장 오래된 등록�
 /** 업소까지만 알 때: 뒷번호를 사람이 고르거나 넣는다. */
 function tailBox(row, how) {
   const box = el("form", "tailbox"), told = el("p", "small"), l = el("label", "", "뒷번호"), i = el("input"), pick = row.maybe?.length ? row.maybe : row.home.c === row.home.i.length && row.home.c <= 6 ? row.home.i.map(([n, t]) => [t, n]) : [];
-  told.setAttribute("role", "status"); box.noValidate = true; i.inputMode = "numeric"; i.autocomplete = "off"; i.maxLength = 6; l.append(i);
+  told.setAttribute("role", "status"); box.noValidate = true; i.inputMode = "numeric"; i.autocomplete = "off"; i.maxLength = 6; i.placeholder = `예: ${row.home.i[0]?.[1] || "12"}`; l.append(i);
   box.append(el("p", "", row.part ? "앞 11자리는 거듭 같게 읽혔지만 뒷번호는 그렇지 않았습니다. 포장을 보고 골라 주세요." : row.typed ? `뒷번호 ${row.typed}로 등록된 제품은 이 기록에 없습니다. 숫자를 다시 보세요.` : how === "bar" ? "바코드로 찾았습니다. 뒷번호를 넣으면 어느 제품으로 등록됐는지도 확인합니다." : "뒷번호까지 넣으면 손에 든 제품이 맞는지도 확인합니다."));
   const to = (t) => go({ nos: [row.h + t], part: {}, shots: [] }, null, "typed");
   if (pick.length) { const ul = el("ul", "maybe"); pick.forEach(([t, n]) => { const li = el("li"), b = button("", "ghost", () => to(t)); b.append(el("b", "", t), el("span", "", n)); li.append(b); ul.append(li); }); box.append(ul); }
@@ -647,11 +649,11 @@ function tailBox(row, how) {
 function said({ m, r }) {
   const li = el("li"); li.dataset.gr = "";
   li.append(el("h4", "", m.n));
-  const one = ([slug, ai, text, week]) => { const d = el("div", "ask"); d.append(el("p", "asked", `“${r.home.q[slug]}” 물음에 ${ai}(${week} 주)`), text ? el("blockquote", "", `“${text}”`) : el("p", "small", "답에는 이름만 나와 옮길 문장이 없습니다."), para("src", askGo(slug, "GenRank.com에서 이 질문 보기"))); return d; };
-  li.append(one(m.q[0]));
-  if (m.q.length > 1) { const more = el("details", "src"); more.append(el("summary", "", `다른 답 ${m.q.length - 1}개`), ...m.q.slice(1).map(one)); li.append(more); }
+  const one = ([slug, ai, text, week], first) => { const d = el("div", "ask"), by = [el("span", "nb", ai), el("span", "nb", `(${week} 주)`)]; d.append(el("p", "asked", `“${r.home.q[slug]}” 물음에 `), text ? el("blockquote", "", `“${text}”`) : el("p", "small", "답에는 이름만 나와 옮길 문장이 없습니다."), first === true ? both(slug, m) : para("src", askGo(slug, "GenRank.com에서 이 질문 보기"))); $(".asked", d).append(...by); return d; };
+  li.append(one(m.q[0], true));
+  if (m.q.length > 1) { const more = el("details", "src"); more.append(el("summary", "", `다른 답 ${m.q.length - 1}개`), ...m.q.slice(1).map((q) => one(q))); li.append(more); }
   const many = (named) => { const regs = [...new Set(m.r.filter((x) => !!x[2] === named).map(([n]) => n))]; return regs.length ? `${regs.slice(0, 3).join(", ")}${regs.length > 3 ? ` 등 ${regs.length}개` : ""}` : ""; }, sure = many(false), named = many(true);
-  li.append(el("p", "small", m.c ? `${m.c[1]} 주부터 ${m.c[2]} 주까지 AI 답 ${m.c[0]}편에 나왔습니다. 번호를 확인한 등록 제품: ${sure}${named ? `. 이름만 맞춰 이은 등록 제품: ${named}` : ""}` : `이름이 맞는 등록 제품: ${sure}`), para("src", brandGo(m.s[0][0], m.s[0][1])));
+  li.append(el("p", "small", m.c ? `${m.c[1]} 주부터 ${m.c[2]} 주까지 AI 답 ${m.c[0]}편에 나왔습니다. 번호를 확인한 등록 제품: ${sure}${named ? `. 이름만 맞춰 이은 등록 제품: ${named}` : ""}` : `이름이 맞는 등록 제품: ${sure}`));
   return li;
 }
 /** 화면에 나온 답이 걸친 주. 가족 자료에서 온 제품은 여러 주의 답을 세므로 첫 주부터 적고, 끝 주도 그 답들에서 고른다(가족 자료가 더 자주 새로워진다). */
@@ -670,6 +672,40 @@ function kinOf(v, h) {
   const twin = new Set(list.filter(([n]) => seen.has(n) || !seen.add(n)));
   return [...list.filter((x) => !twin.has(x)), ...twin];
 }
+/** 찾은 것: 업소 이름 바로 아래 가장 큰 자리. 수는 모두 조각의 g(scan_join.finding)와 목록의 길이에서 온다. 상표가 하나뿐인 집에는 없다. 업소가 둘이면 두 업소가 같다는 말로 읽히지 않게 말을 바꾼다. */
+function findBox(v, two) {
+  const all = roofsOf(v).filter((r) => r.home.g), key = (r) => JSON.stringify([r.home.g, r.home.m.length]), twin = all.length > 1 && all.length === roofsOf(v).length && all.every((r) => key(r) === key(all[0])), roofs = twin ? all.slice(0, 1) : all, rule = "이름의 첫 낱말이 다르면 다른 상표로 셌습니다. 한 회사의 다른 제품 이름도 다른 상표로 셀 수 있습니다. 업소 이름은 답 본문에서 글자 그대로 찾았습니다.", MOST = 5, long = roofs.filter((r) => r.home.g.b.length > MOST);
+  if (!roofs.length) return "";
+  const box = el("div", "finding"), b = (t) => el("b", "", t);
+  roofs.forEach((r) => {
+    const { b: brands, t, y, c } = r.home.g, n = r.home.m.length;
+    box.append(para("find", `AI가 권한 ${n}개는 상표가 `, b(`${brands.length}가지`), `입니다. 상표는 달라도, ${twin ? "두 업소에 저마다 등록돼 있습니다." : two ? `모두 ${Finds.call(v, r)}의 번호로 등록돼 있습니다.` : "등록 기록에는 같은 업소입니다."}`), para("", `이 제품들을 권한 답 ${num(t)}편 가운데 이 업소 이름(${c})을 적은 답은 `, b(`${num(y)}편`), "입니다."), el("p", "brands", `상표: ${brands.length > MOST ? `${brands.slice(0, 3).join(", ")} 등` : brands.join(", ")}`));
+  });
+  const how = el("details", "how"); how.append(el("summary", "", "세는 법"), el("p", "small", `${long.map((r) => `상표 전부: ${r.home.g.b.join(", ")}. `).join("")}${rule}`)); box.append(how);
+  return box;
+}
+/** 100ml 값으로 셀 식품 유형(site_scan.py LIQUID). 나머지는 100g. 사람이 바꿀 수 있다. */
+const LIQUID = new RegExp(SET.liquid);
+/** 지금 할 일: 이 집에서 AI가 권한 제품 하나를 골라, 손에 든 것과 100ml(100g) 값을 그 자리에서 견준다. 칸은 업소 쪽과 같은 것을 베끼고(#now-box), 셈도 업소 쪽과 같은 priceNow(app.js)다. 넣은 값은 v.pay에 두고, 담으면 수첩에 함께 남는다. */
+function nowBox(v, all, pairHref, keep) {
+  const others = all.filter(({ r, m }) => !v.rows.some((x) => isIt(x, m)));
+  if (!others.length) {
+    const box = el("section", "do-now"), go = el("a", "btn ghost", "다른 제품과 맞대기"); go.href = pairHref;
+    box.append(el("h3", "", "지금 할 일"), el("p", "", all.length ? "이 집에서 AI가 권한 것은 지금 든 제품뿐입니다. 고민하는 다른 제품이 있으면 둘의 번호와 값을 견주세요." : "이 집 제품 가운데 AI가 권한 것은 없습니다. 고민하는 다른 제품이 있으면 둘의 번호와 값을 견주세요."), para("acts", go));
+    return { box, note: () => "" };
+  }
+  const box = $("#now-box").content.firstElementChild.cloneNode(true), form = $("form", box), item = Finds.item(v), mine = item || "손에 든 제품", label = item || "손에 든 제품(뒷번호 미확인)", old = v.pay && paidOf({ paid: v.pay });
+  const kind = v.rows.map((r) => r.kind || r.home.i[0]?.[2] || "").join(" "), by = old ? old.by : LIQUID.test(kind) ? "ml" : "g", sel = $("select", form);
+  others.forEach(({ m }) => { const o = el("option", "", m.n); o.value = m.n; sel.append(o); });
+  $(`[value="${by}"]`, form).checked = true;
+  if (old && others.some(({ m }) => m.n === v.pay.nb)) sel.value = v.pay.nb;
+  if (item) $(".lead-in", box).textContent = `‘${item}’${tail(item, "과", "와").slice(item.length)} 이 집에서 AI가 권한 제품, 어느 쪽이 싼지 그 자리에서 셉니다.`;
+  priceNow(form, { mine, label, old: old && { ...old, na: v.pay.na || mine, nb: v.pay.nb }, keep: (x, nb) => {
+    v.pay = { ...paidNow(x, old && v.pay.nb === nb && old.by === x.by ? old : null), na: label, nb };
+    return v.pin ? (Finds.put(v) ? "담아 둔 집에 이 값도 적었습니다." : "이 브라우저에 자리가 없어 값을 적지 못했습니다.") : `아래 [${keep}]를 누르면 이 값도 수첩에 남습니다.`;
+  } });
+  return { box, note: () => (v.pay && v.pay.day === today() ? "값도 함께 " : "") };
+}
 /** 읽은 제품을 확인하는 작은 줄. 어떻게 찾았는지에 맞춰 부른다. */
 function gotLine(v, how) {
   const off = v.rows.find((r) => r.typed && !r.tail && !r.part);
@@ -677,10 +713,12 @@ function gotLine(v, how) {
   return off ? el("p", "small got", `뒷번호 ${off.typed}로 등록된 제품이 없어 업소까지만 보입니다.`) : v.rows.some((r) => r.part) ? el("p", "small got", "제품은 아래 ‘번호 확인’에서 고릅니다.") : "";
 }
 
-/** 결과 한 장. 위에서부터: 만든 집과 읽은 제품(작게) → 한 줄 판정 → AI가 권한 제품 → 한 지붕의 다른 제품 → 출처 → 번호 확인. 제품 이름은 포장에 이미 있으므로 크게 말하지 않는다. */
+/** 첫 HTML에 글로 적힌 보기 결과. 진짜 결과가 나오면 자리를 비우고, 처음 화면으로 돌아가면 다시 놓는다. */
+const example = $("#example"), below = example.nextElementSibling;
+/** 결과 한 장. 위에서부터: 만든 집과 읽은 제품(작게) → 찾은 것(상표가 둘 이상인 집) → 한 줄 판정 → AI가 권한 제품 → 지금 할 일 → 한 지붕의 다른 제품 → 번호 확인. 출처는 판정 바로 아래. 제품 이름은 포장에 이미 있으므로 크게 말하지 않는다. */
 function show(v, { fresh, how, shots = [], note, more }) {
   const id = Finds.id(v), first = v.rows[0], roofs = roofsOf(v), two = roofs.length > 1, wrap = el("div", "wrap"), paper = el("article", "birth"), side = el("div", "todo-side"), head = el("header"), all = Finds.ai(v).sort((x, y) => isIt(y.r, y.m) - isIt(x.r, x.m)), named = !!Finds.item(v);
-  rest(); help(""); shownNow = id;
+  rest(); help(""); shownNow = id; example.remove();
   if (fresh) Finds.put(v) || tell("store-warning");
   // 만든 집
   const h2 = el("h2"); h2.tabIndex = -1; Finds.homes(v).forEach((n, i) => h2.append(...(i ? [" "] : []), el("span", "", n)));
@@ -689,9 +727,11 @@ function show(v, { fresh, how, shots = [], note, more }) {
   if (at) top.append(el("p", "small where", at));
   const stamp = born(); stamp.classList.add("stamp"); if (!fresh || CALM) stamp.classList.add("quiet");
   head.append(top, stamp); paper.append(head);
+  const find = findBox(v, two); if (find) paper.append(find);
   const got = gotLine(v, how); if (got) paper.append(got);
   if (note) paper.append(el("p", "banner", note));
-  paper.append(el("p", "verdict-line", verdict(v)));
+  paper.append(el("p", find ? "verdict-line under-find" : "verdict-line", verdict(v)));
+  const source = el("p", "small from", `출처: GenRank.com ${when(v)}, 식품안전나라 등록 기록.`); if (all.length) paper.append(source); // 할 일 칸이 아래에 붙어, 출처는 수 바로 옆에 둔다
   if (two) paper.append(el("p", "note", "번호가 둘이면 소비기한 옆의 F1, F2 글자가 가리키는 쪽이 이 봉지의 집입니다."));
   if (v.lost?.length) paper.append(el("p", "note", `${v.lost.join(", ")}: 앞 11자리로 등록된 업소가 없습니다. 찾은 번호만 보입니다.`));
   if (more) paper.append(el("p", "note one-more", "번호가 하나 더 적혀 있을 수 있습니다. 있으면 그 번호도 비추거나 넣어 보세요."));
@@ -702,6 +742,8 @@ function show(v, { fresh, how, shots = [], note, more }) {
     const names = el("span", "", all.slice(0, 3).map(({ m }) => m.n).join(", ") + (all.length > 3 ? ` 그 밖에 ${all.length - 3}개` : "")), box = el("div"); box.append($("h3", d), names, el("span", "small", "AI가 뭐라고 했는지 보기")); $("summary", d).append(box);
     paper.append(d);
   }
+  const pairHref = `${BASE}/check/#${new URLSearchParams({ a: first.h + (first.tail && "-" + first.tail), na: first.name === NONAME ? "" : first.name })}`;
+  const keepIt = named ? "담기" : "이 집 담기", doing = nowBox(v, all, pairHref, keepIt); if (all.length) paper.append(doing.box); // AI가 권한 제품이 없는 집은 한 지붕의 제품이 볼거리라, 할 일을 그 아래에 둔다
   // 한 지붕의 다른 제품: 몇 개는 바로, 나머지는 펼쳐서
   const most = two || all.length ? 3 : 5; let shown = 0;
   roofs.forEach((r) => {
@@ -714,7 +756,7 @@ function show(v, { fresh, how, shots = [], note, more }) {
     else if (part) box.append(el("p", "small part", `${part}입니다.`));
     paper.append(box);
   });
-  paper.append(el("p", "small from", `출처: GenRank.com ${when(v)}, 식품안전나라 등록 기록.`));
+  if (!all.length) paper.append(source);
   if (tied(v)) paper.append(el("p", "honest", tied(v)));
   const old = span(first.home); if (old && !all.length) paper.append(el("p", "note", old)); // 권한 제품이 있는 집은 [더 보기] 안에 적는다
   if (!all.length) paper.append(el("p", "small", `이 집의 제품 이름은 ${v.week} 주 AI 답 ${num(v.answers)}편에 나온 이름과 아직 이어지지 않았습니다.`));
@@ -722,6 +764,7 @@ function show(v, { fresh, how, shots = [], note, more }) {
     const ul = el("ul", "under"), d = fold(`${v.near.kind}에서 AI가 권한 제품이 있는 업소`, ul); v.near.list.forEach(([h, n, items]) => { const li = el("li"); li.append(link(n, hashOf([h])), el("span", "small", items.slice(0, 3).join(", "))); ul.append(li); });
     d.open = !shown; paper.append(d); // 제품이 하나뿐인 집에서는 이것이 볼거리다
   }
+  if (!all.length) paper.append(doing.box);
   const kin = roofs.filter((r) => r.home.f);
   if (kin.length) paper.append(para("links", ...kin.map((r) => link(two ? `${r.h}의 가족 보기` : "이 번호로 묶은 가족 보기", `${BASE}/family/${r.h}/`))));
   const own = v.upto === SET.upto ? roofs.filter((r) => r.home.m) : []; // AI가 권한 제품이 있는 집은 쪽이 따로 있다. 옛 기록은 그 뒤에 쪽이 없어졌을 수 있어 잇지 않는다
@@ -741,11 +784,11 @@ function show(v, { fresh, how, shots = [], note, more }) {
   // 보내기와 맞대기
   const told = el("p", "small told"), fig = el("figure"), acts = el("p", "acts pair"), draw = button("그림으로 보내기", "ghost", () => picture(v, fig, told)); told.setAttribute("role", "status"); draw.id = "draw-it"; fig.hidden = true;
   acts.append(button("주소 보내기", "ghost", () => send(lineOf(v), location.origin + Finds.href(v), told)), draw);
-  const pair = el("a", "btn ghost", "다른 제품과 맞대기"); pair.href = `${BASE}/check/#${new URLSearchParams({ a: first.h + (first.tail && "-" + first.tail), na: first.name === NONAME ? "" : first.name })}`;
+  const pair = el("a", "btn ghost", "다른 제품과 맞대기"); pair.href = pairHref;
   side.append(el("h3", "", "이 기록으로"), acts, told, fig, para("acts", pair), para("small", "뒷면 번호로 두 제품을 맞대고 값도 견줍니다."), para("links back", ...own.map((r) => link(two ? `${r.h}의 쪽 열기` : "이 집의 쪽 열기", `${BASE}/home/${r.h}/`)), button("처음으로", "link", leave)));
   // 엄지 자리: 메뉴 바로 위
-  const dock = el("div", "dock"), kept = el("p", "small told"), pin = button("", "", () => { v.pin = v.pin ? null : { day: today(), week: v.upto || v.week, n: all.length, names: all.map(({ m }) => m.n) }; const okay = Finds.put(v); if (!okay) v.pin = null; name(); kept.replaceChildren(...(!okay ? ["이 브라우저에 자리가 없어 담지 못했습니다."] : v.pin ? ["담았습니다. ", link("수첩에서 보기", BASE + "/note/")] : ["담은 것에서 뺐습니다."])); clear(); });
-  const name = () => { pin.textContent = v.pin ? "빼기" : "담기"; pin.setAttribute("aria-label", v.pin ? "담은 것에서 빼기" : "수첩에 담기"); pin.className = "ghost"; pin.setAttribute("aria-pressed", !!v.pin); };
+  const dock = el("div", "dock"), kept = el("p", "small told"), pin = button("", "", () => { v.pin = v.pin ? null : { day: today(), week: v.upto || v.week, n: all.length, names: all.map(({ m }) => m.n) }; const okay = Finds.put(v); if (!okay) v.pin = null; name(); kept.replaceChildren(...(!okay ? ["이 브라우저에 자리가 없어 담지 못했습니다."] : v.pin ? [`${doing.note()}담았습니다. `, link("수첩에서 보기", BASE + "/note/")] : ["담은 것에서 뺐습니다."])); clear(); });
+  const name = () => { pin.textContent = v.pin ? "빼기" : keepIt; pin.setAttribute("aria-label", v.pin ? "담은 것에서 빼기" : named ? "수첩에 담기" : "이 집 담기, 수첩에"); pin.className = "ghost"; pin.setAttribute("aria-pressed", !!v.pin); };
   name(); pin.id = "keep-it"; kept.setAttribute("role", "status");
   const next = button("다른 제품 비추기", "go", () => { leave(); shoot(); }); next.id = "next-one";
   dock.append(kept, para("dock-row", next, pin));
@@ -754,7 +797,7 @@ function show(v, { fresh, how, shots = [], note, more }) {
   if (location.hash !== hashOf(v.nos)) history[how === "link" ? "replaceState" : "pushState"](null, "", hashOf(v.nos)); // 주소로 연 것이 바른 꼴로 바뀔 때는 자리를 바꿔, 뒤로 가기가 막히지 않게 한다
   paintMine(); scrollTo({ top: 0, behavior: "instant" }); h2.focus({ preventScroll: true });
 }
-function closeRecord() { if (!shownNow) return; shownNow = ""; ui.record.hidden = true; ui.record.replaceChildren(); document.body.classList.remove("found-it"); document.title = PAGE; paintMine(); }
+function closeRecord() { if (!shownNow) return; shownNow = ""; ui.record.hidden = true; ui.record.replaceChildren(); below.before(example); document.body.classList.remove("found-it"); document.title = PAGE; paintMine(); }
 function leave() { closeRecord(); rest(); if (location.hash) history.pushState(null, "", location.pathname); scrollTo({ top: 0, behavior: "instant" }); ui.shoot.focus({ preventScroll: true }); }
 
 /** 보낼 때 붙는 글. 만든 집을 말하고 판정을 잇는다. */

@@ -86,6 +86,15 @@ class Link(unittest.TestCase):
         self.assertEqual(len(s.brands(["카누 라떼", "카누 돌체 라떼", "제로 라떼"])), 1)
         self.assertEqual(len(s.brands(["환타 제로", "스프라이트 제로"])), 2)
 
+        self.assertEqual(s.brands(["일동후디스 하이뮨 액티브", "하이뮨 프로틴 밸런스"]), ["일동후디스"])  # 뒤 낱말로 나온 이름은 같은 상표
+        self.assertEqual(len(s.brands(["씨리오 그래놀라", "헤이씨리 오리지널"])), 2)
+        self.assertEqual(s.brand_names(["T.O.P 라떼", "누들핏W 짬뽕"]), ["T.O.P", "누들핏W"])
+
+    def test_core(self):
+        """등록 이름에서 업소의 핵심 이름만 남긴다."""
+        for name, want in (("오케이에프음료 주식회사", "오케이에프음료"), ("(주)서울에프엔비 횡성지점", "서울에프엔비"), ("(주)오리온제4청주공장", "오리온"), ("건강한사람들 주식회사 2사업장", "건강한사람들"), ("빅마마씨푸드(주)F1", "빅마마씨푸드"), ("매일유업(주)평택공장", "매일유업"), ("농업회사법인주식회사두리두리", "두리두리"), ("(주) 팔도", "팔도")):
+            self.assertEqual(s.core(name), want)
+
     def test_area(self):
         self.assertEqual(s.area("경기도 수원시 장안구 어디로 1"), "경기도 수원시 장안구")
         self.assertEqual(s.area("부산광역시 동구 충장대로 293"), "부산광역시 동구")
@@ -123,6 +132,39 @@ class Pack(unittest.TestCase):
         self.assertEqual(t["homes_by_barcode"], len({r[2] for r in self.codes.values() if r[2]}))
         self.assertEqual(t["homes"], len(self.homes))
         self.assertEqual(t["quotes_by_shape"], dict(sorted(Counter(a[4] for x in book.values() for a in x["asks"]).items())))
+
+    def test_found(self):
+        """업소마다의 발견과 그 합계가 서로 맞고, 다시 세도 같다."""
+        book, wide = self.items["items"], {}
+        for h, v in self.homes.items():
+            self.assertEqual("found" in v, bool(v["ai"]), h)
+            if not v["ai"]:
+                continue
+            f, told = v["found"], {tuple(a[:3]) for x in v["ai"] for a in book[x]["asks"]}
+            self.assertEqual((f["told"], len(f["brands"])), (len(told), len(s.brands([book[x]["name"] for x in v["ai"]]))), h)
+            self.assertLessEqual({tuple(a) for a in f["named"]}, told)
+            if len(f["brands"]) > 1:
+                wide[h] = (told, {tuple(a) for a in f["named"]})
+        t = self.t
+        self.assertEqual((len(wide), len(set().union(*(a for a, _ in wide.values()))), len(set().union(*(b for _, b in wide.values()))), sum(not b for _, b in wide.values())), (t["homes_ai_brands_2"], t["brands_2_told"], t["brands_2_named"], t["brands_2_homes_unnamed"]))
+
+    @unittest.skipUnless(RAW and not os.environ.get("KIN_WEEKLY"), "답 원문이 없음")
+    def test_finding_in_the_answers(self):
+        """화면의 '이 업소 이름을 적은 답 N편'을 답 파일에서 바로 다시 찾는다. build_scan.py와 build_data.py가 적어 둔 것을 믿지 않는다."""
+        import scan_join
+        import build_data
+        for h in scan_join.recommended():
+            f = scan_join.finding(h)
+            if not f:
+                continue
+            fam = scan_join.siblings()["families"].get(h) or {}
+            told = {tuple(a[:3]) for x in scan_join.homes()[h]["ai"] for a in self.items["items"][x]["asks"]} | {tuple(a) for a in fam.get("told", [])}
+            hit = 0
+            for q, ai, week in told:
+                d = json.loads((s.GENRANK / "results" / q / f"{week}.json").read_text(encoding="utf-8"))
+                name = {m["model_id"]: m["name"] for m in d["models"]}
+                hit += f["call"] in build_data.plain(next(build_data.body(r) for r in d["responses"] if name[r["model_id"]] == ai and build_data.body(r).strip()))
+            self.assertEqual((f["told"], f["named"]), (len(told), hit), h)
 
     def test_homes(self):
         self.assertEqual(set(self.homes), set(self.numbers))

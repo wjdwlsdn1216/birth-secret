@@ -41,7 +41,7 @@ BACK = {
     "maker-yondu": ("sempio_yeonduring_hanu_back.jpg", (190, 465, 1460, 745), 2.6),
 }
 
-# /scan/의 [보기 제품으로 해 보기]가 실제로 읽는 뒷면 조각. 손, 매장 배경, 가격표가 없는 자리만 자른다. 밝기와 글자는 손대지 않는다
+# /scan/의 [포장이 없으면 티백 사진으로 해 보기]가 실제로 읽는 뒷면 조각. 손, 매장 배경, 가격표가 없는 자리만 자른다. 밝기와 글자는 손대지 않는다
 SCAN = {"teabag": ("chungjungone_teabag_myeolchi_back.jpg", (260, 300, 1500, 1380)), "yeonduring": ("sempio_yeonduring_sagol_back.jpg", (10, 640, 1480, 1290))}
 
 

@@ -347,14 +347,39 @@ def link(reg, ended, ask, items, today):
 
 
 def brands(names):
-    """이름들의 상표 수. 첫 낱말이 다르면 다른 상표로 보되, 한쪽 첫 낱말로 다른 쪽 이름이 시작하면 하나로 묶는다. NOT_BRAND는 세지 않는다."""
+    """이름들의 상표 수. 첫 낱말이 다르면 다른 상표로 보되, 한쪽 첫 낱말로 다른 쪽 이름이 시작하거나 다른 쪽 이름의 뒤 낱말로 나오면(하이뮨 / 일동후디스 하이뮨) 하나로 묶는다. NOT_BRAND는 세지 않는다."""
     first = sorted({(words(n) or [""])[0] for n in names if (words(n) or [""])[0] not in NOT_BRAND | {""}}, key=lambda w: (len(w), w))
     kept = []
     for w in first:
         whole = [squash(n) for n in names if words(n) and words(n)[0] == w]
         if not any(all(x.startswith(k) for x in whole) for k in kept) and not any(k.startswith(w) for k in kept):
             kept.append(w)
+    for w in kept[:]:
+        if any(words(n)[0] != w and words(n)[0] in kept and w in words(n)[1:] for n in names if words(n)):
+            kept.remove(w)
     return kept
+
+
+def brand_names(names):
+    """brands가 센 상표를 화면에 적을 꼴로: 이름에 적힌 첫 낱말 그대로, 이름이 나온 차례로."""
+    kept, out = brands(names), {}
+    for n in names:
+        w = (words(n) or [""])[0]
+        if w in kept:
+            out.setdefault(w, re.match(r"\W*(\S+)", n)[1])
+    return list(out.values())
+
+
+LEGAL = r"㈜|\(주\)|주식회사|농업회사법인|영농조합법인|유한회사|\(유\)"
+CORE = {"대경사과원예농협음료가공공장": "대경사과원예농협", "(주)삼양패키징광혜원공장": "삼양패키징"}  # 꼬리가 이름에 붙어 있어 규칙으로 떼지 못하는 것
+
+
+def core(name):
+    """업소의 핵심 이름: 등록 이름에서 (주), 주식회사 같은 말과 공장·지점·사업장 꼬리를 뗀 것. 답 본문에 이 글자가 그대로 있는지 찾는 데 쓴다."""
+    if name in CORE:
+        return CORE[name]
+    bare = " ".join(re.sub(LEGAL, " ", name).split())
+    return re.sub(r"(?:\s*\(?(?:제\s?)?\d*\s?(?:[가-힣]{2}\s?|(?<=\s)[가-힣]*)?공장\)?|\s+\S*(?:지점|사업장|지사)|\s*F\d+)$", "", bare).strip()
 
 
 def sha(text):
@@ -440,6 +465,9 @@ def pack(reg, bars, ended, places, n_rows, ask, items, answers, said, weeks, lin
         mine = mine[:max(SHOW, sum(no in linked for no in mine)) if h in of_home else SHOW_REST]
         days = sorted((reg[no][4], no) for no in by_home[h] if re.fullmatch(r"(?:19|20)\d{6}", reg[no][4]))
         homes[h] = {"name": home_name[h][1], "area": places.get(h, ""), "n": size[h], "items": [[reg[no][2], no, kinds[reg[no][3]], int(no in coded), int(no in linked)] for no in mine], "ai": sorted(of_home[h]) if h in of_home else [], **({"old": [reg[days[0][1]][2], days[0][0]], "new": [reg[days[-1][1]][2], days[-1][0]]} if days else {})}
+        if h in of_home:  # 발견: AI가 권한 제품의 상표, 그 제품을 권한 답, 그 답 가운데 본문에 업소 이름이 글자 그대로 나온 것
+            told = {(q, ai, week): plain(text) for slug in of_home[h] for q, ai, week, text in items[slug]["asks"]}
+            homes[h]["found"] = {"brands": brand_names([links[s]["name"] for s in sorted(of_home[h])]), "told": len(told), "named": sorted(list(k) for k, text in told.items() if core(home_name[h][1]) in text)}
         numbers[h] = ",".join(no[11:] if no.startswith(h) else "=" + no for no in by_home[h])
     book, used, whole = {}, set(), {}
     for slug, x in links.items():
@@ -458,10 +486,12 @@ def pack(reg, bars, ended, places, n_rows, ask, items, answers, said, weeks, lin
         files[f"homes/{d}.json"] = {h: v for h, v in homes.items() if h[-1] == d}
     files["quotes.json"] = {"answers": dict(sorted(whole.items())), "items": {k: seal(v) for k, v in book.items()}}
     many = {h: s for h, s in of_home.items() if len(bundles(book, s, h)) > 1}
+    wide = {h: s for h, s in many.items() if len(homes[h]["found"]["brands"]) > 1}
+    told = {(a[0], a[1], a[2]) for s in wide.values() for slug in s for a in items[slug]["asks"]}
     files["totals.json"] = {
         "questions": len(ask), "answers": answers, "items": len(items), "mentions": said, "linked": len(links), "linked_same": sum(x["kind"] == "same" for x in links.values()), "linked_in": sum(x["kind"] == "in" for x in links.values()),
-        "not_linked": why, "homes_ai": len(of_home), "homes_ai_2": len(many), "homes_ai_brands_2": sum(len(brands([links[s]["name"] for s in v])) > 1 for v in many.values()),
-        "brand_rule": "추천 항목 이름의 첫 낱말이 다르면 다른 상표로 셈. 한쪽 첫 낱말로 다른 쪽 이름이 시작하면 하나로 묶고, 제로·제주·무설탕·저당·유기농·고단백은 상표로 세지 않음. 한 회사의 다른 제품 이름도 다른 상표로 셀 수 있음",
+        "not_linked": why, "homes_ai": len(of_home), "homes_ai_2": len(many), "homes_ai_brands_2": len(wide), "brands_2_told": len(told), "brands_2_named": len({tuple(a) for h in wide for a in homes[h]["found"]["named"]}), "brands_2_homes_unnamed": sum(not homes[h]["found"]["named"] for h in wide),
+        "brand_rule": "추천 항목 이름의 첫 낱말이 다르면 다른 상표로 셈. 한쪽 첫 낱말로 다른 쪽 이름이 시작하거나 다른 쪽 이름의 뒤 낱말로 나오면 하나로 묶고, 제로·제주·무설탕·저당·유기농·고단백은 상표로 세지 않음. 한 회사의 다른 제품 이름도 다른 상표로 셀 수 있음",
         "barcodes": len(code), "barcodes_live": sum(r[0] in reg and r[0] not in ended for r in code.values()), "barcodes_ended": sum(r[0] in ended for r in code.values()), "barcodes_to_home": sum(bool(r[2]) for r in code.values()), "homes_by_barcode": len({r[2] for r in code.values() if r[2]}), "homes_by_live_barcode": len({r[2] for r in code.values() if r[2] and r[0] in reg and r[0] not in ended}), "homes_ai_by_live_barcode": len({r[2] for r in code.values() if r[2] in of_home and r[0] in reg and r[0] not in ended}),
         "linked_with_barcode": sum(any(no in coded for no in x["nos"]) for x in links.values()), "homes": len(homes), "homes_with_area": sum(bool(v["area"]) for v in homes.values()), "quotes": sum(len(x["asks"]) for x in book.values()), "quotes_by_shape": dict(sorted(Counter(a[4] for x in book.values() for a in x["asks"]).items())),
         "registry": len(reg), "registry_homes": len(size), "rows": n_rows, "c005_whole": (RAW / "C005.csv.gz").exists(), "week": weeks[-1], "weeks": weeks, "fetched": fetched}

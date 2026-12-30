@@ -702,14 +702,20 @@ class Houses(unittest.TestCase):
         with mock.patch.object(site_home, "page", side_effect=lambda path, title, desc, body, **k: kept.append((title, desc, body + "식품안전나라"))):
             site_home.build_house(h)
         title, desc, body = kept[0]
-        known = {str(n) for n in range(32)} | {"2026", "12", "27", "28", "2026-12-27"}
+        known = {str(n) for n in range(32)} | {"2026", "12", "27", "28", "2026-12-27", "100"}  # 100은 값을 견주는 단위(100ml, 100g)
         look = lambda b: cs.check_house(h, cs.Page(f"<html><head><title>t</title></head><body>{b}</body></html>"), known)
         self.assertEqual(look(body), [])
         said = next(q[2] for x in scan_join.recommended()[h] for q in x["q"] if q[2])
         self.assertTrue(look(body.replace(said, said + " 그렇습니다")))
-        self.assertTrue(look(body.replace("이 번호의 집", "이 번호의 집 98765곳")))
-        self.assertTrue(look(body.replace("이 번호의 집", "소문난 집")))
+        self.assertTrue(look(body.replace("AI가 권한 제품이 있는 집</p>", "AI가 권한 제품이 있는 집 98765곳</p>")))
+        self.assertTrue(look(body.replace("AI가 권한 제품이 있는 집</p>", "소문난 집</p>")))
         self.assertTrue(look(body.replace(site_home.RANK, "")))
+        self.assertTrue(look(body.replace("지금 할 일", "")))
+        self.assertTrue(look(body.replace(site_home.NOW, "")))
+        for was, now in (("이 업소 이름(오케이에프음료)", "이 업소 이름(다른이름)"), ("상표는 달라도, 등록 기록에는 같은 업소입니다", ""), ('found.brands">10<', 'found.brands">11<')):  # 발견 줄
+            self.assertIn(was, body)
+            page = cs.Page(f"<body>{body.replace(was, now)}</body>")
+            self.assertTrue(cs.check_house(h, page, known) + cs.check_cells(page), was)
         self.assertTrue(look(body.replace("/ko-kr/q/", "/ko-kr/x/")))
 
     def test_others(self):

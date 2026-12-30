@@ -41,7 +41,7 @@ SECRET = re.compile(r"serviceKey=|Bearer [A-Za-z0-9]|gr_(?:live|test)_|[A-Za-z0-
 OUTSIDE = ("https://www.genrank.com", "https://www.foodsafetykorea.go.kr/", "https://www.data.go.kr/", "https://lottemartzetta.com/products/")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 GR_PAGE = re.compile(r"https://www\.genrank\.com/ko-kr/[qe]/[^/]+$")
-GR_CELL = re.compile(r"(?!totals\.(?:number_pairs|pairs|families|members|real|real_matched)$)(?:fields|questions|pairs|members|families|cousins|now|weekly|totals|play\.decks\.\d+\.boards)\.|scan\.(?:totals\.(?:questions|answers|items|linked|homes_ai)|houses$|homes\.\d+\.(?:ai$|said\.)|top\.\d+\.ai$)")  # GenRank 답에서 센 값의 자리. 나머지는 등록 기록과 사진에서 센 값
+GR_CELL = re.compile(r"(?!totals\.(?:number_pairs|pairs|families|members|real|real_matched)$)(?:fields|questions|pairs|members|families|cousins|now|weekly|totals|play\.decks\.\d+\.boards)\.|scan\.(?:totals\.(?:questions|answers|items|linked|homes_ai)|houses$|found\.|homes\.\d+\.(?:ai$|said\.|found\.)|top\.\d+\.ai$)")  # GenRank 답에서 센 값의 자리. 나머지는 등록 기록과 사진에서 센 값
 VOID = {"meta", "link", "br", "img", "input", "hr", "path", "rect", "circle", "ellipse"}
 
 
@@ -274,7 +274,7 @@ def check_scan():
             out.append(f"{h}의 한 등록 제품이 둘로 세어짐")
         out += [f"같은 답이 두 번 실림 {h} {m['n']}" for m in mine if len({(q[0], q[1], q[3]) for q in m["q"]}) != len(m["q"])]
         out += [f"자료에 없는 인용 {h} {m['n']}" for m in mine for q in m["q"] if (q[0], q[1], q[3], q[2]) not in quotes]
-    out += check_same(pieces["h"], where)
+    out += check_same(pieces["h"], where) + check_sample()
     last = max(w for d in pieces["h"] for v in d.values() for m in v.get("m", []) for w in [q[3] for q in m["q"]] + m.get("c", [0])[1:])
     if f'"upto":"{last}"' not in (OUT / "scan" / "index.html").read_text(encoding="utf-8") or f'data-week="{last}"></div><div id="book"' not in (OUT / "note" / "index.html").read_text(encoding="utf-8"):
         out.append(f"비추기 쪽이나 수첩이 아는 주가 조각의 가장 최근 주 {last}와 다름")
@@ -294,6 +294,19 @@ def check_scan():
     want = dict(line.split("  ")[::-1] for line in (site_scan.VENDOR / "SHA256SUMS").read_text(encoding="utf-8").splitlines())
     out += [f"읽는 도구 {n}가 받은 것과 다름" for n, sha in want.items() if hashlib.sha256((OUT / "vendor" / "tesseract" / n).read_bytes()).hexdigest() != sha]
     return out, most
+
+
+def check_sample():
+    """/scan/의 첫 HTML에 보기 결과가 글로 들어 있는지: 업소, 찾은 것, AI가 권한 제품 전부, 답과 측정 주, 링크, 지금 할 일. 값 칸에는 숫자를 미리 채워 두지 않는다."""
+    html = (OUT / "scan" / "index.html").read_text(encoding="utf-8")
+    page, h = Page(re.search(r'<section class="example".*?</section>', html, re.S)[0]), site_home.SHOWN
+    text, got, f = flat("".join(page.text)), join.recommended()[h], join.finding(h)
+    slug, ai, _, week = got[0]["q"][0]
+    want = [join.homes()[h]["name"], f"AI가 권한 {len(got)}개는 상표가 {len(f['brands'])}가지입니다", *f["brands"], f"권한 답 {f['told']}편", f"적은 답은 {f['named']}편", *(x["names"][0][1] for x in got), ai, week, "지금 할 일", "100ml(100g)에 어느 쪽이 얼마 싼지"]
+    out = [f"/scan/의 보기 결과에 없는 말: {w}" for w in want if flat(w) not in text]
+    out += [f"/scan/의 보기 결과에 없는 링크: {w}" for w in (gr_q_url(slug), gr_entity_url(got[0]["names"][0][0])) if w not in page.links]
+    filled = [p.relative_to(OUT).as_posix() for p in [OUT / "scan" / "index.html", *(OUT / "home").glob("*/index.html")] if re.search(r'<input data-n="[^>]* value=', p.read_text(encoding="utf-8"))]
+    return out + [f"값 칸에 미리 채워 둔 숫자: {x}" for x in filled]
 
 
 def check_same(chunks, where):
@@ -336,6 +349,12 @@ def given_of(h):
     return names, quotes
 
 
+def told_of(h):
+    """이 업소의 제품을 권한 답 (질문, AI, 주). 이름으로 맞춘 자료와 가족 자료를 겹치지 않게 모은다."""
+    book, fam = join.items()["items"], join.siblings()["families"].get(h, {})
+    return {(a[0], a[1], a[2]) for x in book.values() if any(r[2] == h for r in x["regs"]) for a in x["asks"]} | {tuple(a) for a in fam.get("told", [])}
+
+
 def check_house(h, page, known):
     """업소 쪽 하나. site_home.py가 고른 것을 믿지 않고 묶음에서 다시 본다."""
     v, got, out = join.homes()[h], join.recommended()[h], []
@@ -355,9 +374,17 @@ def check_house(h, page, known):
                 out.append(f"물음, AI, 측정 주나 링크가 없음 {q} {ai} {week}")
     cells = {p for p, _ in page.cells}
     want = {f"scan.homes.{h}.n"} | ({f"scan.homes.{h}.ai"} if v["n"] > 1 else set()) | {f"scan.homes.{h}.said.{i}" for i, x in enumerate(got) if x["kin"]}
+    find = join.finding(h)
+    if find:  # 발견: 상표 수는 화면의 이름들에서, 답과 업소 이름은 두 자료에서 다시 센다
+        want |= {f"scan.homes.{h}.found.{k}" for k in ("brands", "told", "named")}
+        mine = {(a[0], a[1], a[3]) for x in got for a in x["q"]}
+        if at(f"scan.homes.{h}.found.brands") != len(build_scan.brands([x["names"][0][1] for x in got])) or not mine <= {tuple(a) for a in told_of(h)} or at(f"scan.homes.{h}.found.told") != len(told_of(h)) or not find["named"] <= find["told"] or f"이 업소 이름({flat(find['call'])})" not in text or find["call"] not in v["name"]:
+            out.append("발견 줄의 수나 업소 이름이 자료와 다름")
+    if bool(find) != ("상표는 달라도, 등록 기록에는 같은 업소입니다" in text):
+        out.append("발견 줄이 있어야 할 곳에 없거나, 상표가 하나인데 있음")
     if cells != want or at(f"scan.homes.{h}.n") != v["n"] or at(f"scan.homes.{h}.ai") != len(got) or [at(f"scan.homes.{h}.said.{i}") for i, x in enumerate(got) if x["kin"]] != [x["kin"][0] for x in got if x["kin"]]:
         out.append("수를 적은 자리가 다름")
-    out += [f"없는 말: {w}" for w in ([site_home.TIED] if v["n"] > 1 else []) + [site_home.RANK, v["name"], h, "식품안전나라"] if flat(w) not in text]
+    out += [f"없는 말: {w}" for w in ([site_home.TIED] if v["n"] > 1 else []) + [site_home.RANK, v["name"], h, "식품안전나라", "지금 할 일", site_home.NOW, "두 포장의 값과 양을 넣으면"] if flat(w) not in text]
     out += [f"없는 길: {w}" for w in (f"{BASE}/scan/#no={h}", f"{BASE}/scan/#shoot", f"{BASE}/home/") if w not in page.links]
     fam = load()["families"].get(h)
     if bool(fam and fam["number"]) != (f"{BASE}/family/{h}/" in page.links):

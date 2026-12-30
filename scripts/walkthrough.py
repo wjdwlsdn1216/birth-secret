@@ -14,8 +14,10 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_site import registered  # noqa: E402
+from scan_join import finding, recommended  # noqa: E402
 from serve import SITE, Handler, serve  # noqa: E402
 from site_core import load  # noqa: E402
+from site_home import SHOWN  # noqa: E402
 from walk_scan import scan_flow  # noqa: E402
 
 BRANDS = {}
@@ -363,7 +365,7 @@ def main():
             pg.goto(root)
             lens, floor = pg.locator("#lens").bounding_box(), h - pg.locator(".nav").bounding_box()["height"]
             ok(f"{w}x{h}: 넘기지 않고 [번호 비추기]가 보임 ({lens['y'] + lens['height']:.0f} / {floor:.0f})", pg.evaluate("scrollY") == 0 and lens["y"] + lens["height"] <= floor and lens["height"] >= 60)
-            ok(f"{w}x{h}: 정말 나오는 기록 하나가 이어서 보임", pg.locator(".peek .who").bounding_box()["y"] < floor and "AI가 권한 제품" in pg.locator(".peek").inner_text())
+            ok(f"{w}x{h}: 정말 나오는 기록 하나가 이어서 보임", pg.locator(".peek .who").bounding_box()["y"] < floor and all(x in " ".join(pg.locator(".peek").inner_text().split()) for x in (f"AI가 권한 {len(recommended()[SHOWN])}개는 상표가 {len(finding(SHOWN)['brands'])}가지입니다", *finding(SHOWN)["brands"])))
             shot(pg, f"home-{w}")
             c.close()
         for w, h in ((320, 640), (360, 740), (375, 667), (390, 844), (412, 915)):
@@ -528,7 +530,7 @@ def main():
         ok("단위를 바꾸면 양을 새로 넣게 비움", pg.locator("#price [name=ca]").input_value() == "" and pg.locator("#price [name=cb]").input_value() == "")
         pg.locator("#price [name=ca]").fill("140g")
         pg.locator("#price [name=cb]").fill("150")
-        ok("g으로 견줌: " + pg.locator("#unit").inner_text(), pg.locator("#unit").inner_text().startswith("1g에 왼손 39.9원"))
+        ok("g으로 견줌: " + pg.locator("#unit").inner_text(), pg.locator("#unit").inner_text().startswith("100g에 왼손 3,986원"))
         pg.locator("#price [value=개]").check()
         pg.locator("#price [name=ca]").fill("20알")
         pg.locator("#price [name=cb]").fill("40")
@@ -699,7 +701,7 @@ def main():
         ok("두 벌이 되지 않고 뒤 번호가 붙음", pg.evaluate("Store.read().pairs.map((p) => [full(p.a), full(p.b), p.a.unit, p.a.was.unit, p.b.unit])") == [["20180596498-39", "20180596498-1", 350, 300, 500]])
         ok("적은 뒤에도 그 쌍으로 이어짐", "오늘 이미 적은 쌍" in pg.locator("#over").inner_text())
         pg.goto(root + "note/")
-        ok("수첩에 번호가 보임", "번호 20180596498-39, 20180596498-1" in pg.locator("#book").inner_text())
+        ok("수첩에 번호가 보임", "번호 앞 11자리 20180596498, 번호 끝자리(제품마다 다름) 39, 1" in pg.locator("#book").inner_text())
         pg.evaluate("localStorage.clear()")
         pg.goto(root + "check/")
         fill("20180596498-39", "20180596498-1")
@@ -740,7 +742,7 @@ def main():
         ok("보이는 두 값의 차가 적힌 차와 같음: " + unit(), "3,180원 쌉니다" in unit())
         pg.locator("#price [value=g]").check()
         put(pa="3000", ca="150그램", pb="3000", cb="100g")
-        ok("g 칸의 150그램을 읽음", "왼손 20원" in unit())
+        ok("g 칸의 150그램을 읽음", "왼손 2,000원" in unit())
         ok("번호나 물음표가 든 주소가 서버로 간 적 없음", not [x for x in Handler.asked if "?" in x or ("20180596498" in x and not x.startswith("/family/"))])
         pg.evaluate("localStorage.clear()")
 
@@ -1000,7 +1002,7 @@ def main():
         total = f"달라진 것 {len(turned) + (not mine[-1])}가지"
         pg.evaluate("() => { const v = JSON.parse(localStorage.getItem('kin:book')); v.seen = '2026-12-13'; v.last = '2026-12-14'; v.watch['샘표-연두-해통령'].week = '2026-12-13'; v.watch['샘표-연두-해통령'].paid.day = '2026-12-14'; localStorage.setItem('kin:book', JSON.stringify(v)); }")
         pg.goto(root + "note/")
-        ok("수첩: 주별 기록, 견준 답, 값", all(x in text("#watching") for x in (state, "견준 답: 원재료명 앞쪽이 다름", "하나에 310원")) and pg.locator("#watching .marks:not(.days) .yes").count() == sum(map(bool, mine[-9:])))
+        ok("수첩: 주별 기록, 견준 답, 값", all(x in text("#watching") for x in (state, "견준 답: 원재료명 앞쪽이 다름", "하나에 310원")) and pg.locator("#watching .record > .marks:not(.days) .yes").count() == sum(map(bool, mine[-9:])))
         pg.goto(root)
         told = again()
         ok(f"지난번 뒤 달라진 것: 담아 둔 쌍과 새로 나온 쌍, {total}", all(x in told for x in (total, "마지막으로 보신 2026-12-13 주", "샘표 연두, 해통령: 새 측정 주에는 함께 불리지 않았습니다", "그때는 없었고 이번 주에는 함께 권한 쌍", *(name for name, _ in turned))))
