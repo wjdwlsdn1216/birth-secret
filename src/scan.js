@@ -649,7 +649,7 @@ function tailBox(row, how) {
 function said({ m, r }) {
   const li = el("li"); li.dataset.gr = "";
   li.append(el("h4", "", m.n));
-  const one = ([slug, ai, text, week], first) => { const d = el("div", "ask"), by = [el("span", "nb", ai), el("span", "nb", `(${week} 주)`)]; d.append(el("p", "asked", `“${r.home.q[slug]}” 물음에 `), text ? el("blockquote", "", `“${text}”`) : el("p", "small", "답에는 이름만 나와 옮길 문장이 없습니다."), first === true ? both(slug, m) : para("src", askGo(slug, "GenRank.com에서 이 질문 보기"))); $(".asked", d).append(...by); return d; };
+  const one = ([slug, ai, text, week], first) => { const d = el("div", "ask"), by = [el("span", "nb", ai), el("span", "nb", `(${week} 주 측정)`)]; d.append(el("p", "asked", `“${r.home.q[slug]}” 물음에 `), text ? el("blockquote", "", `“${text}”`) : el("p", "small", "답에는 이름만 나와 옮길 문장이 없습니다."), first === true ? both(slug, m) : para("src", askGo(slug, "GenRank.com에서 이 질문 보기"))); $(".asked", d).append(...by); return d; };
   li.append(one(m.q[0], true));
   if (m.q.length > 1) { const more = el("details", "src"); more.append(el("summary", "", `다른 답 ${m.q.length - 1}개`), ...m.q.slice(1).map((q) => one(q))); li.append(more); }
   const many = (named) => { const regs = [...new Set(m.r.filter((x) => !!x[2] === named).map(([n]) => n))]; return regs.length ? `${regs.slice(0, 3).join(", ")}${regs.length > 3 ? ` 등 ${regs.length}개` : ""}` : ""; }, sure = many(false), named = many(true);
@@ -731,7 +731,7 @@ function show(v, { fresh, how, shots = [], note, more }) {
   const got = gotLine(v, how); if (got) paper.append(got);
   if (note) paper.append(el("p", "banner", note));
   paper.append(el("p", find ? "verdict-line under-find" : "verdict-line", verdict(v)));
-  const source = el("p", "small from", `출처: GenRank.com ${when(v)}, 식품안전나라 등록 기록.`); if (all.length) paper.append(source); // 할 일 칸이 아래에 붙어, 출처는 수 바로 옆에 둔다
+  const source = el("p", "small from", `출처: GenRank.com ${when(v)} 측정, 식품안전나라 등록 기록.`); if (all.length) paper.append(source); // 할 일 칸이 아래에 붙어, 출처는 수 바로 옆에 둔다
   if (two) paper.append(el("p", "note", "번호가 둘이면 소비기한 옆의 F1, F2 글자가 가리키는 쪽이 이 봉지의 집입니다."));
   if (v.lost?.length) paper.append(el("p", "note", `${v.lost.join(", ")}: 앞 11자리로 등록된 업소가 없습니다. 찾은 번호만 보입니다.`));
   if (more) paper.append(el("p", "note one-more", "번호가 하나 더 적혀 있을 수 있습니다. 있으면 그 번호도 비추거나 넣어 보세요."));
@@ -759,7 +759,7 @@ function show(v, { fresh, how, shots = [], note, more }) {
   if (!all.length) paper.append(source);
   if (tied(v)) paper.append(el("p", "honest", tied(v)));
   const old = span(first.home); if (old && !all.length) paper.append(el("p", "note", old)); // 권한 제품이 있는 집은 [더 보기] 안에 적는다
-  if (!all.length) paper.append(el("p", "small", `이 집의 제품 이름은 ${v.week} 주 AI 답 ${num(v.answers)}편에 나온 이름과 아직 이어지지 않았습니다.`));
+  if (!all.length) { const none = el("p", "small none"); none.append(el("b", "", "AI가 권한 제품 없음. "), `이 집의 제품 이름은 ${v.week} 주에 측정한 AI 답 ${num(v.answers)}편에 나온 이름과 아직 이어지지 않았습니다.`); paper.append(none); }
   if (v.near) {
     const ul = el("ul", "under"), d = fold(`${v.near.kind}에서 AI가 권한 제품이 있는 업소`, ul); v.near.list.forEach(([h, n, items]) => { const li = el("li"); li.append(link(n, hashOf([h])), el("span", "small", items.slice(0, 3).join(", "))); ul.append(li); });
     d.open = !shown; paper.append(d); // 제품이 하나뿐인 집에서는 이것이 볼거리다

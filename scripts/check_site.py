@@ -370,7 +370,7 @@ def check_house(h, page, known):
         if flat(name) not in text or gr_entity_url(slug) not in page.links:
             out.append(f"AI가 권한 제품이나 그 링크가 없음 {name}")
         for q, ai, _, week in x["q"]:
-            if gr_q_url(q) not in page.links or re.sub(r"\s", "", f"“{flat(join.question(q))}”물음에{ai}({week}주)") not in re.sub(r"\s", "", text):
+            if gr_q_url(q) not in page.links or re.sub(r"\s", "", f"“{flat(join.question(q))}”물음에{ai}({week}주측정)") not in re.sub(r"\s", "", text):
                 out.append(f"물음, AI, 측정 주나 링크가 없음 {q} {ai} {week}")
     cells = {p for p, _ in page.cells}
     want = {f"scan.homes.{h}.n"} | ({f"scan.homes.{h}.ai"} if v["n"] > 1 else set()) | {f"scan.homes.{h}.said.{i}" for i, x in enumerate(got) if x["kin"]}

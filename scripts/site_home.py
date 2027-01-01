@@ -76,7 +76,7 @@ def answer(q, brand=None):
     """AI의 답 하나. brand([slug, 이름])가 있으면 그 상표 쪽 링크를 질문 링크와 한 줄에 둔다."""
     slug, ai, text, week = q
     said = f"<blockquote>“{e(quote(text))}”</blockquote>" if text else '<p class="small">답에는 이름만 나와 옮길 문장이 없습니다.</p>'
-    return f'<div class="ask" data-gr><p class="asked">“{e(join.question(slug))}” 물음에 <span class="nb">{e(ai)}</span><span class="nb">({week} 주)</span></p>{said}{gr_both(slug, *brand) if brand else f'<p class="src">{gr_q(slug)}</p>'}</div>'
+    return f'<div class="ask" data-gr><p class="asked">“{e(join.question(slug))}” 물음에 <span class="nb">{e(ai)}</span><span class="nb">({week} 주 측정)</span></p>{said}{gr_both(slug, *brand) if brand else f'<p class="src">{gr_q(slug)}</p>'}</div>'
 
 
 def said(h, i, x):
@@ -163,7 +163,7 @@ def build_house(h):
 {now_box(names, unit_of(h))}
 {roof}
 <p class="honest">{TIED if v["n"] > 1 else "맛과 배합은 제품마다 다릅니다."}</p>
-<p class="small from">출처: GenRank.com {when} 주, 식품안전나라 등록 기록({t["fetched"]} 받음).</p>{family}</article></div>
+<p class="small from">출처: GenRank.com {when} 주 측정, 식품안전나라 등록 기록({t["fetched"]} 받음).</p>{family}</article></div>
 <div class="todo-side"><h2>손에 든 제품도 <br>이 집일까요?</h2><p class="small">뒷면 품목보고번호의 앞 11자리가 위와 같으면 같은 업소에 등록된 제품입니다.</p><p class="acts"><a class="btn go" href="{url("scan/")}#shoot">{ic("scan")}번호 비추기</a><a class="btn ghost" href="{url("scan/")}#no={h}">이 집 번호로 열기</a></p>{beside}</div></div></section>"""
     page(f"home/{h}/", f"{top}의 등록 업소 {v['name']}, 번호 {h} | {NAME}", f"{', '.join(names[:3])}{' 등' if len(names) > 3 else ''} AI가 권한 제품이 {v['name']}{'(' + v['area'] + ')' if v['area'] else ''}에 등록돼 있습니다. 한 지붕의 등록 제품 {v['n']:,}개, AI의 말과 물음, 측정 주, 출처까지. 번호 앞 11자리 {h}.", body, og=f"og/home/{h}.png", cls="house", styles=("scan.css",), week=site_scan.upto(), checked=f"{t['fetched']} 받음")
 
