@@ -68,7 +68,7 @@ python scripts/serve.py           # http://127.0.0.1:8765/
 - 위 세 가지와 오래된 자료는 맨 위 띠로 알립니다([`app.js:15`](src/app.js#L15) tell). 스크립트가 꺼져도 첫 쌍의 결과가 보입니다. 맞대기 화면의 문구는 `/check/`의 JSON에 들어 있고 스크립트가 때에 맞춰 보입니다([`site_pages.py:582`](scripts/site_pages.py#L582) checker). 위 상태를 모두 실제로 일으켜 보는 시험이 [walkthrough.py](scripts/walkthrough.py)에 있습니다.
 
 ## 받은 답을 쓰는 곳
-- 비추기와 업소 쪽: 질문 183개의 답 1,098편(2026-12-27 주)에서 권한 이름 4,022개를 등록 제품 이름과 견줬습니다. 이름이 맞는 것은 235개, 그 제품이 등록된 업소는 188곳입니다([`build_scan.py:287`](scripts/build_scan.py#L287) ask). 번호를 확인한 가족 자료의 업소 20곳을 더해 208곳에 쪽이 있습니다([`scan_join.py:126`](scripts/scan_join.py#L126) recommended, [`site_home.py:140`](scripts/site_home.py#L140) build_house).
+- 비추기와 업소 쪽: 질문 183개의 답 1,098편(2026-12-27 주)에서 권한 이름 4,022개를 등록 제품 이름과 견줬습니다. 이름이 맞는 것은 235개, 그 제품이 등록된 업소는 188곳입니다([`build_scan.py:287`](scripts/build_scan.py#L287) ask). 번호를 확인한 가족 자료의 업소 20곳을 더해 208곳에 쪽이 있습니다([`scan_join.py:128`](scripts/scan_join.py#L128) recommended, [`site_home.py:140`](scripts/site_home.py#L140) build_house).
 - 맞대기와 놀이: 질문 13개의 AI 답 원문 535편과 답마다 뽑힌 추천 항목(entities). 함께 권한 편수가 적힌 쌍은 이 추천 항목에서 한 답에 함께 나온 둘을 세어 찾습니다([`build_data.py:63`](scripts/build_data.py#L63) hits). 컵커피와 단백질 음료는 이름만으로 맛을 알 수 없어, 답 원문을 읽고 가린 [data/judged.json](data/judged.json)으로 셉니다([`build_data.py:84`](scripts/build_data.py#L84) read_judged). 놀이 `/play/`에 놓이는 것도 이 답에서 고릅니다. 그 주에 AI가 이름을 부른 제품이 먼저 놓이고, 뒤집으면 나오는 AI의 한 줄도 여기서 옵니다([`build_data.py:197`](scripts/build_data.py#L197) play). 화면에 인용한 AI의 말과 값도 이 원문에서 오고, 글자 그대로 없으면 검사가 멈춥니다([`check_site.py:628`](scripts/check_site.py#L628) check_quotes).
 - 등록 번호는 GenRank가 아니라 식품안전나라, 식약처 API, 실물 포장에서 왔습니다. 두 제품이 주고받는 대사는 손으로 썼습니다.
 ## 맞대기와 놀이 화면
@@ -113,7 +113,7 @@ AI에게 편의점 컵커피를 물었더니 한 답에서 두 컵을 따로 권
 | 건강기능식품의 번호와 업소 | 식약처 건강기능식품정보 API 응답(제품 542개). 응답에 없는 번호가 있으면 빌드가 멈춤 | [`build_data.py:351`](scripts/build_data.py#L351) health_numbers |
 | 식품의 번호, 화장품제조업자 | 손으로 찾아 적음(조회 화면, 상품고시, 온라인몰 상품 정보, 실물 포장). 근거 주소와 날짜도 함께 | [data/makers.json](data/makers.json) |
 | 비추기와 업소 쪽: AI가 말한 이름 235개와 등록 제품 잇기 | 규칙으로 자동. 이름이 등록 제품명에 들어 있고 식품 유형도 질문과 맞을 때만 이음. 사람은 잘못 이은 것을 빼기만 함(까닭과 함께 적음) | [`build_scan.py:301`](scripts/build_scan.py#L301) link, [`build_scan.py:68`](scripts/build_scan.py#L68) DROP |
-| 비추기와 업소 쪽: 위에 더한, 번호를 확인한 제품(이 자료로만 더해진 업소 20곳) | 아래 줄의 손으로 이은 자료에서 옴. 컵커피 업소 20080395120도 여기 듦 | [`scan_join.py:126`](scripts/scan_join.py#L126) recommended |
+| 비추기와 업소 쪽: 위에 더한, 번호를 확인한 제품(이 자료로만 더해진 업소 20곳) | 아래 줄의 손으로 이은 자료에서 옴. 컵커피 업소 20080395120도 여기 듦 | [`scan_join.py:128`](scripts/scan_join.py#L128) recommended |
 | 맞대기 쌍 27개와 놀이: AI가 말한 이름과 등록 제품 잇기, 보여 줄 문장 고르기, 두 제품의 대사 | 손으로 적음 | [data/makers.json](data/makers.json) |
 
 결과 아래 "무엇을 보고 형제라고 하나요"를 펴면 "이 쌍은 GenRank API로 받은 답 72편 가운데 3편에서 함께 나왔습니다"처럼 쌍마다 센 수가 나옵니다([`site_pages.py:300`](scripts/site_pages.py#L300) stage).

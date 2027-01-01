@@ -69,7 +69,7 @@ def finding(h, more=True):
     if more:
         rule += f'<details class="how"><summary>세는 법</summary><p class="small">{"" if few else f"상표 전부: {e(', '.join(names))}. "}{RULE}</p></details>'
     return f"""<div class="finding"><p class="find">AI가 권한 {c("ai")}개는 상표가 <b>{c("found.brands")}가지</b>입니다. 상표는 달라도, 등록 기록에는 같은 업소입니다.</p>
-<p>이 제품들을 권한 답 {c("found.told")}편 가운데 이 업소 이름({e(f["call"])})을 적은 답은 <b>{c("found.named")}편</b>입니다.</p>{rule}</div>"""
+<p>이 제품들을 권한 <a href="{gr_q_url(f["q"])}" aria-label="GenRank.com에서 이 제품들을 가장 많이 권한 질문 보기">답 {c("found.told")}편</a> 가운데 이 업소 이름({e(f["call"])})을 적은 답은 <b>{c("found.named")}편</b>입니다.</p>{rule}</div>"""
 
 
 def answer(q, brand=None):

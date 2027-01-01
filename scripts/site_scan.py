@@ -111,7 +111,7 @@ def pieces():
             one |= {k: [" ".join(v[x][0].split()), v[x][1][:4]] for k, x in (("o", "old"), ("w", "new")) if x in v and v["n"] > 1}
             one |= {"i": shown} | ({"m": [slim(x) for x in m], "q": asks_of(m)} if m else {}) | ({"f": 1} if h in family else {})
             find = join.finding(h) if m else None
-            one |= {"g": {"b": find["brands"], "t": find["told"], "y": find["named"], "c": find["call"]}} if find else {}
+            one |= {"g": {"b": find["brands"], "t": find["told"], "y": find["named"], "c": find["call"], "q": find["q"]}} if find else {}
             yield h, f'"{h}":{tight(one)}'
 
     def name_rows():

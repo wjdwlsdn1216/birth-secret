@@ -678,8 +678,8 @@ function findBox(v, two) {
   if (!roofs.length) return "";
   const box = el("div", "finding"), b = (t) => el("b", "", t);
   roofs.forEach((r) => {
-    const { b: brands, t, y, c } = r.home.g, n = r.home.m.length;
-    box.append(para("find", `AI가 권한 ${n}개는 상표가 `, b(`${brands.length}가지`), `입니다. 상표는 달라도, ${twin ? "두 업소에 저마다 등록돼 있습니다." : two ? `모두 ${Finds.call(v, r)}의 번호로 등록돼 있습니다.` : "등록 기록에는 같은 업소입니다."}`), para("", `이 제품들을 권한 답 ${num(t)}편 가운데 이 업소 이름(${c})을 적은 답은 `, b(`${num(y)}편`), "입니다."), el("p", "brands", `상표: ${brands.length > MOST ? `${brands.slice(0, 3).join(", ")} 등` : brands.join(", ")}`));
+    const { b: brands, t, y, c, q } = r.home.g, n = r.home.m.length, told = el("a", "", `답 ${num(t)}편`); told.href = `${SET.gr}/q/${q}`; told.setAttribute("aria-label", "GenRank.com에서 이 제품들을 가장 많이 권한 질문 보기");
+    box.append(para("find", `AI가 권한 ${n}개는 상표가 `, b(`${brands.length}가지`), `입니다. 상표는 달라도, ${twin ? "두 업소에 저마다 등록돼 있습니다." : two ? `모두 ${Finds.call(v, r)}의 번호로 등록돼 있습니다.` : "등록 기록에는 같은 업소입니다."}`), para("", "이 제품들을 권한 ", told, ` 가운데 이 업소 이름(${c})을 적은 답은 `, b(`${num(y)}편`), "입니다."), el("p", "brands", `상표: ${brands.length > MOST ? `${brands.slice(0, 3).join(", ")} 등` : brands.join(", ")}`));
   });
   const how = el("details", "how"); how.append(el("summary", "", "세는 법"), el("p", "small", `${long.map((r) => `상표 전부: ${r.home.g.b.join(", ")}. `).join("")}${rule}`)); box.append(how);
   return box;

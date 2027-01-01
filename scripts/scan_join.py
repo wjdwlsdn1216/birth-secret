@@ -104,7 +104,7 @@ def together(h):
 
 
 def finding(h):
-    """이 업소에서 찾은 것: 상표가 둘 이상일 때만. brands AI가 권한 제품의 상표들(brand_rule), told 그 제품을 권한 답의 수, named 그 가운데 본문에 업소 이름(call)이 글자 그대로 나온 답의 수.
+    """이 업소에서 찾은 것: 상표가 둘 이상일 때만. brands AI가 권한 제품의 상표들(brand_rule), q 그 답이 가장 많이 나온 질문, told 그 제품을 권한 답의 수, named 그 가운데 본문에 업소 이름(call)이 글자 그대로 나온 답의 수.
 
     답은 두 자료의 것을 (질문, AI, 주)로 겹치지 않게 합친다. 원문을 읽는 일은 build_scan.py와 build_data.py가 했다.
     """
@@ -114,7 +114,9 @@ def finding(h):
     v, fam, book = homes()[h], siblings()["families"].get(h) or {}, items()["items"]
     told = {(a[0], a[1], a[2]) for s in v["ai"] for a in book[s]["asks"]} | {tuple(a) for a in fam.get("told", [])}
     named = {tuple(a) for a in v.get("found", {}).get("named", [])} | {tuple(a) for a in fam.get("named", [])}
-    return {"brands": brands, "told": len(told), "named": len(named & told), "call": core(v["name"])}
+    slugs = [a[0] for a in told]
+    top = min(set(slugs), key=lambda s: (-slugs.count(s), s))  # 그 답이 가장 많이 나온 질문. 수 옆에 다는 GenRank 링크가 간다
+    return {"brands": brands, "told": len(told), "named": len(named & told), "call": core(v["name"]), "q": top}
 
 
 def question(slug):
